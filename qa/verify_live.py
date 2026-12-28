@@ -83,7 +83,7 @@ def main():
             vibe: window.MalPopEN.vibeData().items.length, reg: window.MalPopEN.regionalData().items.length,
             surv: window.MALPOP_EN_SURVIVAL.items.length,
             rizz: window.MALPOP_EN_RIZZ.items.length,
-            tb: window.MALPOP_EN_TEXTBOOK.items.length,
+            tb: window.MalPopEN.textbookData().items.length,
             gsBase: window.MalPopEN.gsIndex().length,
             bg: getComputedStyle(document.documentElement).backgroundColor,
             langBtns: document.querySelectorAll('#langSwitch .lang-btn').length,
