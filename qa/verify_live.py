@@ -303,6 +303,7 @@ def main():
         mp.evaluate('() => { const el = document.getElementById("drBanner"); if (el) window.scrollTo(0, Math.max(0, el.getBoundingClientRect().top + window.scrollY - 10)); }'); mp.wait_for_timeout(200)
         mp.screenshot(path=os.path.join(sdir, 'l_mobile_drama_ko.png'))
         mp.locator('.lang-btn[data-lang="ja"]').click(); mp.wait_for_timeout(350)
+        mp.evaluate('() => { const el = document.getElementById("drBanner"); if (el) window.scrollTo(0, Math.max(0, el.getBoundingClientRect().top + window.scrollY - 10)); }'); mp.wait_for_timeout(200)
         mp.screenshot(path=os.path.join(sdir, 'l_mobile_drama_ja.png'))
         m_dr = mp.evaluate('''() => { const t = [...document.querySelectorAll('.mode-tab')].map(b => { const r = b.getBoundingClientRect(); const one = document.querySelector('.mode-tab[data-tab="pron"]').getBoundingClientRect().width; return { t: b.getAttribute('data-tab'), y: Math.round(r.y), span: Math.round(r.width / one) }; }); const rows = {}; t.forEach(o => { (rows[o.y] = rows[o.y] || []).push(o.t + ':' + o.span); }); return { sw: document.documentElement.scrollWidth, iw: window.innerWidth, cards: document.querySelectorAll('.dr-card').length, rows: Object.keys(rows).sort((a, b) => a - b).map(k => rows[k]) }; }''')
         check('Live Mobile 390×844: 🎬 Drama tab renders 12 cards, no horizontal overflow · 13-tab grid symmetric (4+4+3+2 · connectors span 2 · drama 2 + quiz 2)',
