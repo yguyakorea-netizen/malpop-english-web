@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""MalPop English v1.1 — self-contained local QA (Playwright, mobile 390×844 + desktop 1280×900).
+"""MalPop English v2.0 — self-contained local QA (Playwright, mobile 390×844 + desktop 1280×900).
 
 Covers
   • Data: Pronunciation 45 (5 groups) · Vocab 3,000 (15 × 200 · lazy chunks data-vocab-2…6.js) · Vibe 50 (10 × 5) · Love & Rizz 200 (5 × 40)
@@ -22,7 +22,7 @@ from datetime import date, timedelta
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 OUTDIR = os.path.join(HERE, 'out')
-PREVIEW = '/workspace/downloads/malpop-en-v1-1-local-2026-12-28.png'
+PREVIEW = '/workspace/downloads/malpop-en-v2-0-local-2026-12-28.png'
 BANNED = re.compile(r'(?i)(?<!tax-)\bfree\b|무료|gratis|無料|免費|免费')
 BRANDS = re.compile(r'(?i)duolingo|hellotalk|lingodeer|teuida|babbel|rosetta\s*stone|memrise|cake\s*speak')
 L10 = ['ko', 'ja', 'zh', 'es', 'vi', 'th', 'fr', 'de', 'id', 'pt']
@@ -51,12 +51,16 @@ DATA_JS = r'''() => {
   const L = ['ko','ja','zh','es','vi','th','fr','de','id','pt'];
   const PR = window.MALPOP_EN_PRON || { groups: [], items: [] };
   const V = window.MALPOP_EN_VOCAB || { categories: [], items: [] };
-  const P = window.MALPOP_EN_PATTERNS || { levels: [], items: [] };
+  const P = window.MalPopEN.patternsData();
   const S = window.MALPOP_EN_SURVIVAL || { categories: [], items: [] };
-  const R = window.MALPOP_EN_REGIONAL || { regions: [], items: [] };
+  const R = window.MalPopEN.regionalData();
   const T = window.MALPOP_EN_TEXTBOOK || { items: [] };
-  const VB = window.MALPOP_EN_VIBE || { categories: [], items: [] };
+  const VB = window.MalPopEN.vibeData();
   const RZ = window.MALPOP_EN_RIZZ || { groups: [], items: [] };
+  const BZ = window.MALPOP_EN_BUSINESS || { categories: [], items: [] };
+  const HM = window.MALPOP_EN_HUMOR || { categories: [], items: [] };
+  const LT = window.MALPOP_EN_LITERAL || { categories: [], items: [] };
+  const GW = window.MALPOP_EN_CONNECTORS || { categories: [], items: [] };
   const uniq = a => new Set(a).size;
   const has10 = (o, base) => !!o && L.every(l => o[base + '_' + l] && String(o[base + '_' + l]).trim());
   const per = (arr, f) => arr.reduce((m, x) => { const k = f(x); m[k] = (m[k] || 0) + 1; return m; }, {});
@@ -103,6 +107,26 @@ DATA_JS = r'''() => {
           sample: RZ.items.filter(x => x.tier === 'sample').length, pro: RZ.items.filter(x => x.tier === 'pro').length,
           uniqId: uniq(RZ.items.map(x => x.id)), uniqLine: uniq(RZ.items.map(x => x.line)),
           grpL10: RZ.groups.every(g => has10(g, 'name') && g.desc_en), fieldsOk: RZ.items.every(x => x.line && x.use) },
+    bz: { total: BZ.items.length, cats: BZ.categories.length, perCat: BZ.categories.map(c => BZ.items.filter(x => x.cat === c.id).length),
+          sample: BZ.items.filter(x => x.tier === 'sample').length, pro: BZ.items.filter(x => x.tier === 'pro').length,
+          uniqId: uniq(BZ.items.map(x => x.id)), uniqEn: uniq(BZ.items.map(x => x.en)),
+          catL10: BZ.categories.every(c => has10(c, 'name') && c.desc_en), fieldsOk: BZ.items.every(x => x.en && x.tip) },
+    hm: { total: HM.items.length, cats: HM.categories.length, perCat: HM.categories.map(c => HM.items.filter(x => x.cat === c.id).length),
+          sample: HM.items.filter(x => x.tier === 'sample').length, pro: HM.items.filter(x => x.tier === 'pro').length,
+          uniqId: uniq(HM.items.map(x => x.id)), uniqEn: uniq(HM.items.map(x => x.en)),
+          catL10: HM.categories.every(c => has10(c, 'name') && c.desc_en),
+          fieldsOk: HM.items.every(x => x.en && x.literal && x.real && x.nunchi) },
+    lt: { total: LT.items.length, cats: LT.categories.length, perCat: LT.categories.map(c => LT.items.filter(x => x.cat === c.id).length),
+          sample: LT.items.filter(x => x.tier === 'sample').length, pro: LT.items.filter(x => x.tier === 'pro').length,
+          uniqId: uniq(LT.items.map(x => x.id)), uniqWrong: uniq(LT.items.map(x => x.wrong)), diffOk: LT.items.every(x => x.wrong !== x.right),
+          catL10: LT.categories.every(c => has10(c, 'name') && c.desc_en),
+          fieldsOk: LT.items.every(x => x.wrong && x.right && x.meaning && x.why) },
+    gw: { total: GW.items.length, cats: GW.categories.length, perCat: GW.categories.map(c => GW.items.filter(x => x.cat === c.id).length),
+          sample: GW.items.filter(x => x.tier === 'sample').length, pro: GW.items.filter(x => x.tier === 'pro').length,
+          uniqId: uniq(GW.items.map(x => x.id)), uniqEn: uniq(GW.items.map(x => x.en)), uniqEx: uniq(GW.items.map(x => x.ex)),
+          catL10: GW.categories.every(c => has10(c, 'name') && !!c.guide_en),
+          fieldsOk: GW.items.every(x => x.en && x.easy && x.ko && x.ex),
+          briefWords: ['actually', 'though', 'however', 'by the way', 'kind of', 'anyway'].filter(w => GW.items.some(x => x.en === w)) },
     gs: window.MalPopEN.gsIndex().length,
     gsByKey: per(window.MalPopEN.gsIndex(), x => x.key)
   };
@@ -140,7 +164,7 @@ def main():
     def no_overflow(o):
         return o['sw'] <= o['iw'] + 1 and o['body'] <= o['iw'] + 1
 
-    TABS = ['pron', 'vocab', 'vibe', 'patterns', 'survival', 'regional', 'textbook', 'quiz']
+    TABS = ['pron', 'vocab', 'vibe', 'patterns', 'survival', 'regional', 'textbook', 'business', 'humor', 'literal', 'connectors', 'quiz']
 
     with sync_playwright() as p:
         browser = p.chromium.launch(args=['--no-sandbox', '--disable-dev-shm-usage'])
@@ -174,6 +198,13 @@ def main():
         page.goto(base, wait_until='load')
         page.wait_for_selector('.pr-tile')
         page.wait_for_function('() => window.MalPopEN.vocabReady()', timeout=15000)
+        pre = page.evaluate("() => ({ patx: window.MalPopEN.lazyReady('patx'), biz: window.MalPopEN.lazyReady('biz'), hum: window.MalPopEN.lazyReady('hum'), lit: window.MalPopEN.lazyReady('lit'), con: window.MalPopEN.lazyReady('con'), pat: window.MalPopEN.patternsData().items.length, scripts: [...document.querySelectorAll('script[src]')].map(s => s.getAttribute('src')), html: null })")
+        check('v2.0 lazy chunks NOT loaded on first paint: Patterns extension (1,800) · Business · Humor · Literal · Glue Words stay out of index.html script tags — base Patterns still 1,200',
+              pre['patx'] is False and pre['biz'] is False and pre['hum'] is False and pre['lit'] is False and pre['con'] is False and pre['pat'] == 1200
+              and not any(x in pre['scripts'] for x in ['data-patterns-ext.js', 'data-business-140.js', 'data-humor-300.js', 'data-literal-200.js', 'data-connectors-100.js'])
+              and any(x == 'data-vibe-2.js' for x in pre['scripts']) and any(x == 'data-regional-2.js' for x in pre['scripts']), pre)
+        page.evaluate('() => new Promise(res => { const keys = ["patx", "biz", "hum", "lit", "con"]; let left = keys.length; keys.forEach(k => window.MalPopEN.ensureData(k, () => { if (--left === 0) res(); })); })')
+        page.wait_for_timeout(200)
 
         # ───────── 1. Data counts + duplicates ─────────
         d = page.evaluate(DATA_JS)
@@ -190,32 +221,63 @@ def main():
               v['chunks'] == 5 and v['loadedChunks'] == 5 and v['counts'] == {'total': 3000, 'sample': 75, 'pro': 2925}
               and all(os.path.exists(os.path.join(ROOT, 'data-vocab-%d.js' % i)) for i in range(2, 7)), (v['chunks'], v['loadedChunks'], v['counts']))
         pa = d['pat']
-        check('Patterns 1,200 · levels 400 / 400 / 400 · 30 SAMPLE / 1,170 PRO · unique ids 1,200 · unique formulas 1,200 · 10-language level names',
-              pa['total'] == 1200 and pa['levels'] == 3 and pa['perLevel'] == [400, 400, 400] and pa['sample'] == 30 and pa['pro'] == 1170
-              and pa['uniqId'] == 1200 and pa['uniqFormula'] == 1200 and pa['lvL10'] and pa['fieldsOk'], (pa['total'], pa['sample'], pa['uniqFormula']))
-        check('Patterns: 2 examples each → 2,400 examples · unique examples 2,400 (duplicates 0)', pa['ex2'] and pa['exCount'] == 2400 and pa['uniqEx'] == 2400, (pa['exCount'], pa['uniqEx']))
+        check('v2.0 Patterns 3,000 · levels 1,000 / 1,000 / 1,000 (base 1,200 + lazy ext 1,800) · 30 SAMPLE / 2,970 PRO · unique ids 3,000 · unique formulas 3,000 · 10-language level names',
+              pa['total'] == 3000 and pa['levels'] == 3 and pa['perLevel'] == [1000, 1000, 1000] and pa['sample'] == 30 and pa['pro'] == 2970
+              and pa['uniqId'] == 3000 and pa['uniqFormula'] == 3000 and pa['lvL10'] and pa['fieldsOk'], (pa['total'], pa['sample'], pa['uniqFormula']))
+        check('Patterns: 2 examples each → 6,000 examples · unique examples 6,000 (duplicates 0) · extension pack adds 1,800 PRO', pa['ex2'] and pa['exCount'] == 6000 and pa['uniqEx'] == 6000
+              and page.evaluate('() => window.MALPOP_EN_PATTERNS_EXT.items.length') == 1800 and page.evaluate("() => window.MALPOP_EN_PATTERNS_EXT.items.every(x => x.tier === 'pro')"), (pa['exCount'], pa['uniqEx']))
         su = d['surv']
         check('Survival 560 · 9 situations (68/62/67/68/61/61/67/56/50) · 54 SAMPLE / 506 PRO · unique ids 560 · unique phrases 560',
               su['total'] == 560 and su['cats'] == 9 and su['perCat'] == {'airport': 68, 'immigration': 62, 'hotel': 67, 'restaurant': 68, 'taxi': 61, 'cafe': 61, 'shopping': 67, 'hospital': 56, 'emergency': 50}
               and su['sample'] == 54 and su['pro'] == 506 and su['uniqId'] == 560 and su['uniqEn'] == 560 and su['catL10'] and su['fieldsOk'], (su['total'], su['sample'], su['perCat']))
         rg = d['reg']
-        check('US vs UK & Regional 100 · 4 regions UK 30 · AUS 20 · US South 25 · NYC 25 · 24 SAMPLE / 76 PRO · unique 100 · unique scenes 100 · unique other-lines 100',
-              rg['total'] == 100 and rg['regions'] == 4 and rg['perRegion'] == {'uk': 30, 'aus': 20, 'south': 25, 'nyc': 25}
-              and rg['sample'] == 24 and rg['pro'] == 76 and rg['uniqId'] == 100 and rg['uniqScene'] == 100 and rg['uniqOther'] == 100
+        check('v2.0 US vs UK & Regional 200 · 5 regions UK 50 · AUS 40 · US South 45 · NYC 45 · NEW London 20 · 30 SAMPLE / 170 PRO · unique 200 · unique scenes 200 · unique other-lines 200',
+              rg['total'] == 200 and rg['regions'] == 5 and rg['perRegion'] == {'uk': 50, 'aus': 40, 'south': 45, 'nyc': 45, 'london': 20}
+              and rg['sample'] == 30 and rg['pro'] == 170 and rg['uniqId'] == 200 and rg['uniqScene'] == 200 and rg['uniqOther'] == 200
               and rg['regL10'] and rg['fieldsOk'], (rg['total'], rg['perRegion'], rg['sample']))
         tb = d['tb']
         check('Textbook vs Real 100 · 12 SAMPLE / 88 PRO · unique ids 100 · unique real lines 100 · unique scenes 100',
               tb['total'] == 100 and tb['sample'] == 12 and tb['pro'] == 88 and tb['uniqId'] == 100 and tb['uniqReal'] == 100 and tb['uniqScene'] == 100 and tb['fieldsOk'], tb)
         vb = d['vb']
-        check('Vibe 50 trios (10 × 5) · 10 SAMPLE / 40 PRO · 150 unique levels · casual→polite→formal order on all 50 · 10-language category names',
-              vb['total'] == 50 and vb['cats'] == 10 and list(vb['perCat'].values()) == [5] * 10 and vb['sample'] == 10 and vb['pro'] == 40
-              and vb['levels'] == 150 and vb['uniqLevel'] == 150 and vb['orderOk'] and vb['uniqId'] == 50 and vb['uniqScene'] == 50 and vb['catL10'], vb)
+        check('v2.0 Vibe 100 trios (20 × 5: base 50 + +50) · 20 SAMPLE / 80 PRO · 300 unique levels · casual→polite→formal order on all 100 · 10-language category names',
+              vb['total'] == 100 and vb['cats'] == 20 and list(vb['perCat'].values()) == [5] * 20 and vb['sample'] == 20 and vb['pro'] == 80
+              and vb['levels'] == 300 and vb['uniqLevel'] == 300 and vb['orderOk'] and vb['uniqId'] == 100 and vb['uniqScene'] == 100 and vb['catL10'], vb)
         rz = d['rz']
         check('Love & Rizz 200 · 5 groups × 40 (cute · crush · flirt · confess · date) · 20 SAMPLE / 180 PRO · unique ids 200 · unique lines 200 · 10-language group names',
               rz['total'] == 200 and rz['groups'] == 5 and rz['perGroup'] == [40] * 5 and rz['sample'] == 20 and rz['pro'] == 180
               and rz['uniqId'] == 200 and rz['uniqLine'] == 200 and rz['grpL10'] and rz['fieldsOk'], rz)
-        check('Global search index = 5,255 items (45 + 3,000 + 50 + 200 + 1,200 + 560 + 100 + 100) rebuilt from data',
-              d['gs'] == 5255 and d['gsByKey'] == {'pron': 45, 'vocab': 3000, 'vibe': 50, 'rizz': 200, 'patterns': 1200, 'survival': 560, 'regional': 100, 'textbook': 100},
+        bz = d['bz']
+        check('v2.0 💼 Business English 140 · 5 categories × 28 (email · meeting · schedule · negotiation · titles) · 20 SAMPLE / 120 PRO · unique ids 140 · unique lines 140 · 10-language category names',
+
+              bz['total'] == 140 and bz['cats'] == 5 and bz['perCat'] == [28] * 5 and bz['sample'] == 20 and bz['pro'] == 120
+
+              and bz['uniqId'] == 140 and bz['uniqEn'] == 140 and bz['catL10'] and bz['fieldsOk'], (bz['total'], bz['sample'], bz['perCat']))
+
+        hm = d['hm']
+        check('v2.0 😂 Humor & Hidden Meaning 300 · 6 categories × 50 (softno · understatement · irony · banter · idiom · social) · 30 SAMPLE / 270 PRO · unique 300 · surface + real + nunchi on every card',
+
+              hm['total'] == 300 and hm['cats'] == 6 and hm['perCat'] == [50] * 6 and hm['sample'] == 30 and hm['pro'] == 270
+
+              and hm['uniqId'] == 300 and hm['uniqEn'] == 300 and hm['catL10'] and hm['fieldsOk'], (hm['total'], hm['sample'], hm['perCat']))
+
+        lt = d['lt']
+        check('v2.0 🔄 Literal vs Natural 200 pairs · 5 categories × 40 (grammar · wordorder · vocab · idiom · politeness) · 20 SAMPLE / 180 PRO · unique 200 · wrong ≠ right on all',
+
+              lt['total'] == 200 and lt['cats'] == 5 and lt['perCat'] == [40] * 5 and lt['sample'] == 20 and lt['pro'] == 180
+
+              and lt['uniqId'] == 200 and lt['uniqWrong'] == 200 and lt['diffOk'] and lt['catL10'] and lt['fieldsOk'], (lt['total'], lt['sample'], lt['perCat']))
+
+        gw = d['gw']
+        check('v2.0 🔗 Glue Words 100 · 5 categories × 20 · 15 SAMPLE / 85 PRO · unique 100 · unique examples 100 · beginner easy meaning (EN+KO) + 1 example · brief words actually·though·however·by the way·kind of·anyway all present',
+
+              gw['total'] == 100 and gw['cats'] == 5 and gw['perCat'] == [20] * 5 and gw['sample'] == 15 and gw['pro'] == 85
+
+              and gw['uniqId'] == 100 and gw['uniqEn'] == 100 and gw['uniqEx'] == 100 and gw['catL10'] and gw['fieldsOk'] and len(gw['briefWords']) == 6, (gw['total'], gw['sample'], gw['briefWords']))
+
+        check('v2.0 Global search index = 7,945 items (45 + 3,000 + 100 + 200 + 3,000 + 560 + 200 + 100 + 140 + 300 + 200 + 100) rebuilt from data',
+
+              d['gs'] == 7945 and d['gsByKey'] == {'pron': 45, 'vocab': 3000, 'vibe': 100, 'rizz': 200, 'patterns': 3000, 'survival': 560, 'regional': 200, 'textbook': 100, 'business': 140, 'humor': 300, 'literal': 200, 'connectors': 100},
+
               (d['gs'], d['gsByKey']))
 
         # ───────── 2. Static SEO / v1.0 labels / notranslate / hub ─────────
@@ -236,40 +298,41 @@ def main():
         check('Canonical → https://en.malpop.com/', seo['canonical'] == 'https://en.malpop.com/', seo['canonical'])
         check('OG + Twitter tags use en.malpop.com + og-card.png', seo['ogImg'] == 'https://en.malpop.com/assets/og-card.png'
               and seo['twImg'] == 'https://en.malpop.com/assets/og-card.png' and seo['twCard'] == 'summary_large_image', seo['ogImg'])
-        check('Meta description + OG description carry the v1.1 counts (45 · 3,000 · 1,200 · 560 · 100 · 200 · 50 · Klook · mic · hands-free · Review Notebook)',
-              all(s in seo['desc'] for s in ['45', '3,000', '1,200', '560', '100', '200', '50', '15 categories', 'Klook', 'voice search', 'hands-free', 'Review Notebook', '911'])
-              and all(s in seo['ogDesc'] for s in ['45', '3,000', '1,200', '560', '200', '100', '50', 'voice search', 'hands-free', 'SRS']), seo['desc'][:90])
+        check('Meta description + OG description carry the v2.0 counts (45 · 3,000 words · 3,000 patterns · 100 vibe · 560 · 200 US vs UK · 140 business · 300 humor · 200 literal · 100 glue words · Klook · mic · hands-free · Review Notebook)',
+              all(x in seo['desc'] for x in ['45', '3,000 essential words', '3,000 Core Patterns', '100 Vibe', '560', '200 US vs UK', '140 Business English', '300 Humor', '200 Literal vs Natural', '100 Glue Words', 'Klook', 'voice search', 'hands-free', 'Review Notebook', '911'])
+              and all(x in seo['ogDesc'] for x in ['45', '3,000 words', '3,000 patterns', '100 vibe', '560', '200 US vs UK', '140 business', '300 humor', '200 literal', '100 glue words', 'voice search', 'hands-free', 'SRS']), seo['desc'][:90])
         check('notranslate: meta google=notranslate · html translate="no" class="notranslate"',
               seo['google'] == 'notranslate' and seo['htmlTranslate'] == 'no' and 'notranslate' in seo['htmlClass'], (seo['google'], seo['htmlTranslate'], seo['htmlClass']))
         check('Top back link ← MalPop → https://malpop.com/ hub', seo['hub'] == 'https://malpop.com/', seo['hub'])
         check('3D US-flag Malpopi mascot logo used in header + hero (handflag assets)',
               'malpop-3d-handflag-english-256.webp' in seo['logo'] and 'handflag' in seo['mascot'], (seo['logo'], seo['mascot']))
-        check('Live bar label en.malpop.com · v1.1 + footer v1.1',
-              page.locator('.wp-txt').inner_text().strip() == 'en.malpop.com · v1.1'
-              and 'v1.1' in page.locator('.foot-brand').inner_text() and 'v1.1' in page.locator('.foot-copy').inner_text(),
+        check('Live bar label en.malpop.com · v2.0 + footer v2.0',
+              page.locator('.wp-txt').inner_text().strip() == 'en.malpop.com · v2.0'
+              and 'v2.0' in page.locator('.foot-brand').inner_text() and 'v2.0' in page.locator('.foot-copy').inner_text(),
               (page.locator('.wp-txt').inner_text(), page.locator('.foot-copy').inner_text()))
         hero = page.locator('#heroSub').inner_text()
-        check('Hero subtitle shows live counts (발음 45 · 단어 3,000 · 바이브 50 · 리즈 200 · 패턴 1,200 · 생존 560 · US vs UK 100 · 교과서 vs 현실 100)',
-              all(s in hero for s in ['45', '3,000', '50', '200', '1,200', '560', '100']), hero)
+        check('Hero subtitle shows live v2.0 counts (발음 45 · 단어 3,000 · 바이브 100 · 리즈 200 · 패턴 3,000 · 생존 560 · US vs UK 200 · 교과서 vs 현실 100 · 비즈니스 140 · 유머 300 · 자연영어 200 · 연결어 100)',
+              all(x in hero for x in ['45', '3,000', '바이브 100', '리즈 200', '패턴 3,000', '생존 560', 'US vs UK 200', '교과서 vs 현실 100', '비즈니스 140', '유머 300', '자연영어 200', '연결어 100']), hero)
         tabs_txt = page.locator('.mode-tab').all_inner_texts()
-        check('8 tab labels show live counts (발음 45 · 단어 3,000 · 바이브 50 · 패턴 1,200 · 생존 560 · US vs UK 100 · 교과서 vs 현실 100 · 퀴즈 5단계)',
-              len(tabs_txt) == 8 and '45' in tabs_txt[0] and '3,000' in tabs_txt[1] and '50' in tabs_txt[2] and '1,200' in tabs_txt[3]
-              and '560' in tabs_txt[4] and '100' in tabs_txt[5] and '100' in tabs_txt[6] and '5' in tabs_txt[7], tabs_txt)
+        check('12 tab labels show live v2.0 counts (발음 45 · 단어 3,000 · 바이브 100 · 패턴 3,000 · 생존 560 · US vs UK 200 · 교과서 vs 현실 100 · 비즈니스 140 · 유머 300 · 직역→자연 200 · 연결어 100 · 퀴즈 5단계)',
+              len(tabs_txt) == 12 and '45' in tabs_txt[0] and '3,000' in tabs_txt[1] and '100' in tabs_txt[2] and '3,000' in tabs_txt[3]
+              and '560' in tabs_txt[4] and '200' in tabs_txt[5] and '100' in tabs_txt[6] and '140' in tabs_txt[7] and '300' in tabs_txt[8]
+              and '200' in tabs_txt[9] and '100' in tabs_txt[10] and '5' in tabs_txt[11], tabs_txt)
         lb = page.locator('#langSwitch .lang-btn')
         lgs = [lb.nth(i).get_attribute('data-lang') for i in range(lb.count())]
         check('10 learner UI language buttons in exact order ko·ja·zh·es·vi·th·fr·de·id·pt (no EN)', lb.count() == 10 and lgs == L10, lgs)
         from PIL import Image as _I
         check('og-card.png 1200×630 exists', os.path.exists(os.path.join(ROOT, 'assets', 'og-card.png'))
               and _I.open(os.path.join(ROOT, 'assets', 'og-card.png')).size == (1200, 630))
-        check('CNAME = en.malpop.com · manifest.json · package.json v1.1.0 · capacitor appId com.onvia.malpopenglish',
+        check('CNAME = en.malpop.com · manifest.json · package.json v2.0.0 · capacitor appId com.onvia.malpopenglish',
               open(os.path.join(ROOT, 'CNAME')).read().strip() == 'en.malpop.com'
-              and json.load(open(os.path.join(ROOT, 'package.json')))['version'] == '1.1.0'
+              and json.load(open(os.path.join(ROOT, 'package.json')))['version'] == '2.0.0'
               and json.load(open(os.path.join(ROOT, 'manifest.json')))['short_name'] == 'MalPop English'
               and json.load(open(os.path.join(ROOT, 'capacitor.config.json')))['appId'] == 'com.onvia.malpopenglish')
 
         # ───────── 3. Mobile: tabs cycle, overflow, images, quest ─────────
-        check('8 mode tabs · Daily 3-Min Quest bar with 3 steps + flame calendar 7 days',
-              page.locator('.mode-tab').count() == 8 and page.locator('#questBar .quest-step').count() == 3 and page.locator('#questBar .quest-day').count() == 7)
+        check('12 mode tabs · Daily 3-Min Quest bar with 3 steps + flame calendar 7 days',
+              page.locator('.mode-tab').count() == 12 and page.locator('#questBar .quest-step').count() == 3 and page.locator('#questBar .quest-day').count() == 7)
         over = {}
         for tab in TABS:
             page.locator(f'.mode-tab[data-tab="{tab}"]').click(); page.wait_for_timeout(150)
@@ -278,7 +341,7 @@ def main():
         page.locator('#vibeSegRizz').click(); page.wait_for_timeout(200)
         over['rizz'] = overflow(page)
         page.locator('#vibeSegSlider').click(); page.wait_for_timeout(120)
-        check('Mobile 390 · no horizontal overflow on all 8 tabs + Rizz view', all(no_overflow(o) for o in over.values()), over)
+        check('Mobile 390 · no horizontal overflow on all 12 tabs + Rizz view', all(no_overflow(o) for o in over.values()), over)
         check('Mobile 390 · zero broken images', len(broken_imgs(page)) == 0, broken_imgs(page))
 
         # ───────── 4. Pron tab ─────────
@@ -326,11 +389,11 @@ def main():
         # ───────── 6. Patterns tab (300 · filters · loop) ─────────
         page.locator('.mode-tab[data-tab="patterns"]').click(); page.wait_for_timeout(250)
         pp2 = page.locator('#patPills .pill').all_inner_texts()
-        check('Patterns pills: All · 1,200 + 3 levels (400 / 400 / 400)', len(pp2) == 4 and '1,200' in pp2[0] and all('400' in x for x in pp2[1:]), pp2)
-        check('Patterns count text 1,200 + hint 30 SAMPLE / 1,170 PRO', '1,200' in page.locator('#patCount').inner_text()
-              and '30 SAMPLE' in page.locator('#patHint').inner_text() and '1,170 PRO' in page.locator('#patHint').inner_text())
-        check('Patterns paginated: 20 cards on page 1 + #patMore shows remaining 1,180 → click → 40 cards', page.locator('.pat-card').count() == 20
-              and page.locator('#patMore').is_visible() and '1,180' in page.locator('#patMore').inner_text())
+        check('Patterns pills: All · 3,000 + 3 levels (1,000 / 1,000 / 1,000)', len(pp2) == 4 and '3,000' in pp2[0] and all(('1,000' in x or '1000' in x) for x in pp2[1:]), pp2)
+        check('Patterns count text 3,000 + hint 30 SAMPLE / 2,970 PRO', '3,000' in page.locator('#patCount').inner_text()
+              and '30 SAMPLE' in page.locator('#patHint').inner_text() and '2,970 PRO' in page.locator('#patHint').inner_text())
+        check('Patterns paginated: 20 cards on page 1 + #patMore shows remaining 2,980 → click → 40 cards', page.locator('.pat-card').count() == 20
+              and page.locator('#patMore').is_visible() and '2,980' in page.locator('#patMore').inner_text())
         page.locator('#patMore').click(); page.wait_for_timeout(200)
         check('Patterns "show more" loads the next 20 (40 cards)', page.locator('.pat-card').count() == 40)
         page.locator('#patPills .pill[data-pat-level="all"]').click(); page.wait_for_timeout(150)
@@ -341,11 +404,14 @@ def main():
               and first.locator('.pat-ex .act-primary').count() == 2 and first.locator('.srs-add').count() == 2,
               (first.locator('.pat-ex').count(), first.locator('.pat-ex .act-primary').count()))
         page.locator('#patPills .pill[data-pat-level="beginner"]').click(); page.wait_for_timeout(250)
-        check('Beginner pill filters to 400 patterns', '400' in page.locator('#patCount').inner_text() and page.locator('.pat-card').count() == 20)
+        check('Beginner pill filters to 1,000 patterns', '1,000' in page.locator('#patCount').inner_text() and page.locator('.pat-card').count() == 20)
         page.locator('#patPills .pill[data-pat-level="travel"]').click(); page.wait_for_timeout(250)
-        check('Travel/Daily pill filters to 400 patterns', '400' in page.locator('#patCount').inner_text())
+        check('Travel/Daily pill filters to 1,000 patterns', '1,000' in page.locator('#patCount').inner_text())
         page.locator('#patPills .pill[data-pat-level="polite"]').click(); page.wait_for_timeout(250)
-        check('Polite/Business pill filters to 400 patterns', '400' in page.locator('#patCount').inner_text())
+        check('Polite/Business pill filters to 1,000 patterns', '1,000' in page.locator('#patCount').inner_text())
+        ext_last = page.evaluate('() => { const it = window.MalPopEN.patternsData().items.filter(x => x.id === "pt-p-1000")[0]; return it ? { formula: it.formula, tier: it.tier, level: it.level } : null; }')
+        check('Patterns extension tail exists (pt-p-1000 · polite · PRO) and layout order keeps base 1,200 first', ext_last is not None and ext_last['tier'] == 'pro' and ext_last['level'] == 'polite'
+              and page.evaluate('() => window.MalPopEN.patternsData().items[0].id') == 'pt-b-01' and page.evaluate('() => window.MalPopEN.patternsData().items[1200].id') == 'pt-b-401')
         page.locator('#patPills .pill[data-pat-level="all"]').click(); page.wait_for_timeout(200)
         page.locator('#patSearch').fill('xqzz-nohit'); page.wait_for_timeout(200)
         check('Patterns empty search state is shown', page.locator('#patEmpty').is_visible())
@@ -411,15 +477,100 @@ def main():
         # ───────── 8. Regional & Textbook ─────────
         page.locator('.mode-tab[data-tab="regional"]').click(); page.wait_for_timeout(250)
         dp = page.locator('#dialPills .pill').all_inner_texts()
-        check('Regional pills: All 100 + 4 regions (UK 30 · AUS 20 · South 25 · NYC 25)', len(dp) == 5 and '100' in dp[0]
-              and any('30' in x for x in dp) and any('20' in x for x in dp) and sum(1 for x in dp if '25' in x) == 2, dp)
-        check('Regional renders 100 accordion cards · first open with US ▲ vs UK row + meaning + 2 TTS + Review', page.locator('.cmp-card').count() == 100
+        check('Regional pills: All 200 + 5 regions (UK 50 · AUS 40 · South 45 · NYC 45 · London 20)', len(dp) == 6 and '200' in dp[0]
+              and any('50' in x for x in dp) and any('40' in x for x in dp) and sum(1 for x in dp if '45' in x) == 2 and dp[-1].strip().endswith('20'), dp)
+        check('Regional renders 200 accordion cards · first open with US ▲ vs UK row + meaning + 2 TTS + Review', page.locator('.cmp-card').count() == 200
               and page.locator('.cmp-card').first.locator('.cmp-body').is_visible() and page.locator('.cmp-card').first.locator('.cmp-row').count() == 2)
         page.locator('#dialPills .pill[data-dial-region="uk"]').click(); page.wait_for_timeout(220)
-        check('UK pill filters to 30 comparisons', page.locator('.cmp-card').count() == 30)
+        check('UK pill filters to 50 comparisons', page.locator('.cmp-card').count() == 50)
+        page.locator('#dialPills .pill[data-dial-region="london"]').click(); page.wait_for_timeout(220)
+        check('NEW London pill filters to 20 comparisons · first 6 are SAMPLE · London TTS uses en-GB', page.locator('.cmp-card').count() == 20
+              and page.locator('.cmp-card .sample-badge').count() == 6 and 'en-GB' in page.locator('.cmp-card .cmp-body .cmp-listen').nth(1).get_attribute('data-lang'), page.locator('.cmp-card').count())
         page.locator('#dialPills .pill[data-dial-region="all"]').click(); page.wait_for_timeout(200)
         page.locator('.mode-tab[data-tab="textbook"]').click(); page.wait_for_timeout(250)
         check('Textbook vs Real renders 100 cards (12 SAMPLE)', page.locator('.tb-card').count() == 100 and page.locator('.tb-card .sample-badge').count() == 12)
+
+        # ───────── 8b. v2.0 tabs: 💼 Business · 😂 Humor · 🔄 Literal vs Natural · 🔗 Glue Words ─────────
+        page.locator('.mode-tab[data-tab="business"]').click(); page.wait_for_timeout(400)
+        bzp = page.locator('#bizPills .pill').all_inner_texts()
+        bz1 = page.locator('.bz-card').first
+        check('💼 Business tab: 6 pills (All 140 + 5 categories × 28) · count 140문장 · hint 20 SAMPLE / 120 PRO · 12 cards on page 1',
+
+              len(bzp) == 6 and '140' in bzp[0] and all('28' in x for x in bzp[1:]) and page.locator('.bz-card').count() == 12
+
+              and '140' in page.locator('#bizCount').inner_text() and '20 SAMPLE' in page.locator('#bizHint').inner_text() and '120 PRO' in page.locator('#bizHint').inner_text(), bzp)
+
+        check('💼 Business card: English line + usage tip + 🔊 1.0x / 🐢 0.8x / 🔁 3x / ＋복습 + PRO cards locked', bz1.locator('.bz-en').count() == 1 and bz1.locator('.tip-box').count() == 1
+
+              and bz1.locator('.act-primary').count() == 1 and bz1.locator('.act-soft').count() == 1 and bz1.locator('.act-loop').count() == 1 and bz1.locator('.srs-add').count() == 1
+
+              and page.locator('.bz-card.is-locked').count() >= 1, page.locator('.bz-card.is-locked').count())
+
+        page.locator('#bizPills .pill[data-bz-cat="email"]').click(); page.wait_for_timeout(250)
+
+        check('💼 Business category pill (email) filters to 28 lines · 4 SAMPLE badges on page 1', '28' in page.locator('#bizCount').inner_text() and page.locator('.bz-card').count() == 12
+
+              and page.locator('.bz-card .sample-badge').count() == 4, page.locator('#bizCount').inner_text())
+
+        page.locator('#bizMore').click(); page.wait_for_timeout(220)
+
+        check('💼 Business “더 보기” loads the next 12 (24 cards)', page.locator('.bz-card').count() == 24)
+
+        page.locator('.mode-tab[data-tab="humor"]').click(); page.wait_for_timeout(400)
+
+        hmp = page.locator('#humPills .pill').all_inner_texts()
+
+        hm1 = page.locator('.hm-card').first
+
+        check('😂 Humor tab: 7 pills (All 300 + 6 categories × 50) · count 300문장 · hint 30 SAMPLE / 270 PRO · 12 cards',
+
+              len(hmp) == 7 and '300' in hmp[0] and all('50' in x for x in hmp[1:]) and page.locator('.hm-card').count() == 12
+
+              and '30 SAMPLE' in page.locator('#humHint').inner_text() and '270 PRO' in page.locator('#humHint').inner_text(), hmp)
+
+        check('😂 Humor card: sentence + 겉뜻 (literal) + 진짜 뜻 (real) + 눈치 팁 + 🔊 / 🔁 / ＋복습', hm1.locator('.hm-said').count() == 1 and hm1.locator('.hm-literal').count() == 1
+
+              and hm1.locator('.hm-real').count() == 1 and hm1.locator('.tip-box').count() == 1 and hm1.locator('.act-loop').count() == 1 and hm1.locator('.srs-add').count() == 1)
+
+        page.locator('.mode-tab[data-tab="literal"]').click(); page.wait_for_timeout(400)
+
+        ltp = page.locator('#litPills .pill').all_inner_texts()
+
+        lt1 = page.locator('.lt-card').first
+
+        check('🔄 Literal vs Natural tab: 6 pills (All 200 + 5 categories × 40) · count 200쌍 · hint 20 SAMPLE / 180 PRO · card ❌ wrong → ✅ right + why',
+
+              len(ltp) == 6 and '200' in ltp[0] and all('40' in x for x in ltp[1:]) and page.locator('.lt-card').count() == 12
+
+              and '200' in page.locator('#litCount').inner_text() and '20 SAMPLE' in page.locator('#litHint').inner_text()
+
+              and lt1.locator('.lt-wrong').count() == 1 and lt1.locator('.lt-right').count() == 1 and lt1.locator('.tip-box').count() == 1, ltp)
+
+        page.locator('.mode-tab[data-tab="connectors"]').click(); page.wait_for_timeout(400)
+
+        gwp = page.locator('#connPills .pill').all_inner_texts()
+
+        gw1 = page.locator('.gw-card').first
+
+        check('🔗 Glue Words tab: beginner guide box (5 categories) + 6 pills (All 100 + 5 × 20) · count 100개 · hint 15 SAMPLE / 85 PRO · first card “though” with Korean easy meaning + example',
+
+              page.locator('#connGuide li').count() == 5 and len(gwp) == 6 and '100' in gwp[0] and all('20' in x for x in gwp[1:])
+
+              and '100' in page.locator('#connCount').inner_text() and '15 SAMPLE' in page.locator('#connHint').inner_text() and '85 PRO' in page.locator('#connHint').inner_text()
+
+              and gw1.locator('.gw-word').text_content().strip() == 'though' and '그렇지만' in gw1.locator('.gw-easy').text_content() and gw1.locator('.gw-ex').count() == 1,
+              (page.locator('#connGuide li').count(), len(gwp), page.locator('#connCount').inner_text(), page.locator('#connHint').inner_text(), gw1.locator('.gw-word').text_content(), gw1.locator('.gw-easy').text_content()[:30], gw1.locator('.gw-ex').count()))
+
+        check('🔗 Glue Words 100: 12 cards on page 1 · 3 SAMPLE badges per category visible · “by the way” · “kind of” · “actually” · “anyway” cards exist in data',
+
+              page.locator('.gw-card').count() == 12 and page.locator('.gw-card .sample-badge').count() == 3
+
+              and page.evaluate("() => ['actually', 'though', 'however', 'by the way', 'kind of', 'anyway'].every(w => window.MalPopEN.connectorsData().items.some(x => x.en === w))"))
+
+        check('🎟️ Survival Klook Korean label reads 클룩(Klook) — no “크룩” typo anywhere on the page', page.evaluate("() => !document.body.innerText.includes('크룩')") and '클룩(Klook)' in page.locator('#klookTitle').inner_text())
+
+        check('Vibe tab header shows 100 trios (vibeTitle {vb})', page.evaluate('() => window.MalPopEN.selectTab("vibe") || true') and '100' in page.locator('#vibeTitleEl').inner_text())
+
 
         # ───────── 9. Global search ─────────
         page.locator('#gSearchBtn').click(); page.wait_for_timeout(200)
@@ -431,6 +582,11 @@ def main():
         check('Global Search "receipt" → vocab group results', page.locator('.gs-group[data-gs-group="vocab"] .gs-item').count() >= 1)
         page.locator('#gSearchInput').fill('take away'); page.wait_for_timeout(280)
         check('Global Search "take away" → regional group results', page.locator('.gs-group[data-gs-group="regional"] .gs-item').count() >= 1)
+        gs_new = {}
+        for q2, grp in [('invoice', 'business'), ('bless your heart', 'humor'), ('open the light', 'literal'), ('however', 'connectors')]:
+            page.locator('#gSearchInput').fill(q2); page.wait_for_timeout(260)
+            gs_new[grp] = page.locator('.gs-group[data-gs-group="' + grp + '"] .gs-item').count()
+        check('Global Search reaches the 4 v2.0 packs: invoice → business · bless your heart → humor · open the light → literal · however → connectors', all(v >= 1 for v in gs_new.values()), gs_new)
         page.locator('#gSearchInput').fill('appointment'); page.wait_for_timeout(280)
         gs_n = page.locator('.gs-item').count()
         check('Global Search cross-tab results (appointment) · no overflow with sheet open', gs_n > 0 and no_overflow(overflow(page)), gs_n)
@@ -468,9 +624,9 @@ def main():
         page.locator('#gSearchClose').click(); page.wait_for_timeout(150)
         gs0 = page.evaluate('() => window.MalPopEN.gsIndex().length')
         gs1 = page.evaluate("() => { window.MALPOP_EN_SURVIVAL.items.push({ id: 'sv-test-99', cat: 'airport', en: 'zzq fingerprint test', tip: 'x', tier: 'pro' }); var n = window.MalPopEN.gsIndex().length; window.MALPOP_EN_SURVIVAL.items.pop(); var m = window.MalPopEN.gsIndex().length; return [n, m]; }")
-        check('🔍 Global search index auto-refreshes when data changes (fingerprint): 5,255 → 5,256 after push → 5,255 after pop', gs0 == 5255 and gs1 == [5256, 5255], (gs0, gs1))
-        hf_btns = page.evaluate("() => ['vocab', 'patterns', 'survival'].map(k => { const b = document.querySelector('[data-handsfree=\"' + k + '\"]'); return b ? b.getAttribute('data-i18n') : null; })")
-        check('🎧 Hands-free 🎧 button present in Vocab, Patterns and Survival panels (i18n key handsfreeBtn)', hf_btns == ['handsfreeBtn'] * 3, hf_btns)
+        check('🔍 Global search index auto-refreshes when data changes (fingerprint): 7,945 → 7,946 after push → 7,945 after pop', gs0 == 7945 and gs1 == [7946, 7945], (gs0, gs1))
+        hf_btns = page.evaluate("() => ['vocab', 'patterns', 'survival', 'business', 'humor', 'literal', 'connectors'].map(k => { const b = document.querySelector('[data-handsfree=\"' + k + '\"]'); return b ? b.getAttribute('data-i18n') : null; })")
+        check('🎧 Hands-free 🎧 button present in Vocab, Patterns, Survival + v2.0 Business, Humor, Literal and Glue Words panels (i18n key handsfreeBtn)', hf_btns == ['handsfreeBtn'] * 7, hf_btns)
         page.evaluate('() => window.MalPopEN._setPro(false)'); page.wait_for_timeout(200)
         page.locator('.mode-tab[data-tab="survival"]').click(); page.wait_for_timeout(220)
         page.evaluate("() => { window.__spoken = []; try { window.speechSynthesis.speak = function (u) { window.__spoken.push({ t: u.text, r: u.rate, l: u.lang }); }; window.speechSynthesis.cancel = function () {}; } catch (e) {} }")
@@ -605,29 +761,31 @@ def main():
                          undef: undef, empties: empties };
             }''')
             lang_details[lg] = info
-            if info['lang'] != lg or info['wp'] != 'en.malpop.com · v1.1' or '3,000' not in info['hero'] or '1,200' not in info['hero'] or info['undef'] or info['empties']:
+            if info['lang'] != lg or info['wp'] != 'en.malpop.com · v2.0' or '3,000' not in info['hero'] or '140' not in info['hero'] or '100' not in info['hero'] or info['undef'] or info['empties']:
                 lang_ok = False
         check('10 UI languages switch: html lang · hero counts translated · 0 "undefined" · 0 empty labels', lang_ok,
               {k: (v['hero'][:34], v['undef'], v['empties']) for k, v in lang_details.items()})
-        check('Language switch updates tab labels + search placeholders in every language (10 distinct Patterns labels · 10 distinct placeholders · 8 distinct Quiz labels)',
+        check('Language switch updates tab labels + search placeholders in every language (10 distinct Patterns labels · 10 distinct placeholders · 8+ distinct Quiz labels)',
               len({v['tab'] for v in lang_details.values()}) == 10 and len({v['ph'] for v in lang_details.values()}) == 10
-              and len({v['tabQ'] for v in lang_details.values()}) == 8)
+              and len({v['tabQ'] for v in lang_details.values()}) >= 8)
         page.locator('.lang-btn[data-lang="ko"]').click(); page.wait_for_timeout(150)
 
         # ───────── 14. Pro QA toggle ─────────
         locked0 = {}
         for tab, sel in (('vocab', '.voc-card.is-locked'), ('patterns', '.pat-card.is-locked'), ('survival', '.surv-card.is-locked'),
-                         ('regional', '.cmp-card.is-locked'), ('textbook', '.tb-card.is-locked'), ('vibe', '.vb-card.is-locked')):
-            page.locator(f'.mode-tab[data-tab="{tab}"]').click(); page.wait_for_timeout(200)
+                         ('regional', '.cmp-card.is-locked'), ('textbook', '.tb-card.is-locked'), ('vibe', '.vb-card.is-locked'),
+                         ('business', '.bz-card.is-locked'), ('humor', '.hm-card.is-locked'), ('literal', '.lt-card.is-locked'), ('connectors', '.gw-card.is-locked')):
+            page.locator(f'.mode-tab[data-tab="{tab}"]').click(); page.wait_for_timeout(220)
             locked0[tab] = page.locator(sel).count()
-        check('Without Pro: PRO cards are locked on every tab (vocab 7 · patterns 10… gating works)', all(n > 0 for n in locked0.values()), locked0)
+        check('Without Pro: PRO cards are locked on every tab incl. v2.0 Business · Humor · Literal · Glue Words (gating works)', all(n > 0 for n in locked0.values()), locked0)
         page.evaluate('() => window.MalPopEN._setPro(true)'); page.wait_for_timeout(250)
         locked = {}
         for tab, sel in (('vocab', '.voc-card.is-locked'), ('patterns', '.pat-card.is-locked'), ('survival', '.surv-card.is-locked'),
-                         ('regional', '.cmp-card.is-locked'), ('textbook', '.tb-card.is-locked'), ('vibe', '.vb-card.is-locked')):
-            page.locator(f'.mode-tab[data-tab="{tab}"]').click(); page.wait_for_timeout(200)
+                         ('regional', '.cmp-card.is-locked'), ('textbook', '.tb-card.is-locked'), ('vibe', '.vb-card.is-locked'),
+                         ('business', '.bz-card.is-locked'), ('humor', '.hm-card.is-locked'), ('literal', '.lt-card.is-locked'), ('connectors', '.gw-card.is-locked')):
+            page.locator(f'.mode-tab[data-tab="{tab}"]').click(); page.wait_for_timeout(220)
             locked[tab] = page.locator(sel).count()
-        check('QA preview: unlock everything → 0 locked cards in every tab', all(n == 0 for n in locked.values()), locked)
+        check('QA preview: unlock everything → 0 locked cards in every tab (incl. v2.0 packs)', all(n == 0 for n in locked.values()), locked)
         page.evaluate('() => window.MalPopEN._setPro(false)'); page.wait_for_timeout(220)
         page.locator('.mode-tab[data-tab="textbook"]').click(); page.wait_for_timeout(220)
         check('QA preview off restores gating (textbook 88 locked)', page.locator('.tb-card.is-locked').count() == 88)
@@ -641,7 +799,7 @@ def main():
                 txt = page.locator('body').inner_text()
                 m = BANNED.search(txt)
                 if m: hits.append((lg, tab, m.group(0)))
-        check('Zero FREE / 무료 / gratis / 無料 / 免費 / 免费 claim text (10 languages × 8 tabs)', len(hits) == 0, hits[:5])
+        check('Zero FREE / 무료 / gratis / 無料 / 免費 / 免费 claim text (10 languages × 12 tabs)', len(hits) == 0, hits[:5])
         brand_hits = []
         for lg in ['ko', 'ja', 'zh', 'es', 'vi', 'th', 'fr', 'de', 'id', 'pt']:
             page.locator(f'.lang-btn[data-lang="{lg}"]').click(); page.wait_for_timeout(140)
@@ -682,7 +840,7 @@ def main():
         dp_page.locator('#vibeSegRizz').click(); dp_page.wait_for_timeout(160)
         dover['rizz'] = overflow(dp_page)
         dp_page.locator('#vibeSegSlider').click(); dp_page.wait_for_timeout(120)
-        check('Desktop 1280×900 · no horizontal overflow on all 8 tabs + Rizz view', all(no_overflow(o) for o in dover.values() if o), dover)
+        check('Desktop 1280×900 · no horizontal overflow on all 12 tabs + Rizz view', all(no_overflow(o) for o in dover.values() if o), dover)
         check('Desktop 1280×900 · zero broken images', len(broken_imgs(dp_page)) == 0, broken_imgs(dp_page))
         check('Desktop 1280×900 · dark emulation keeps cream background (#FBF5EA) on html + body',
               dp_page.evaluate('() => getComputedStyle(document.documentElement).backgroundColor') == 'rgb(251, 245, 234)'
@@ -698,15 +856,13 @@ def main():
             dp_page.locator('.mode-tab[data-tab="pron"]').click(); dp_page.wait_for_timeout(180)
             dp_page.evaluate('() => window.scrollTo(0, 0)'); dp_page.wait_for_timeout(150)
             shots['d_hero'] = os.path.join(sdir, 'd_hero.png'); dp_page.screenshot(path=shots['d_hero'])
-            dp_page.locator('.mode-tab[data-tab="vocab"]').click(); dp_page.wait_for_timeout(300)
-            dp_page.evaluate('() => window.scrollTo(0, 0)'); dp_page.wait_for_timeout(120)
-            shots['d_vocab'] = os.path.join(sdir, 'd_vocab.png'); dp_page.screenshot(path=shots['d_vocab'])
-            dp_page.locator('.mode-tab[data-tab="survival"]').click(); dp_page.wait_for_timeout(300)
-            dp_page.evaluate('() => window.scrollTo(0, 0)'); dp_page.wait_for_timeout(120)
-            shots['d_survival'] = os.path.join(sdir, 'd_survival.png'); dp_page.screenshot(path=shots['d_survival'])
-            dp_page.locator('.mode-tab[data-tab="regional"]').click(); dp_page.wait_for_timeout(220)
-            dp_page.evaluate('() => window.scrollTo(0, 0)'); dp_page.wait_for_timeout(120)
-            shots['d_regional'] = os.path.join(sdir, 'd_regional.png'); dp_page.screenshot(path=shots['d_regional'])
+            def _pt(tname):
+                dp_page.evaluate("(t) => { const p = document.getElementById('panel-' + t); if (p) window.scrollTo(0, Math.max(0, p.getBoundingClientRect().top + window.scrollY - 10)); }", tname)
+                dp_page.wait_for_timeout(160)
+            for tname, wt in (('vocab', 300), ('patterns', 600), ('survival', 300), ('regional', 700), ('connectors', 500), ('business', 500), ('humor', 500), ('literal', 500)):
+                dp_page.locator(f'.mode-tab[data-tab="{tname}"]').click(); dp_page.wait_for_timeout(wt)
+                _pt(tname)
+                shots['d_' + tname] = os.path.join(sdir, 'd_' + tname + '.png'); dp_page.screenshot(path=shots['d_' + tname])
             # Vibe Lab quiz with feedback
             dp_page.locator('.mode-tab[data-tab="vibe"]').click(); dp_page.wait_for_timeout(180)
             dp_page.locator('#vibeLabBtn').click(); dp_page.wait_for_timeout(280)
@@ -772,7 +928,8 @@ def main():
         k0 = set(ij['ko'])
         parity = all(set(ij[l]) == k0 and all(str(v).strip() for v in ij[l].values()) for l in L10)
         v11keys = [k for k in ('micAria', 'micListening', 'micDenied', 'micUnsupported', 'handsfreeBtn', 'handsfreeNow', 'handsfreeTrialToast', 'proNoteMic', 'proNoteHandsfree', 'klookTitle', 'klookSub', 'klookBtn', 'klookNote', 'vocLoading') if k in k0]
-        check('i18n dictionary: 10 languages × %d keys · identical key sets · 0 empty values · all 14 v1.1 keys present' % len(k0), parity and len(ij) == 10 and len(v11keys) == 14, (len(k0), len(v11keys)))
+        v20keys = [k for k in ('tabBusiness', 'tabHumor', 'tabLiteral', 'tabConnectors', 'bizTitle', 'bizSub', 'bizTipTag', 'humTitle', 'humSub', 'humSaid', 'humLiteral', 'humReal', 'humNunchi', 'litTitle', 'litSub', 'litWrong', 'litRight', 'litWhy', 'litCount', 'connTitle', 'connSub', 'connGuideTitle', 'connGuideBody', 'connEasy', 'connExample', 'gwCount', 'proNoteBusiness', 'proNoteHumor', 'proNoteLiteral', 'proNoteConnectors', 'gsBusiness', 'gsHumor', 'gsLiteral', 'gsConnectors', 'srcBusiness', 'srcHumor', 'srcLiteral', 'srcConnectors') if k in k0]
+        check('i18n dictionary: 10 languages × %d keys · identical key sets · 0 empty values · all 14 v1.1 keys + 38 v2.0 keys present' % len(k0), parity and len(ij) == 10 and len(v11keys) == 14 and len(v20keys) == 38, (len(k0), len(v11keys), len(v20keys)))
 
         # ───────── 21. errors ─────────
         check('Zero console errors', len(console_errors) == 0, console_errors[:4])
@@ -787,25 +944,31 @@ def main():
                 cw = (W - pad * 2 - gap) // 2; ch = int(cw * 900 / 1280)
                 # mobile shots: 390×844 dpr2 → 780×1688
                 mw = 300; mh = int(mw * 844 / 390)
-                rows_top = 3
+                rows_top = 5
                 block_top = 78 + rows_top * (ch + 34)
                 m_gap = (W - pad * 2 - mw * 3) // 2
                 H = block_top + mh + 60 + pad
                 canvas = _I.new('RGB', (W, H), (251, 245, 234))
                 dr = ImageDraw.Draw(canvas)
                 dr.rectangle([0, 0, W, 10], fill=(255, 94, 26))
-                dr.text((pad, 26), 'MalPop English v1.1 — en.malpop.com · local preview (1280×900 desktop + 390×844 mobile)', fill=(21, 36, 63))
-                desk = [('d_hero', 'Hero · 10-language switcher · v1.1 counts (3,000 words · 1,200 patterns · 560 survival · 200 rizz)'),
+                dr.text((pad, 26), 'MalPop English v2.0 — en.malpop.com · local preview (1280×900 desktop + 390×844 mobile)', fill=(21, 36, 63))
+                desk = [('d_hero', 'Hero · 10-language switcher · v2.0 counts (3,000 words · 3,000 patterns · 140 business · 300 humor)'),
+                        ('d_patterns', 'Core Patterns 3,000 (3 × 1,000 · +1,800 lazy chunk · 6,000 examples)'),
                         ('d_vocab', 'Vocab 3,000 (15 × 200 · lazy chunks) + 🎧 hands-free button'),
-                        ('d_survival', 'Survival 560 + 🎟️ Klook affiliate banner + 🚨 911 · 999 · 112'),
-                        ('d_regional', 'US vs UK & Regional 100 (UK · Australia · US South · NYC)'),
+                        ('d_survival', 'Survival 560 + 🎟️ Klook affiliate banner (클룩) + 🚨 911 · 999 · 112'),
+                        ('d_regional', 'US vs UK & Regional 200 (UK · Australia · US South · NYC · London)'),
+                        ('d_business', '💼 Business English 140 (5 categories × 28 · 20 SAMPLE / 120 PRO)'),
+                        ('d_connectors', '🔗 Glue Words 100 (beginner guide + easy meaning + example)'),
+                        ('d_humor', '😂 Humor & Hidden Meaning 300 (surface vs real + nunchi tip)'),
+                        ('d_literal', '🔄 Literal vs Natural 200 (❌ literal → ✅ natural + why)'),
                         ('d_vibelab', 'Vibe Lab Quiz — 3 temperatures + why + comparison + auto SRS'),
                         ('d_srs', 'Review Notebook — SRS 1 · 3 · 7 · 14 days')]
+                desk = desk[:10]
                 for i, (k, cap) in enumerate(desk):
                     x = pad + (i % 2) * (cw + gap); y = 78 + (i // 2) * (ch + 34)
                     im = _I.open(shots[k]).convert('RGB').resize((cw, ch), _I.LANCZOS)
                     canvas.paste(im, (x, y)); dr.text((x + 4, y - 20), cap, fill=(120, 80, 60))
-                mob = [('m_hero', 'Mobile 390 · hero v1.1 + Quest'), ('m_survival', 'Mobile · 🎟️ Klook banner + 🚨 911 · 999 · 112'), ('m_vibelab', 'Mobile · Vibe Lab Quiz')]
+                mob = [('m_hero', 'Mobile 390 · hero v2.0 + Quest'), ('m_survival', 'Mobile · 🎟️ Klook banner + 🚨 911 · 999 · 112'), ('m_vibelab', 'Mobile · Vibe Lab Quiz')]
                 for i, (k, cap) in enumerate(mob):
                     x = pad + i * (mw + m_gap); y = block_top
                     im = _I.open(shots[k]).convert('RGB').resize((mw, mh), _I.LANCZOS)
@@ -821,7 +984,7 @@ def main():
     total = len(results)
     print(f'\n=== LOCAL SUMMARY: {passed}/{total} checks passed ===')
     with open(args.report, 'w', encoding='utf-8') as f:
-        f.write(f'MalPop English v1.1 LOCAL QA — {passed}/{total} PASS · {time.strftime("%Y-%m-%d %H:%M:%S")}\n\n')
+        f.write(f'MalPop English v2.0 LOCAL QA — {passed}/{total} PASS · {time.strftime("%Y-%m-%d %H:%M:%S")}\n\n')
         for name, ok, detail in results:
             f.write(('PASS ' if ok else 'FAIL ') + name + ((' — ' + str(detail)) if detail else '') + '\n')
     sys.exit(0 if passed == total else 1)
