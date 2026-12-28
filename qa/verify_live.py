@@ -151,7 +151,7 @@ def main():
 
         dp.locator('.mode-tab[data-tab="vibe"]').click(); dp.wait_for_timeout(300)
         vb = dp.evaluate('''() => ({ title: document.getElementById('vibeTitleEl').textContent, cards: document.querySelectorAll('.vb-card').length })''')
-        check('Live 🌡️ Vibe Slider 100 sets (vibeTitle 100) · 12 cards page 1', '100' in vb['title'] and vb['cards'] == 12, vb)
+        check('Live 🌡️ Vibe Slider 100 sets (vibeTitle 100) · 10 cards page 1 (VB_PAGE)', '100' in vb['title'] and vb['cards'] == 10, vb)
 
         dp.locator('.mode-tab[data-tab="regional"]').click(); dp.wait_for_timeout(400)
         rg = dp.evaluate('''() => ({ n: window.MalPopEN.regionalData().items.length, pills: [...document.querySelectorAll('#dialPills .pill')].map(x => x.textContent.trim()) })''')
