@@ -1,11 +1,11 @@
-# MalPop English v2.1 — web app (en.malpop.com)
+# MalPop English v2.2 — web app (en.malpop.com)
 
 Standalone, mobile-first English-learning web app built by Onvia Trading Inc. (MalPop) for **10 learner UI languages** (ko · ja · zh · es · vi · th · fr · de · id · pt).
 Pure HTML / CSS / JS — **zero external requests, zero build step, zero CDN**. The folder can be served as static files from GitHub Pages (`en.malpop.com`, see `CNAME`) or wrapped in Capacitor for Android (`capacitor.config.json`, `package.json`).
 
-> Status: **v2.1 — 10,060-item global search (`10,000+`)** — https://en.malpop.com/ · repo https://github.com/yguyakorea-netizen/malpop-english-web (GitHub Pages, `main`, `/` root)
+> Status: **v2.2 — 10,660-item global search · 🎬 US Drama & Sitcom 600** — https://en.malpop.com/ · repo https://github.com/yguyakorea-netizen/malpop-english-web (GitHub Pages, `main`, `/` root)
 
-## What's inside (v2.1 — 12 tabs · 10,060 search-index items)
+## What's inside (v2.2 — 13 tabs · 10,660 search-index items)
 
 | Area | Content |
 | --- | --- |
@@ -23,20 +23,21 @@ Pure HTML / CSS / JS — **zero external requests, zero build step, zero CDN**. 
 | 😂 **Humor & Hidden Meaning (300)** | 6 categories × 50 — what they say · 겉뜻 · 진짜 뜻 · 눈치 팁. 30 SAMPLE / 270 PRO. Lazy `data-humor-300.js` |
 | 🔄 **Literal vs Natural (200)** | 5 categories × 40 — ❌ literal/Konglish → ✅ natural English + meaning + why. 20 SAMPLE / 180 PRO. Lazy `data-literal-200.js` |
 | 🔗 **Glue Words (315, v2.1 +215)** | 5 categories × 63 — 🔗 connectors 63 · ✨ adverbs 63 · 🤏 hedges 63 · 🗣️ fillers 63 · 🧷 linking phrases 63. Each: word + **easy one-line meaning in all 10 UI languages** (`easy_ko…easy_pt`; English `easy` + Korean `ko` kept) + 1 example + 🔊. 15 SAMPLE / 300 PRO. Lazy `data-connectors-100.js` (100, easy localized) + **`data-connectors-pack2.js` +215** |
+| 🎬 **US Drama & Sitcom (600, v2.2 NEW)** | 6 genres × 100 — 🛋️ sitcom · 💼 office · 💕 romance · 🔥 clash · 🕵️ investigation · 🎭 reaction. **100% original** spoken-English lines (no real show titles, character names or quoted lines): English line + pronunciation / linked-speech tip + meaning + one-line situation tip **localized in all 10 UI languages** (`meaning_ko…meaning_pt` · `sit_ko…sit_pt`) + 🔊 / 🐢 / 🔁 / ＋복습 (SRS). **30 SAMPLE / 570 PRO** (first 5 in every genre). Lazy **`data-drama-600.js`** (+600 search items) |
 | 🎙️ **Pro mic voice search** | `🎙️` button right of the global search box — non-Pro 👑 + Pro sheet; Pro SpeechRecognition in the UI-language locale → auto-fills search |
 | 🎧 **Hands-free audio loop** | Per item: EN 1.0x → 0.8s → meaning → 0.8s → EN 0.8x → next. Bottom mini player. Non-Pro 3-item taste → Pro; Pro unlimited |
 | 🔥 **Daily 3-Min Quest · 🔁 Review Notebook (SRS) · 🌡️ Vibe Lab Quiz · 🎮 5-Level Survival Quiz** | Same as v2.0 |
-| 🔍 **Global Instant Search** | Instant search over **all tabs at once — 10,060-item index** = 45 + 4,000 + 100 + 200 + 3,000 + 1,000 + 400 + 300 + 200 + 300 + 200 + 315, grouped & badged by tab, tap-to-listen, “Open tab ›”. Auto-refresh on data fingerprint change (`gsRefresh`) |
-| 10 learner UI languages | `ko` · `ja` · `zh` · `es` · `vi` · `th` · `fr` · `de` · `id` · `pt` — **377 keys each, identical key sets, 0 empty** |
-| Design | Warm cream `#FBF5EA` + navy + MalPop orange — cream-only light theme · `notranslate` on every English tile · `← MalPop` · 3D US-flag Malpopi · 12 tabs (mobile 4 × 3 · desktop 6 × 2) |
+| 🔍 **Global Instant Search** | Instant search over **all tabs at once — 10,660-item index** = 45 + 4,000 + 100 + 200 + 3,000 + 1,000 + 400 + 300 + 200 + 300 + 200 + 315 + **600 US Drama**, grouped & badged by tab (localized badges), tap-to-listen, “Open tab ›”. Auto-refresh on data fingerprint change (`gsRefresh`) |
+| 10 learner UI languages | `ko` · `ja` · `zh` · `es` · `vi` · `th` · `fr` · `de` · `id` · `pt` — **386 keys each, identical key sets, 0 empty** |
+| Design | Warm cream `#FBF5EA` + navy + MalPop orange — cream-only light theme · `notranslate` on every English tile · `← MalPop` · 3D US-flag Malpopi · **13 tabs** tiled exactly (mobile 4 × 4 · desktop 6 × 3 — connectors spans 2, drama & quiz share the last row) · `og-card.png?v=22` cache tail |
 
 ## Files
 
 | File | Purpose |
 | --- | --- |
-| `index.html` | App shell — 12 tabs, 12 panels, footer, Pro / Global Search / SRS / Vibe Lab sheets, 🎧 mini player bar, toast |
+| `index.html` | App shell — 13 tabs, 13 panels, footer, Pro / Global Search / SRS / Vibe Lab sheets, 🎧 mini player bar, toast |
 | `styles.css` | All styling |
-| `app.js` | i18n (10 × 377 keys), live count engine, merged data getters, lazy chunk loader (`ensureData` / `ensureAll`: patterns-ext · business-200 · humor · literal · connectors 100 + pack2 · survival pack2), TTS, mic, hands-free, renderers, Global Search index (10,060), Quest, SRS, Vibe Lab, Quiz, wallpaper, Pro gating, `window.MalPopEN` QA hook |
+| `app.js` | i18n (10 × 386 keys), live count engine, merged data getters, lazy chunk loader (`ensureData` / `ensureAll`: patterns-ext · business-200 · humor · literal · connectors 100 + pack2 · survival pack2 · drama-600), TTS, mic, hands-free, renderers, Global Search index (10,660), Quest, SRS, Vibe Lab, Quiz, wallpaper, Pro gating, `window.MalPopEN` QA hook |
 | `data-pron.js` | 45 items · 5 groups |
 | `data-vocab.js` + `data-vocab-2…6.js` + `data-vocab-pack2.js` | 3,000 + **1,000 = 4,000** items · 20 categories × 200 · core 500 + 5 chunks (2,500) + pack2 (1,000, with IPA) |
 | `data-patterns.js` + `data-patterns-ext.js` | 1,200 + 1,800 = 3,000 · 3 levels × 1,000 |
@@ -49,22 +50,24 @@ Pure HTML / CSS / JS — **zero external requests, zero build step, zero CDN**. 
 | `data-humor-300.js` | 😂 300 items · 6 categories × 50 (lazy) |
 | `data-literal-200.js` | 🔄 200 pairs · 5 categories × 40 (lazy) |
 | `data-connectors-100.js` + **`data-connectors-pack2.js`** | 🔗 100 + **215 = 315** · 5 categories × 63 · `en, easy, ko, ex, easy_ko…easy_pt` (lazy) |
+| **`data-drama-600.js`** | 🎬 **600** items · 6 genres × 100 (sitcom · office · romance · clash · investigation · reaction) · `en, say, meaning_ko…meaning_pt, sit_ko…sit_pt, tier` · 30 SAMPLE / 570 PRO (lazy · 100% original) |
 | `privacy.html` | Privacy policy in 10 learner languages (+ EN) |
 | `assets/` | 3D US-flag Malpopi logo, mascot, favicons, PWA icons, `og-card.png` |
-| `qa/verify_site.py` | Self-contained local QA — Playwright 1280×900 + 390×844, **145 checks** + stitched preview → `downloads/malpop-en-v2-1-local-2026-12-28.png` |
-| `qa/verify_live.py` | Live QA on https://en.malpop.com/ — Playwright 1280×900 + 390×844, live checks + **🇯🇵 ja UI Glue Words localized evidence** → `downloads/malpop-en-10k-live-2026-12-28.png` |
+| `qa/verify_site.py` | Self-contained local QA — Playwright 1280×900 + 390×844, **159 checks** + ko/ja drama captures + stitched preview → `downloads/malpop-en-v2-2-local-2026-12-28.png` |
+| `qa/verify_live.py` | Live QA on https://en.malpop.com/ — Playwright 1280×900 + 390×844, live checks + **ko & ja 🎬 US Drama 600 localized evidence** → `downloads/malpop-en-drama600-live-2026-12-28.png` |
 
 ## Run
 
 ```bash
 python3 -m http.server 8788      # http://127.0.0.1:8788/
-python3 qa/verify_site.py        # 145/145 PASS · writes qa/out/report.txt + downloads/malpop-en-v2-1-local-2026-12-28.png
-python3 qa/verify_live.py        # PASS on https://en.malpop.com/ · writes qa/out/live-report.txt + downloads/malpop-en-10k-live-2026-12-28.png
+python3 qa/verify_site.py        # 159/159 PASS · writes qa/out/report.txt + downloads/malpop-en-v2-2-local-2026-12-28.png
+python3 qa/verify_live.py        # PASS on https://en.malpop.com/ · writes qa/out/live-report.txt + downloads/malpop-en-drama600-live-2026-12-28.png
 ```
 
 ## Data guarantees (verified by QA)
 
-- Counts: **10,060 search-index items** = 45 + 4,000 + 100 + 200 + 3,000 + 1,000 + 400 + 300 + 200 + 300 + 200 + 315
+- Counts: **10,660 search-index items** = 45 + 4,000 + 100 + 200 + 3,000 + 1,000 + 400 + 300 + 200 + 300 + 200 + 315 + 600
 - Duplicates **0** inside every dataset (ids · words · examples · survival phrases · scenes · other lines · real lines · business lines · glue words & examples)
 - 100% original content — nothing copied from textbooks, shows or publishers.
 - Glue Words `easy` one-line meaning localized in all 10 UI languages (existing 100 + new 215 = 315) · Business usage tips localized in all 10 UI languages (200)
+- 🎬 US Drama & Sitcom 600: meaning + situation tip localized in all 10 UI languages (600 × 2 fields) · 30 SAMPLE / 570 PRO · 100% original lines (no show titles · character names · real quotes)

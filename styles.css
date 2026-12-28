@@ -944,3 +944,31 @@ html { color-scheme: light only; }
   .bz-card .bz-en, .hm-said { font-size: 20px; }
   .gw-word { font-size: 24px; }
 }
+
+/* ═════════ MalPop English v2.2 — 🎬 US Drama & Sitcom 600 ═════════ */
+/* 13 tabs: mobile 4 columns → 3 rows of 4 + drama (2) + quiz (2) · desktop 6 columns → 2 rows of 6 + drama (3) + quiz (3) */
+/* mobile 4 cols: 3 rows of 4 + row 3 ends with connectors (span 2) · row 4 = drama (2) + quiz (2) */
+.mode-tabs .mode-tab[data-tab="connectors"] { grid-column: span 2; }
+.mode-tabs .mode-tab[data-tab="drama"], .mode-tabs .mode-tab[data-tab="quiz"] { grid-column: span 2; }
+/* desktop 6 cols: 2 rows of 6 + row 2 ends with connectors (span 2) · row 3 = drama (3) + quiz (3) */
+@media (min-width: 900px) {
+  .mode-tabs .mode-tab[data-tab="drama"], .mode-tabs .mode-tab[data-tab="quiz"] { grid-column: span 3; }
+}
+.dr-card .dr-chip { background: var(--accent-soft); color: var(--accent-d); }
+.dr-line-row { margin-top: 9px; display: flex; align-items: center; gap: 8px; }
+.dr-en { flex: 1; min-width: 0; font-size: 18.5px; font-weight: 800; line-height: 1.35; letter-spacing: -.01em; color: var(--ink); word-break: normal; overflow-wrap: anywhere; }
+.dr-say, .dr-mean { margin-top: 8px; display: flex; gap: 8px; align-items: flex-start; border-radius: 14px; padding: 9px 11px; }
+.dr-say { background: var(--bg-2); border: 1px dashed var(--sand-line); }
+.dr-say .dr-lbl { background: var(--sand); color: var(--sand-ink); }
+.dr-say p { font-size: 12.5px; font-weight: 700; line-height: 1.45; color: var(--ink-2); word-break: normal; overflow-wrap: anywhere; }
+.dr-mean { background: var(--accent-soft); }
+.dr-mean .dr-lbl { background: #fff; color: var(--accent-d); }
+.dr-mean p { font-size: 13.5px; font-weight: 700; line-height: 1.45; color: var(--ink); word-break: normal; overflow-wrap: anywhere; }
+.dr-lbl { flex: none; font-size: 10.5px; font-weight: 800; letter-spacing: .05em; padding: 2px 7px; border-radius: 7px; line-height: 1.5; white-space: nowrap; margin-top: 1px; }
+.dr-card.is-locked { cursor: pointer; }
+.dr-card.is-locked .dr-en, .dr-card.is-locked .dr-say p, .dr-card.is-locked .dr-mean p, .dr-card.is-locked .tip-box p {
+  filter: blur(4.5px); opacity: .62; user-select: none; pointer-events: none;
+}
+@media (min-width: 900px) {
+  .dr-en { font-size: 20px; }
+}
