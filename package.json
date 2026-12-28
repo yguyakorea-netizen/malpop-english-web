@@ -1,8 +1,8 @@
 {
   "name": "malpop-english-web",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
-  "description": "MalPop English v1.0 — mobile-first English learning web app for 10 learner UI languages (Capacitor/Android-ready, zero build step).",
+  "description": "MalPop English v1.1 — mobile-first English learning web app for 10 learner UI languages (Capacitor/Android-ready, zero build step).",
   "scripts": {
     "serve": "python3 -m http.server 8788",
     "qa": "python3 qa/verify_site.py",

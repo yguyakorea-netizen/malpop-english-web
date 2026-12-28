@@ -845,3 +845,46 @@ html { color-scheme: light only; }
 .srs-empty .btn-secondary, .srs-done-actions .btn-secondary, .tq-done-actions .btn-secondary, .srs-empty .btn-primary, .srs-done .btn-ink { margin-top: 8px; }
 .tq-fb-answer .notranslate { font-weight: 800; }
 .rtl-fix { unicode-bidi: plaintext; }
+
+/* ═══════════════ v1.1 additions — 🎙️ mic search · 🎧 hands-free loop · 🎟️ Klook partner · lazy vocab ═══════════════ */
+.search-wrap.gs-search-wrap .search-input { padding-right: 2px; }
+.mic-btn { position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 14px; background: var(--bg-2); border: 1.5px solid var(--line); font-size: 19px; line-height: 1; transition: background .15s, border-color .15s, transform .12s; }
+.mic-btn:active { transform: scale(.96); }
+.mic-btn .mic-ico { display: block; }
+.mic-btn .mic-lock { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 3px; border-radius: 999px; background: var(--sand); color: var(--sand-ink); border: 1px solid var(--sand-line); font-size: 10px; line-height: 16px; text-align: center; }
+.mic-btn.is-pro { background: var(--mint); border-color: #BFE3D3; }
+.mic-btn.is-on { background: var(--accent-soft); border-color: var(--accent-line); animation: micPulse 1.1s ease-in-out infinite; }
+@keyframes micPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,94,26,.35); } 50% { box-shadow: 0 0 0 7px rgba(255,94,26,0); } }
+.mic-status { font-size: 11.5px; font-weight: 700; color: var(--ink-3); padding: 0 3px 2px; line-height: 1.4; }
+.mic-status.is-live { color: var(--accent-d); }
+
+.hf-row { display: flex; justify-content: flex-end; padding: 2px 0 0; }
+.hf-btn-lg { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 8px 16px; border-radius: 999px; background: var(--card); border: 1.5px solid var(--line); color: var(--ink); font-size: 12.5px; font-weight: 800; letter-spacing: -.01em; box-shadow: var(--shadow); transition: border-color .15s, background .15s, transform .12s; }
+.hf-btn-lg:hover { border-color: var(--ink); }
+.hf-btn-lg:active { transform: scale(.98); }
+.hf-btn-lg.is-on { background: var(--accent-btn); border-color: var(--accent-btn); color: var(--on-accent); }
+
+.hf-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; padding: 0 10px calc(10px + env(safe-area-inset-bottom)); pointer-events: none; }
+.hf-bar-in { pointer-events: auto; max-width: 410px; margin: 0 auto; display: flex; align-items: center; gap: 9px; background: var(--ink); color: var(--bg); border-radius: 18px; padding: 8px 10px 8px 12px; box-shadow: 0 16px 34px -16px rgba(0,0,0,.6); }
+.hf-ico { font-size: 18px; flex: none; }
+.hf-txt { min-width: 0; flex: 1; display: flex; flex-direction: column; }
+.hf-txt b { font-size: 12.5px; font-weight: 800; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hf-txt small { font-size: 10.5px; font-weight: 700; opacity: .82; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hf-ctl { flex: none; width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,.14); color: var(--bg); font-size: 14px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
+.hf-ctl-stop { background: var(--accent-btn); color: var(--on-accent); }
+
+.klook-card { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; background: var(--card); border: 1.5px solid var(--line); border-radius: 18px; padding: 11px 12px; margin: 2px 0 8px; box-shadow: var(--shadow); }
+.klook-ico { flex: none; width: 36px; height: 36px; border-radius: 12px; background: var(--mint); display: grid; place-items: center; font-size: 18px; }
+.klook-txt { min-width: 0; flex: 1 1 150px; }
+.klook-txt b { display: block; font-size: 13.5px; font-weight: 800; letter-spacing: -.02em; line-height: 1.3; }
+.klook-txt small { display: block; font-size: 11.5px; font-weight: 600; color: var(--ink-2); line-height: 1.4; margin-top: 1px; }
+.klook-btn { flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 14px; border-radius: 999px; background: #03C75A; color: #FFFFFF; font-size: 12.5px; font-weight: 800; text-decoration: none; letter-spacing: -.01em; box-shadow: 0 8px 16px -10px rgba(3,199,90,.9); }
+.klook-btn:active { transform: scale(.98); }
+.aff-note { font-size: 10.5px; font-weight: 600; color: var(--ink-3); line-height: 1.45; padding: 8px 4px 2px; }
+.voc-loading { min-height: 90px; display: grid; place-items: center; }
+@media (min-width: 480px) { .hf-bar { padding-bottom: 16px; } }
+
+/* v1.1: the Pro sheet (opened from 🎙️ mic / 🎧 hands-free) always sits above other modals */
+#proModal { z-index: 95; }
+#srsModal { z-index: 96; }
+#vibeLabModal { z-index: 96; }
