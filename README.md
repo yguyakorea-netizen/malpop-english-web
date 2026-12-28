@@ -54,8 +54,8 @@ Pure HTML / CSS / JS — **zero external requests, zero build step, zero CDN**. 
 | **`data-drama-600.js`** | 🎬 **600** items · 6 genres × 100 (sitcom · office · romance · clash · investigation · reaction) · `en, say, meaning_ko…meaning_pt, sit_ko…sit_pt, tier` · 30 SAMPLE / 570 PRO (lazy · 100% original) |
 | `privacy.html` | Privacy policy in 10 learner languages (+ EN) |
 | `assets/` | 3D US-flag Malpopi logo, mascot, favicons, PWA icons, `og-card.png` |
-| `qa/verify_site.py` | Self-contained local QA — Playwright 1280×900 + 390×844, **159 checks** + ko/ja drama captures + stitched preview → `downloads/malpop-en-v2-2-local-2026-12-28.png` |
-| `qa/verify_live.py` | Live QA on https://en.malpop.com/ — Playwright 1280×900 + 390×844, live checks + **ko & ja 🎬 US Drama 600 localized evidence** → `downloads/malpop-en-drama600-live-2026-12-28.png` |
+| `qa/verify_site.py` | v2.2 historical local QA — Playwright 1280×900 + 390×844, **159 checks** + ko/ja drama captures + stitched preview → `downloads/malpop-en-v2-2-local-2026-12-28.png` |
+| `qa/verify_live.py` | v2.2 historical live QA on https://en.malpop.com/ — Playwright 1280×900 + 390×844, live checks + **ko & ja 🎬 US Drama 600 localized evidence** → `downloads/malpop-en-drama600-live-2026-12-28.png` |
 | **`qa/verify_v23.py`** | v2.3 QA (local or live) — **40 checks**: Vocab 5,000 (+ext1k lazy · 0 dup · 10-language meanings) · 🃏 3D swipe flashcard (flip · swipe ← SRS / → next · keyboard · shuffle · auto-play · hands-free · progress · category filter) · search 11,660 · 10 UI languages · overflow 0 · console 0 → live proof `downloads/en-vocab5k-flashcard-live-2026-12-28.png` |
 
 ## Run

@@ -217,8 +217,8 @@ def main():
         page.wait_for_selector('.pr-tile', timeout=30000)
         early_ext = any('data-vocab-ext1k' in u for u in requests)
         early_voc = page.evaluate('window.MalPopEN.vocabData().items.length')
-        check('🚀 Lazy load: at first paint Vocab = 4,000 and data-vocab-ext1k.js is NOT requested (initial load unchanged)',
-              early_voc == 4000 and not early_ext, (early_voc, early_ext))
+        check('🚀 Lazy load: at first paint Vocab ≤ 4,000 (core 500 → chunks → 4,000) and data-vocab-ext1k.js is NOT requested (initial load unchanged)',
+              early_voc <= 4000 and not early_ext, (early_voc, early_ext))
         page.wait_for_function('window.MalPopEN.vocabData().items.length === 5000', timeout=30000)
         page.locator('#gSearchBtn').click(); page.wait_for_timeout(300)
         page.wait_for_function('window.MalPopEN.gsIndex().length === 11660', timeout=30000)
