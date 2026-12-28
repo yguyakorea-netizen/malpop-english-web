@@ -1,16 +1,17 @@
-# MalPop English v2.2 — web app (en.malpop.com)
+# MalPop English v2.3 — web app (en.malpop.com)
 
 Standalone, mobile-first English-learning web app built by Onvia Trading Inc. (MalPop) for **10 learner UI languages** (ko · ja · zh · es · vi · th · fr · de · id · pt).
 Pure HTML / CSS / JS — **zero external requests, zero build step, zero CDN**. The folder can be served as static files from GitHub Pages (`en.malpop.com`, see `CNAME`) or wrapped in Capacitor for Android (`capacitor.config.json`, `package.json`).
 
-> Status: **v2.2 — 10,660-item global search · 🎬 US Drama & Sitcom 600** — https://en.malpop.com/ · repo https://github.com/yguyakorea-netizen/malpop-english-web (GitHub Pages, `main`, `/` root)
+> Status: **v2.3 — 11,660-item global search · 📚 Vocab 5,000 · 🃏 3D swipe flashcards** — https://en.malpop.com/ · repo https://github.com/yguyakorea-netizen/malpop-english-web (GitHub Pages, `main`, `/` root)
 
-## What's inside (v2.2 — 13 tabs · 10,660 search-index items)
+## What's inside (v2.3 — 13 tabs · 11,660 search-index items)
 
 | Area | Content |
 | --- | --- |
 | 🔤 **Pronunciation & Connected Speech (45)** | 5 groups — TH 8 · R/L 8 · V/B 7 · F/P 7 · connected speech 15 (`gonna`, `wanna`, `kinda`, `gimme`, `didja`…) — each with IPA, “say it like this” Easy Phonetic, how-to tip, 2 example sentences, `1.0x` / `0.8x` TTS and `🔁 3x` loop |
-| 📚 **Vocab (4,000, v2.1 +1,000)** | **20 categories × 200** (v2.0 15 + **NEW 5**: 🧺 daily 실생활·문화·명절 · 📈 biz 비즈니스·회의 · 📸 sns SNS·테크 · 💄 beauty 뷰티·패션 · 💊 medical 의료·병원). Each: word + POS + Easy Phonetic + IPA (new pack) + tip + example + meaning in 10 UI languages. **100 SAMPLE / 3,900 PRO**. Lazy: `data-vocab.js` 500 + `data-vocab-2…6.js` 2,500 + **`data-vocab-pack2.js` +1,000** (6 lazy chunks after first paint) |
+| 📚 **Vocab (5,000, v2.3 +1,000)** | **30 categories** = 20 categories × 200 (v2.0 15 + 🧺 daily · 📈 biz · 📸 sns · 💄 beauty · 💊 medical) + **10 NEW categories × 100** (v2.3): 🏡 life 미국 생활 밀착 · 🧭 trip 여행 실전 · 🖊️ biztalk 비즈니스 실전 · 🎬 drama 미드·시트콤 실전 · 🔥 trend 트렌드·신조어 · 💻 itwork IT·개발·AI 실전 · 📰 news 뉴스·시사 · 🎓 study 학교·시험·학습 · 🏃 fitness 운동·피트니스 · ☎️ talk 전화·예약·응대 실전. Each: word + POS + Easy Phonetic + IPA (pack2) + tip + example + meaning in 10 UI languages. **150 SAMPLE / 4,850 PRO** (first 5 per category). Lazy: `data-vocab.js` 500 + `data-vocab-2…6.js` 2,500 + `data-vocab-pack2.js` +1,000 + **`data-vocab-ext1k.js` +1,000** |
+| 🃏 **3D swipe flashcard (v2.3 NEW)** | Vocab view switch `📋 List` ↔ `🃏 Flashcard` — **3D flip** (tap / Space, `rotateY(180deg)` + perspective) front English ↔ back meaning · Easy Phonetic · example · tip. **Swipe ← Still confused → auto-adds `v:<id>` to the 🔁 Review Notebook (SRS 1·3·7·14)** · **→ Got it!** · keyboard ←/→/Space · 🔀 Shuffle (seeded) · ▶ Auto-play (en-US 1.0x → flip → next) · 🎧 Hands-Free link · progress bar **N / M** · category pill + search filter · 🔊 1.0x / 🐢 0.8x / 🔁 3x / ＋복습 / ⭐ |
 | 🌡️ **Vibe Slider (100)** + **💘 Love & Rizz (200)** | 100 everyday situations as a 3-step temperature slider **Casual → Polite → Formal** (20 categories × 5, 300 unique lines, 20 SAMPLE / 80 PRO) + **200 wholesome, PG compliments & openers in 5 vibes (5 × 40, 20 SAMPLE / 180 PRO)** |
 | 🧩 **Core Patterns (3,000)** | Beginner 1,000 · Travel/Daily 1,000 · Polite/Business 1,000 — formula with slot chips + SLOT hint + NUANCE note + **2 plug-and-play examples each (6,000 unique)**. 30 SAMPLE / 2,970 PRO. Lazy chunk `data-patterns-ext.js` +1,800 |
 | 🧳 **Travel Survival (1,000, v2.1 +440)** | **11 situations** — Airport 108 · Immigration 102 · Hotel 107 · Restaurant 108 · Taxi 101 · Café 101 · Shopping 107 · Hospital 96 · Emergency 90 · **NEW 🚇 transit 40 (교통·우버·지하철)** · **NEW 📞 phone 40 (전화·예약)**. 54 SAMPLE / 946 PRO. Lazy `data-survival-pack2.js` +440 (40 per situation) |
@@ -27,9 +28,9 @@ Pure HTML / CSS / JS — **zero external requests, zero build step, zero CDN**. 
 | 🎙️ **Pro mic voice search** | `🎙️` button right of the global search box — non-Pro 👑 + Pro sheet; Pro SpeechRecognition in the UI-language locale → auto-fills search |
 | 🎧 **Hands-free audio loop** | Per item: EN 1.0x → 0.8s → meaning → 0.8s → EN 0.8x → next. Bottom mini player. Non-Pro 3-item taste → Pro; Pro unlimited |
 | 🔥 **Daily 3-Min Quest · 🔁 Review Notebook (SRS) · 🌡️ Vibe Lab Quiz · 🎮 5-Level Survival Quiz** | Same as v2.0 |
-| 🔍 **Global Instant Search** | Instant search over **all tabs at once — 10,660-item index** = 45 + 4,000 + 100 + 200 + 3,000 + 1,000 + 400 + 300 + 200 + 300 + 200 + 315 + **600 US Drama**, grouped & badged by tab (localized badges), tap-to-listen, “Open tab ›”. Auto-refresh on data fingerprint change (`gsRefresh`) |
+| 🔍 **Global Instant Search** | Instant search over **all tabs at once — 11,660-item index** = 45 + 5,000 + 100 + 200 + 3,000 + 1,000 + 400 + 300 + 200 + 300 + 200 + 315 + **600 US Drama**, grouped & badged by tab (localized badges), tap-to-listen, “Open tab ›”. Auto-refresh on data fingerprint change (`gsRefresh`) |
 | 10 learner UI languages | `ko` · `ja` · `zh` · `es` · `vi` · `th` · `fr` · `de` · `id` · `pt` — **386 keys each, identical key sets, 0 empty** |
-| Design | Warm cream `#FBF5EA` + navy + MalPop orange — cream-only light theme · `notranslate` on every English tile · `← MalPop` · 3D US-flag Malpopi · **13 tabs** tiled exactly (mobile 4 × 4 · desktop 6 × 3 — connectors spans 2, drama & quiz share the last row) · `og-card.png?v=22` cache tail |
+| Design | Warm cream `#FBF5EA` + navy + MalPop orange — cream-only light theme · `notranslate` on every English tile · `← MalPop` · 3D US-flag Malpopi · **13 tabs** tiled exactly (mobile 4 × 4 · desktop 6 × 3 — connectors spans 2, drama & quiz share the last row) · `og-card.png?v=11660` cache tail |
 
 ## Files
 
@@ -37,9 +38,9 @@ Pure HTML / CSS / JS — **zero external requests, zero build step, zero CDN**. 
 | --- | --- |
 | `index.html` | App shell — 13 tabs, 13 panels, footer, Pro / Global Search / SRS / Vibe Lab sheets, 🎧 mini player bar, toast |
 | `styles.css` | All styling |
-| `app.js` | i18n (10 × 386 keys), live count engine, merged data getters, lazy chunk loader (`ensureData` / `ensureAll`: patterns-ext · business-200 · humor · literal · connectors 100 + pack2 · survival pack2 · drama-600), TTS, mic, hands-free, renderers, Global Search index (10,660), Quest, SRS, Vibe Lab, Quiz, wallpaper, Pro gating, `window.MalPopEN` QA hook |
+| `app.js` | i18n (10 × 386 keys), live count engine, merged data getters, lazy chunk loader (`ensureData` / `ensureAll`: patterns-ext · business-200 · humor · literal · connectors 100 + pack2 · survival pack2 · drama-600), TTS, mic, hands-free, renderers, Global Search index (11,660), Quest, SRS, Vibe Lab, Quiz, wallpaper, Pro gating, `window.MalPopEN` QA hook |
 | `data-pron.js` | 45 items · 5 groups |
-| `data-vocab.js` + `data-vocab-2…6.js` + `data-vocab-pack2.js` | 3,000 + **1,000 = 4,000** items · 20 categories × 200 · core 500 + 5 chunks (2,500) + pack2 (1,000, with IPA) |
+| `data-vocab.js` + `data-vocab-2…6.js` + `data-vocab-pack2.js` + **`data-vocab-ext1k.js`** | 3,000 + 1,000 + **1,000 = 5,000** items · 30 categories (20 × 200 + 10 × 100) · core 500 + 5 chunks (2,500) + pack2 (1,000, with IPA) + **ext1k (1,000 lazy · 50 SAMPLE / 950 PRO · m_ko…m_pt)** |
 | `data-patterns.js` + `data-patterns-ext.js` | 1,200 + 1,800 = 3,000 · 3 levels × 1,000 |
 | `data-survival.js` + **`data-survival-pack2.js`** | 560 + **440 = 1,000** · 11 situations (lazy pack2) |
 | `data-regional.js` + `data-regional-2.js` + **`data-regional-3.js`** | 100 + 100 + **200 = 400** · uk/aus/south/nyc/london |
@@ -55,6 +56,7 @@ Pure HTML / CSS / JS — **zero external requests, zero build step, zero CDN**. 
 | `assets/` | 3D US-flag Malpopi logo, mascot, favicons, PWA icons, `og-card.png` |
 | `qa/verify_site.py` | Self-contained local QA — Playwright 1280×900 + 390×844, **159 checks** + ko/ja drama captures + stitched preview → `downloads/malpop-en-v2-2-local-2026-12-28.png` |
 | `qa/verify_live.py` | Live QA on https://en.malpop.com/ — Playwright 1280×900 + 390×844, live checks + **ko & ja 🎬 US Drama 600 localized evidence** → `downloads/malpop-en-drama600-live-2026-12-28.png` |
+| **`qa/verify_v23.py`** | v2.3 QA (local or live) — **40 checks**: Vocab 5,000 (+ext1k lazy · 0 dup · 10-language meanings) · 🃏 3D swipe flashcard (flip · swipe ← SRS / → next · keyboard · shuffle · auto-play · hands-free · progress · category filter) · search 11,660 · 10 UI languages · overflow 0 · console 0 → live proof `downloads/en-vocab5k-flashcard-live-2026-12-28.png` |
 
 ## Run
 
@@ -62,12 +64,16 @@ Pure HTML / CSS / JS — **zero external requests, zero build step, zero CDN**. 
 python3 -m http.server 8788      # http://127.0.0.1:8788/
 python3 qa/verify_site.py        # 159/159 PASS · writes qa/out/report.txt + downloads/malpop-en-v2-2-local-2026-12-28.png
 python3 qa/verify_live.py        # PASS on https://en.malpop.com/ · writes qa/out/live-report.txt + downloads/malpop-en-drama600-live-2026-12-28.png
+python3 qa/verify_v23.py --target local   # v2.3 · 40/40 PASS · writes qa/out/verify_v23_local_result.txt
+python3 qa/verify_v23.py --target live    # v2.3 live QA → downloads/en-vocab5k-flashcard-live-2026-12-28.png
 ```
 
 ## Data guarantees (verified by QA)
 
-- Counts: **10,660 search-index items** = 45 + 4,000 + 100 + 200 + 3,000 + 1,000 + 400 + 300 + 200 + 300 + 200 + 315 + 600
+- Counts: **11,660 search-index items** = 45 + 5,000 + 100 + 200 + 3,000 + 1,000 + 400 + 300 + 200 + 300 + 200 + 315 + 600
 - Duplicates **0** inside every dataset (ids · words · examples · survival phrases · scenes · other lines · real lines · business lines · glue words & examples)
 - 100% original content — nothing copied from textbooks, shows or publishers.
 - Glue Words `easy` one-line meaning localized in all 10 UI languages (existing 100 + new 215 = 315) · Business usage tips localized in all 10 UI languages (200)
 - 🎬 US Drama & Sitcom 600: meaning + situation tip localized in all 10 UI languages (600 × 2 fields) · 30 SAMPLE / 570 PRO · 100% original lines (no show titles · character names · real quotes)
+
+- 📚 Vocab ext1k (1,000): 10 new categories × 100 · 0 normalized duplicates vs the 4,000 existing words · meaning localized in all 10 UI languages · 50 SAMPLE / 950 PRO · lazy `data-vocab-ext1k.js`
