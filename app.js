@@ -1,0 +1,2822 @@
+/* MalPop English v1.0 — app logic
+   Pure vanilla JS. No external requests, no CDN.
+   Data files: data-pron.js (45) · data-vocab.js (500) · data-vibe.js (50) · data-rizz.js (30) ·
+   data-patterns.js (300, 600 examples) · data-survival.js (240, 9 situations) · data-regional.js (100, 4 regions) ·
+   data-textbook.js (60) · TTS: Web Speech API (en-US / en-GB / en-AU) with a safe silent fallback. */
+(function () {
+  'use strict';
+
+  /* ═══════════════ i18n — 10 learner UI languages: ko · ja · zh · es · vi · th · fr · de · id · pt ═══════════════ */
+  var I18N = {
+    "ko": {"wpText": "en.malpop.com · v1.0", "langAria": "학습자 언어", "searchBtn": "검색", "searchAria": "전체 탭 검색", "streakOne": "🔥 1일 연속", "streakMany": "🔥 {n}일 연속", "heroTitle": "진짜 영어로 말해요,<br>한 입씩 팝처럼.", "heroSub": "발음 {pron} · 단어 {voc} · 바이브 {vb} · 리즈 {rz} · 패턴 {pat} · 생존 {surv} · US vs UK {rg} · 교과서 vs 현실 {tb}", "phonTitle": "이지 포네틱", "phonSample": "“gonna · wanna” 스타일", "phonAria": "이지 포네틱", "tabPron": "🔤 발음 ({pron})", "tabVocab": "📚 단어 ({voc})", "tabVibe": "🌡️ 바이브 ({vb})", "tabPatterns": "🧩 패턴 ({pat})", "tabSurvival": "🧳 생존 ({surv})", "tabRegional": "🌍 US vs UK ({rg})", "tabTextbook": "📚 교과서 vs 현실 ({tb})", "tabQuiz": "🎮 퀴즈 · 5단계", "tabAria": "모드", "pronTitle": "발음 & 연음 치트시트 — {pron}개 소리", "pronSub": "TH · R/L · V/B · F/P 발음 대비 + 원어민이 정말 쓰는 연음: gonna, wanna, didja, gimme…", "pronAll": "전체 · {n}", "pronIpa": "IPA", "pronSay": "이렇게 발음", "pronTip": "소리 내는 법", "pronEx": "예문", "pronPick": "소리 타일을 눌러 들어 보세요.", "pronFoot": "팁: 모든 단어를 완벽하게 발음하려 하지 말고 원어민처럼 이어서 말해 보세요. 타일을 누르면 1.0x/0.8x로 듣고, 3회 반복도 할 수 있어요.", "pronG": "소리 그룹", "vocTitle": "단어 — 필수 {voc}개", "vocSub": "10개 카테고리 × 50개 고빈도 단어. 🔊로 단어를 듣고 예문을 1.0x/0.8x로 들어 보세요. ⭐는 나중에 볼 저장.", "vocSearch": "영어 또는 내 언어로 검색…", "vocAll": "전체 · {n}", "vocSaved": "⭐ 저장됨 · {n}", "vocCount": "{n}개 단어", "vocCountOne": "1개 단어", "vocExLabel": "예문", "vocEmptySearch": "검색과 맞는 단어가 없어요. 다른 단어로 해 보세요.", "vocEmptySaved": "저장한 단어가 아직 없어요 — 단어의 ⭐를 누르면 여기 모여요.", "vocEmptyCat": "이 카테고리에는 아직 단어가 없어요.", "metaHint": "{s} SAMPLE · {p} PRO · 🔊 눌러 듣기", "sample": "SAMPLE", "pro": "PRO", "tipTag": "팁", "noteTag": "노트", "vibeTag": "바이브", "listen": "듣기 1.0x", "slow": "천천히 0.8x", "survLock": "🔒 MalPop Pro로 열기", "survSavedOn": "내 목록에 저장 ⭐", "survSavedOff": "저장을 취소했어요", "survMore": "더 보기 · {n}개 남음", "starAria": "저장", "starAriaOn": "저장 취소", "catAllDesc": "모든 카테고리를 한 목록에 — 상황으로 걸러 보거나 내 언어로 검색하세요.", "catSavedDesc": "⭐ 저장한 항목은 이 기기에 남습니다(localStorage).", "vibeTitle": "Vibe 슬라이더 — {vb}개 온도 세트", "vibeSub": "같은 상황을 세 가지 온도로: 캐주얼 → 공손 → 포멀. 슬라이더를 밀고 차이를 들어 보세요.", "vibeSegAria": "바이브 구역", "vibeSegSlider": "🌡️ 슬라이더 · {vb}", "vibeSegRizz": "💘 리즈 · {rz}", "vibeCount": "{n}개 상황", "vibeCountOne": "1개 상황", "vibeEmpty": "이 카테고리에는 아직 상황이 없어요.", "vibeLvCasual": "1단계 · 캐주얼", "vibeLvPolite": "2단계 · 공손", "vibeLvFormal": "3단계 · 포멀", "vibeLvCasualSub": "친구 · 편하게", "vibeLvPoliteSub": "공손 · 일상", "vibeLvFormalSub": "격식 · 비즈니스", "vibeSliderAria": "온도: 캐주얼, 공손 또는 포멀", "rizzTitle": "💘 칭찬 & 오프너 — {rz}문장", "rizzSub": "건전한 칭찬과 장난스러운 오프너를 3가지 바이브로: 큐트 · 스무스 · 클래시. 카드마다 언제 쓰면 되는지, 언제 쓰면 안 되는지 알려 줘요.", "rizzAll": "전체 · {n}", "rizzSaved": "⭐ 저장됨 · {n}", "rizzCount": "{n}문장", "rizzCountOne": "1문장", "rizzTip": "이럴 때 사용", "rizzEmpty": "이 바이브에는 아직 문장이 없어요.", "vibeLabBtn": "🌡️ Vibe Lab 퀴즈", "patTitle": "핵심 패턴 — {pat}개 공식", "patSub": "입문 {patB} · 여행/일상 {patT} · 공손/비즈니스 {patE}. 빈칸에 단어를 끼워 바로 말해 보세요 — 패턴마다 활용 예문이 2개씩 있어요.", "patPillAll": "전체 · {n}", "patSearch": "패턴이나 예문 검색…", "patCount": "{n}개 패턴", "patCountOne": "1개 패턴", "patSlotTag": "빈칸", "patNuanceTag": "뉘앙스", "patAllDesc": "세 단계를 한 목록에 — 단계로 걸러 보거나 영어·내 언어로 검색하세요.", "patEmptySearch": "검색과 맞는 패턴이 없어요. 다른 단어로 해 보세요.", "survTitle": "여행 생존 회화 — {surv}문장", "survSub": "9가지 실제 상황 — 공항, 입국심사, 호텔, 식당, 택시, 카페, 쇼핑, 병원, 긴급. 🔊 듣기, 🐢 천천히, ⭐ 저장.", "survAll": "전체 · {n}", "survSaved": "⭐ 저장됨 · {n}", "survSearch": "영어 또는 내 언어로 검색…", "survClear": "검색 지우기", "survCount": "{n}문장", "survCountOne": "1문장", "survEmptySearch": "검색과 맞는 문장이 없어요. 다른 단어로 해 보세요.", "survEmptySaved": "저장한 문장이 아직 없어요 — 문장의 ⭐를 누르면 여기 모여요.", "survEmptyCat": "이 카테고리에는 아직 문장이 없어요.", "dialTitle": "US vs UK & 지역 비교 — {rg}개", "dialSub": "미국 vs 영국 · 호주 · 미국 남부 · 뉴욕. 같은 뜻인데 단어도 소리도 달라요.", "dialAll": "전체 · {n}", "dialMeaning": "뜻", "dialEmpty": "이 지역에는 아직 비교가 없어요.", "dialUs": "미국", "textbookTitle": "교과서 vs 현실 영어 — {tb}장", "textbookSub": "교과서가 가르치는 말… 그리고 원어민이 실제로 쓰는 말. 전부 오리지널 문장.", "textbookTextbook": "교과서", "textbookReal": "현실", "quizTitle": "5단계 생존 퀴즈", "quizSub": "다섯 단계, 각 8문제: 단어 → 카페·쇼핑 → 여행·호텔 → US vs UK → 교과서 vs 현실. 즉시 피드백과 공유 결과 카드.", "quizLvBadge": "LV {n}", "quizLv1Name": "단어", "quizLv2Name": "카페 & 쇼핑", "quizLv3Name": "여행 & 호텔", "quizLv4Name": "US vs UK", "quizLv5Name": "교과서 vs 현실", "quizLv1Desc": "8문제 · 이 단어 무슨 뜻?", "quizLv2Desc": "8문제 · 주문하고 결제하고 쇼핑", "quizLv3Desc": "8문제 · 공항, 호텔, 택시", "quizLv4Desc": "8문제 · 영국·호주 사람은 뭐라고 할까?", "quizLv5Desc": "8문제 · 원어민은 정말 뭐라고 할까?", "quizStart": "시작", "quizBest": "최고 {s}/{n}", "quizNoBest": "아직 안 풀었어요", "quizBack": "단계로 돌아가기", "quizQof": "{i} / {n}", "quizScore": "점수 {s}", "quizPromptMeaning": "무슨 뜻일까요?", "quizPromptPhrase": "이 상황에서 쓰는 문장은?", "quizPromptWord": "“{m}”에 해당하는 단어는?", "quizPromptRegional": "{r} 사람은 이걸 어떻게 말할까요?", "quizPromptTextbook": "원어민은 정말 뭐라고 말할까요?", "quizCorrect": "정답! 🎉", "quizWrong": "아쉬워요 — 정답을 표시했어요.", "quizNext": "다음 →", "quizSeeResult": "결과 보기 →", "quizResultTitle": "단계 완료!", "quizResultScore": "{s} / {n} 정답", "quizResultPerfect": "완벽해요! 원어민 같아요.", "quizResultGreat": "훌륭해요 — 영어가 정말 늘고 있어요.", "quizResultGood": "잘했어요 — SAMPLE 카드를 훑고 다시 도전해요.", "quizResultTry": "좋은 시작이에요 — 탭을 둘러보고 더 강해져서 돌아와요.", "quizShare": "결과 공유", "quizShareCopied": "클립보드에 복사했어요!", "quizPlayAgain": "다시 풀기", "quizNextLevel": "다음 단계 →", "quizAllLevels": "← 전체 단계", "quizShareTitle": "MalPop English — 생존 퀴즈", "quizShareLine": "{lv} {name}: {s}/{n}", "quizRankPerfect": "퍼펙트 스코어", "quizRankGreat": "거의 완벽", "quizRankGood": "여행 준비 완료", "quizRankLow": "루키 탐험가", "proTitle": "MalPop Pro", "proSub": "모든 PRO 단어·문장·패턴·지역 카드·교과서 vs 현실 카드·바이브 세트·리즈 문장을 열어요.", "priceMonthly": "월간", "priceMonthlySub": "언제든 해지", "priceYearly": "연간", "priceYearlySub": "출시 시 7일 체험 · 월 $4.17", "saveBadge": "40% 할인", "priceLifetime": "출시 평생권", "priceLifetimeSub": "출시 가격 · 영구 보관", "perMo": "/월", "perYr": "/년", "once": "1회", "proCta": "Pro는 Google Play 출시 때 열려요", "proFine": "이 웹 미리보기는 탐색용으로 열려 있어요. 앱 출시 때 Google Play 결제로 Pro가 열립니다.", "proNoteGeneric": "PRO 항목은 출시 때 MalPop Pro로 열립니다. SAMPLE 표시 항목은 지금 바로 볼 수 있어요.", "qaUnlock": "QA 미리보기: 이 기기에서 전부 열기", "qaLock": "QA 미리보기: 다시 잠그기", "proUnlockedToast": "Pro 미리보기 켜짐 — 모든 PRO 항목이 열렸어요.", "proLockedToast": "Pro 미리보기 꺼짐 — SAMPLE 제한이 돌아왔어요.", "soonToast": "Pro는 출시 때 열려요 — 지금은 SAMPLE 항목을 즐겨요.", "close": "닫기", "footTerms": "약관: 교육용 미리보기. SAMPLE 항목은 자유롭게 보고, PRO 항목은 MalPop Pro로 열립니다. 모든 문장은 교과서·방송·출판사의 내용을 옮기지 않은 오리지널 콘텐츠입니다.", "footPrivacy": "개인정보처리방침", "footContact": "문의", "footCopy": "© 2026 Onvia Trading Inc. · MalPop English v1.0", "ttsUnsupported": "이 브라우저에서는 음성이 지원되지 않아요 — 발음 가이드를 소리 내어 읽어 보세요.", "loop3": "🔁 3회", "loop3Aria": "3번 듣기: 1.0x, 0.8x, 1.0x", "loopStopAria": "반복 멈추기", "gsearchTitle": "🔍 전부 검색", "gsearchPh": "영어 또는 내 언어로 검색…", "gsearchHint": "전체 탭에서 {n}개 일치", "gsearchEmpty": "일치하는 항목이 없어요 — 다른 단어로 해 보세요.", "gsearchStart": "영어 또는 내 언어로 단어를 입력하면 모든 탭을 한 번에 검색해요.", "gsearchGo": "탭 열기", "gsPron": "🔤 발음", "gsVocab": "📚 단어", "gsVibe": "🌡️ 바이브", "gsRizz": "💘 리즈", "gsPatterns": "🧩 패턴", "gsSurvival": "🧳 생존", "gsRegional": "🌍 US vs UK", "gsTextbook": "📚 교과서 vs 현실", "srcPron": "발음", "srcVocab": "단어", "srcSurvival": "생존", "srcPatterns": "패턴", "srcVibe": "바이브", "srcRizz": "리즈", "srcRegional": "US vs UK", "srcTextbook": "교과서 vs 현실", "srcQuiz": "퀴즈", "proNoteVocab": "PRO 단어({voc}개 중 {vocP}개)는 MalPop Pro로 열립니다. SAMPLE 단어 {vocS}개는 지금 바로 볼 수 있어요.", "proNoteVibe": "PRO 바이브 세트({vb}개 중 {vbP}개)는 MalPop Pro로 열립니다. SAMPLE 세트 {vbS}개(카테고리별 첫 세트)는 지금 바로 볼 수 있어요.", "proNoteRizz": "PRO 리즈 문장({rz}개 중 {rzP}개)은 MalPop Pro로 열립니다. SAMPLE 문장 {rzS}개(바이브별 2개)는 지금 바로 볼 수 있어요.", "proNotePatterns": "PRO 패턴({pat}개 중 {patP}개)은 MalPop Pro로 열립니다. SAMPLE 패턴 {patS}개는 지금 바로 볼 수 있어요.", "proNoteSurvival": "PRO 문장({surv}개 중 {survP}개)은 MalPop Pro로 열립니다. SAMPLE 문장 {survS}개(카테고리별 6개)는 지금 바로 볼 수 있어요.", "proNoteRegional": "PRO 지역 카드({rg}개 중 {rgP}개)는 MalPop Pro로 열립니다. SAMPLE 카드 {rgS}개(지역별 6개)는 지금 바로 볼 수 있어요.", "proNoteTextbook": "PRO 교과서 vs 현실 카드({tb}개 중 {tbP}개)는 MalPop Pro로 열립니다. SAMPLE 카드 {tbS}개는 지금 바로 볼 수 있어요.", "proF8t": "단어 · 패턴 · 생존 · 지역 · 교과서 vs 현실 — 모든 PRO 카드", "proF8s": "SAMPLE 항목은 지금 바로 볼 수 있어요", "emgTitle": "긴급 전화번호 — 누르면 바로 연결", "emg911": "미국 · 경찰 · 소방 · 구급", "emg999": "영국 · 긴급 (경찰 · 소방 · 구급)", "emg112": "유럽·영국 · 통합 긴급", "emgNote": "휴대폰에서 누르면 바로 전화가 연결됩니다. 지금 위험한 상황이라면 현지 긴급 번호로 먼저 전화하세요.", "ewTitle": "9:16 여행 비상 배경화면", "ewSub": "잠금화면 크기(1080×1920)에 긴급 번호, 알레르기, 호텔 주소를 담아 PNG로 저장해요.", "ewPeanut": "땅콩 없음", "ewPork": "돼지고기 없음", "ewShellfish": "갑각류 없음", "ewMild": "덜 맵게", "ewVeg": "채식", "ewPlacePh": "호텔·주소 (선택)", "ewGen": "배경화면 만들기 · PNG 저장", "ewPreviewAlt": "긴급 배경화면 미리보기", "ewSavedToast": "비상 배경화면 PNG를 저장했어요.", "ewDownload": "PNG 저장", "ewShare": "공유", "ewShareTitle": "여행 비상 배경화면 공유", "pronCount": "{n}개 소리", "pronCountOne": "1개 소리", "questAria": "매일 3분 코스", "questTitle": "🔥 오늘의 3분 코스", "questProgress": "{n} / 3 완료", "questListen": "3번 듣기", "questSave": "북마크 또는 복습 1회", "questQuiz": "퀴즈 1회", "questDoneMsg": "🎉 말팝이: 오늘의 3분 코스 완료! 내일 또 만나요.", "questStreak": "🔥 {n}일 연속", "questStreakZero": "🔥 오늘 시작", "questFreezeTitle": "주 1회 불꽃 냉동권 — 매주 월요일 충전, 하루 빠지면 자동 사용", "questWeekAria": "이번 주 불꽃 달력", "questDays": "월,화,수,목,금,토,일", "questToneBtn": "🌡️ Vibe Lab", "questSrsBtn": "🔁 복습", "questSrsDue": "오늘 복습: {n}개", "questNoDue": "오늘 복습 없음", "srsKicker": "🔁 다시 만날 날 · 1 · 3 · 7 · 14일", "srsTitle": "또 만나요", "srsSub": "틀리거나 저장한 카드가 1·3·7·14일 뒤 가장 좋은 날에 돌아옵니다.", "srsEmptyTitle": "아직 복습할 카드가 없어요", "srsEmptyBody": "카드의 ＋복습을 누르거나 퀴즈에서 틀리면 여기에 자동으로 모입니다.", "srsDue": "오늘 복습: {n}개", "srsTotal": "노트에 {n}개", "srsProgress": "{i} / {n}", "srsShow": "뜻 보기", "srsGood": "기억했어요 ✓", "srsForgot": "아직 헷갈려요 ✗", "srsNext": "다음 복습: {n}일 뒤", "srsWrongNote": "괜찮아요 — 내일 다시 만나요.", "srsDoneTitle": "복습 완료!", "srsDoneBody": "오늘 {n}장 복습했어요.", "srsClose": "완료", "srsMore": "더 복습하기", "srsLimit": "오늘 복습 {n}장을 마쳤어요 — Pro는 무제한.", "srsAdd": "＋ 복습", "srsAdded": "✓ 복습", "srsAddAria": "복습 노트에 담기", "srsToast": "복습 노트에 담았어요 — 첫 복습은 1일 뒤.", "srsAlready": "이미 복습 노트에 있어요.", "srsStep": "단계 {b}/4 · 다음은 {d}일 뒤", "srsFront": "뜻을 떠올려 보세요", "proNoteSrs": "복습 노트: 하루 10장까지 체험 — Pro는 무제한.", "proF9t": "복습 노트 (1 · 3 · 7 · 14일) — 무제한", "proF9s": "하루 10장 복습 체험 · Pro는 무제한", "tqLaunch": "🌡️ Vibe Lab 퀴즈", "tqKicker": "🌡️ VIBE LAB · 온도 퀴즈", "tqTitle": "이 표현, 몇 도일까요?", "tqSub": "상황을 읽고 맞는 영어를 고르세요 — 틀린 문장은 복습 노트로 자동 저장.", "tqQTemp": "이 문장은 어떤 온도일까요?", "tqQPick": "이 온도에 맞는 영어를 고르세요", "tqSituation": "상황", "tqCorrect": "정답!", "tqWrong": "아쉬워요 — 정답을 표시했어요.", "tqWhy": "👃 뉘앙스 포인트", "tqCompare": "세 가지 온도 비교", "tqSaveSet": "⭐ 이 세트 담기", "tqSavedSet": "✓ 복습에 담김", "tqNext": "다음 →", "tqSeeResult": "결과 보기", "tqDoneTitle": "Vibe Lab 완료!", "tqDoneScore": "{n}문제 중 {s}문제 정답", "tqDoneBest": "오늘 최고: {n} / 5", "tqPractice": "5문제 더 풀기 (Pro)", "tqClose": "완료", "tqDaily": "오늘: {n} / 5 답함 · Pro 무제한", "tqLimitTitle": "오늘의 5문제를 다 풀었어요", "tqLimitBody": "Pro는 50개 상황 전체에서 무제한으로 연습할 수 있어요.", "tqWrongAdded": "복습 노트에 담았어요.", "tqSayIn": "{level}로 말하면?", "tqProgress": "{i} / {n}", "tqSaveToast": "복습 노트에 저장했어요.", "proNoteToneQuiz": "Vibe Lab: 하루 5문제 체험 — Pro는 50개 세트 전체 무제한.", "proF10t": "Vibe Lab 퀴즈 — 무제한", "proF10s": "하루 5문제 · 50개 상황 · Pro는 무제한"},
+    "ja": {"wpText": "en.malpop.com · v1.0", "langAria": "学習者の言語", "searchBtn": "検索", "searchAria": "全タブを検索", "streakOne": "🔥 1日連続", "streakMany": "🔥 {n}日連続", "heroTitle": "本物の英語を、<br>ポップにひと口ずつ。", "heroSub": "発音 {pron} · 単語 {voc} · バイブ {vb} · リズ {rz} · パターン {pat} · サバイバル {surv} · US vs UK {rg} · 教科書 vs リアル {tb}", "phonTitle": "イージー・フォネティック", "phonSample": "“gonna · wanna” 風", "phonAria": "イージー・フォネティック", "tabPron": "🔤 発音 ({pron})", "tabVocab": "📚 単語 ({voc})", "tabVibe": "🌡️ バイブ ({vb})", "tabPatterns": "🧩 パターン ({pat})", "tabSurvival": "🧳 サバイバル ({surv})", "tabRegional": "🌍 US vs UK ({rg})", "tabTextbook": "📚 教科書 vs リアル ({tb})", "tabQuiz": "🎮 クイズ · 5段", "tabAria": "モード", "pronTitle": "発音＆連結チートシート — {pron}音", "pronSub": "TH・R/L・V/B・F/P の発音ペア ＋ ネイティブが本当に使う連結: gonna, wanna, didja, gimme…", "pronAll": "すべて · {n}", "pronIpa": "IPA", "pronSay": "こう言う", "pronTip": "音の出し方", "pronEx": "例文", "pronPick": "音のタイルをタップして聞いてみましょう。", "pronFoot": "ヒント: すべての単語を完璧に言おうとせず、ネイティブのように音をつなげてみましょう。タイルを押すと1.0x/0.8xで聞け、3回ループもできます。", "pronG": "音のグループ", "vocTitle": "単語 — 必須 {voc}語", "vocSub": "10カテゴリー × 50の頻出単語。🔊で単語を聞き、例文を1.0x/0.8xで聞きましょう。⭐は後で見る保存。", "vocSearch": "英語または自分の言語で検索…", "vocAll": "すべて · {n}", "vocSaved": "⭐ 保存済み · {n}", "vocCount": "{n}語", "vocCountOne": "1語", "vocExLabel": "例文", "vocEmptySearch": "検索に合う単語がありません。別の単語で試してください。", "vocEmptySaved": "保存した単語はまだありません — 単語の⭐を押すとここに集まります。", "vocEmptyCat": "このカテゴリーにはまだ単語がありません。", "metaHint": "{s} SAMPLE · {p} PRO · 🔊で聞く", "sample": "SAMPLE", "pro": "PRO", "tipTag": "ヒント", "noteTag": "メモ", "vibeTag": "バイブ", "listen": "1.0xで聞く", "slow": "ゆっくり 0.8x", "survLock": "🔒 MalPop Proで解放", "survSavedOn": "リストに保存 ⭐", "survSavedOff": "保存を解除しました", "survMore": "もっと見る · 残り{n}", "starAria": "保存", "starAriaOn": "保存を解除", "catAllDesc": "全カテゴリーを1つのリストに — 状況で絞るか、自分の言語で検索。", "catSavedDesc": "⭐を付けた項目はこの端末に残ります(localStorage)。", "vibeTitle": "Vibeスライダー — {vb}セット", "vibeSub": "同じ場面を3つの温度で: カジュアル → 丁寧 → フォーマル。スライダーを動かして違いを聞きましょう。", "vibeSegAria": "バイブのセクション", "vibeSegSlider": "🌡️ スライダー · {vb}", "vibeSegRizz": "💘 リズ · {rz}", "vibeCount": "{n}場面", "vibeCountOne": "1場面", "vibeEmpty": "このカテゴリーにはまだ場面がありません。", "vibeLvCasual": "Lv 1 · カジュアル", "vibeLvPolite": "Lv 2 · 丁寧", "vibeLvFormal": "Lv 3 · フォーマル", "vibeLvCasualSub": "友達 · くだけた", "vibeLvPoliteSub": "丁寧 · 日常", "vibeLvFormalSub": "フォーマル · ビジネス", "vibeSliderAria": "温度: カジュアル、丁寧、フォーマル", "rizzTitle": "💘 褒め言葉＆オープナー — {rz}フレーズ", "rizzSub": "健全な褒め言葉と遊び心のあるオープナーを3つのバイブで: キュート · スムース · クラシー。各カードに使う場面・使わない場面を紹介。", "rizzAll": "すべて · {n}", "rizzSaved": "⭐ 保存済み · {n}", "rizzCount": "{n}フレーズ", "rizzCountOne": "1フレーズ", "rizzTip": "使う場面", "rizzEmpty": "このバイブにはまだフレーズがありません。", "vibeLabBtn": "🌡️ Vibe Lab クイズ", "patTitle": "コアパターン — {pat}公式", "patSub": "入門 {patB} · 旅行/日常 {patT} · 丁寧/ビジネス {patE}。空欄に単語を入れてすぐ話そう — パターンごとに例文2つ付き。", "patPillAll": "すべて · {n}", "patSearch": "パターンや例文を検索…", "patCount": "{n}パターン", "patCountOne": "1パターン", "patSlotTag": "空欄", "patNuanceTag": "ニュアンス", "patAllDesc": "3レベルを1つのリストに — レベルで絞るか、英語・自分の言語で検索。", "patEmptySearch": "検索に合うパターンがありません。別の単語で試してください。", "survTitle": "旅のサバイバル — {surv}フレーズ", "survSub": "9つのリアルな場面 — 空港、入国審査、ホテル、レストラン、タクシー、カフェ、買い物、病院、緊急。🔊聞く、🐢ゆっくり、⭐保存。", "survAll": "すべて · {n}", "survSaved": "⭐ 保存済み · {n}", "survSearch": "英語または自分の言語で検索…", "survClear": "検索を消す", "survCount": "{n}フレーズ", "survCountOne": "1フレーズ", "survEmptySearch": "検索に合うフレーズがありません。別の単語で試してください。", "survEmptySaved": "保存したフレーズはまだありません — フレーズの⭐を押すとここに集まります。", "survEmptyCat": "このカテゴリーにはまだフレーズがありません。", "dialTitle": "US vs UK＆地域比較 — {rg}個", "dialSub": "アメリカ vs イギリス・オーストラリア・アメリカ南部・ニューヨーク。同じ意味でも言葉も音も違います。", "dialAll": "すべて · {n}", "dialMeaning": "意味", "dialEmpty": "この地域にはまだ比較がありません。", "dialUs": "アメリカ", "textbookTitle": "教科書 vs リアル英語 — {tb}枚", "textbookSub": "教科書が教える言い方… そしてネイティブが実際に使う言い方。すべてオリジナル。", "textbookTextbook": "教科書", "textbookReal": "リアル", "quizTitle": "5段階サバイバルクイズ", "quizSub": "5レベル、各8問: 単語 → カフェ・買い物 → 旅行・ホテル → US vs UK → 教科書 vs リアル。即時フィードバックと共有できる結果カード。", "quizLvBadge": "LV {n}", "quizLv1Name": "単語", "quizLv2Name": "カフェ＆買い物", "quizLv3Name": "旅行＆ホテル", "quizLv4Name": "US vs UK", "quizLv5Name": "教科書 vs リアル", "quizLv1Desc": "8問 · この単語の意味は？", "quizLv2Desc": "8問 · 注文・支払い・買い物", "quizLv3Desc": "8問 · 空港・ホテル・タクシー", "quizLv4Desc": "8問 · イギリス人・オーストラリア人は何と言う？", "quizLv5Desc": "8問 · ネイティブは本当に何と言う？", "quizStart": "スタート", "quizBest": "ベスト {s}/{n}", "quizNoBest": "まだ未挑戦", "quizBack": "レベルへ戻る", "quizQof": "{i} / {n}", "quizScore": "スコア {s}", "quizPromptMeaning": "どういう意味？", "quizPromptPhrase": "この場面で使うフレーズは？", "quizPromptWord": "“{m}”を表す単語は？", "quizPromptRegional": "{r}の人はこれを何と言う？", "quizPromptTextbook": "ネイティブは本当に何と言う？", "quizCorrect": "正解！🎉", "quizWrong": "おしい — 正解をハイライトしました。", "quizNext": "次へ →", "quizSeeResult": "結果を見る →", "quizResultTitle": "レベルクリア！", "quizResultScore": "{s} / {n} 正解", "quizResultPerfect": "完璧！ネイティブみたいです。", "quizResultGreat": "すごい — 英語が本当に身についてきています。", "quizResultGood": "よくできました — SAMPLEカードを見直してもう一度。", "quizResultTry": "いいスタート — タブを見て、もっと強くなって戻ってきましょう。", "quizShare": "結果をシェア", "quizShareCopied": "クリップボードにコピーしました！", "quizPlayAgain": "もう一度", "quizNextLevel": "次のレベル →", "quizAllLevels": "← 全レベル", "quizShareTitle": "MalPop English — サバイバルクイズ", "quizShareLine": "{lv} {name}: {s}/{n}", "quizRankPerfect": "パーフェクト", "quizRankGreat": "ほぼ完璧", "quizRankGood": "旅の準備OK", "quizRankLow": "ルーキー探検家", "proTitle": "MalPop Pro", "proSub": "すべてのPRO単語・フレーズ・パターン・地域カード・教科書vsリアルカード・バイブセット・リズフレーズを解放。", "priceMonthly": "月額", "priceMonthlySub": "いつでも解約", "priceYearly": "年額", "priceYearlySub": "リリース時7日間トライアル · 月$4.17", "saveBadge": "40% OFF", "priceLifetime": "リリース限定 生涯版", "priceLifetimeSub": "リリース価格 · ずっと使える", "perMo": "/月", "perYr": "/年", "once": "一回", "proCta": "ProはGoogle Play公開時に解放", "proFine": "このウェブプレビューは閲覧用に開放されています。アプリ公開時にGoogle Playの課金でProが解放されます。", "proNoteGeneric": "PRO項目は公開時にMalPop Proで解放されます。SAMPLE表示の項目は今すぐ見られます。", "qaUnlock": "QAプレビュー: この端末ですべて解放", "qaLock": "QAプレビュー: もう一度ロック", "proUnlockedToast": "ProプレビューON — すべてのPRO項目が解放されました。", "proLockedToast": "ProプレビューOFF — SAMPLEの制限に戻りました。", "soonToast": "Proは公開時に解放 — 今はSAMPLE項目をお楽しみください。", "close": "閉じる", "footTerms": "規約: 教育用プレビュー。SAMPLE項目は自由に閲覧でき、PRO項目はMalPop Proで解放されます。すべてのフレーズは教科書・番組・出版社の内容を写さないオリジナルです。", "footPrivacy": "プライバシーポリシー", "footContact": "お問い合わせ", "footCopy": "© 2026 Onvia Trading Inc. · MalPop English v1.0", "ttsUnsupported": "このブラウザでは音声が使えません — 発音ガイドを声に出して読んでみてください。", "loop3": "🔁 3回", "loop3Aria": "3回再生: 1.0x, 0.8x, 1.0x", "loopStopAria": "リピート停止", "gsearchTitle": "🔍 ぜんぶ検索", "gsearchPh": "英語または自分の言語で検索…", "gsearchHint": "全タブで{n}件一致", "gsearchEmpty": "一致なし — 別の単語で試してください。", "gsearchStart": "英語または自分の言語で単語を入力すると、全タブを一度に検索します。", "gsearchGo": "タブを開く", "gsPron": "🔤 発音", "gsVocab": "📚 単語", "gsVibe": "🌡️ バイブ", "gsRizz": "💘 リズ", "gsPatterns": "🧩 パターン", "gsSurvival": "🧳 サバイバル", "gsRegional": "🌍 US vs UK", "gsTextbook": "📚 教科書 vs リアル", "srcPron": "発音", "srcVocab": "単語", "srcSurvival": "サバイバル", "srcPatterns": "パターン", "srcVibe": "バイブ", "srcRizz": "リズ", "srcRegional": "US vs UK", "srcTextbook": "教科書 vs リアル", "srcQuiz": "クイズ", "proNoteVocab": "PRO単語（{voc}語中{vocP}語）はMalPop Proで解放。SAMPLE単語{vocS}語は今すぐ見られます。", "proNoteVibe": "PROバイブセット（{vb}中{vbP}）はMalPop Proで解放。SAMPLEセット{vbS}（各カテゴリーの最初の1つ）は今すぐ見られます。", "proNoteRizz": "PROリズフレーズ（{rz}中{rzP}）はMalPop Proで解放。SAMPLEフレーズ{rzS}（各バイブ2つ）は今すぐ見られます。", "proNotePatterns": "PROパターン（{pat}中{patP}）はMalPop Proで解放。SAMPLEパターン{patS}は今すぐ見られます。", "proNoteSurvival": "PROフレーズ（{surv}中{survP}）はMalPop Proで解放。SAMPLEフレーズ{survS}（各カテゴリー6つ）は今すぐ見られます。", "proNoteRegional": "PRO地域カード（{rg}中{rgP}）はMalPop Proで解放。SAMPLEカード{rgS}（各地域6つ）は今すぐ見られます。", "proNoteTextbook": "PRO教科書vsリアルカード（{tb}中{tbP}）はMalPop Proで解放。SAMPLEカード{tbS}は今すぐ見られます。", "proF8t": "単語・パターン・サバイバル・地域・教科書 vs リアル — すべてのPROカード", "proF8s": "SAMPLE項目は今すぐ見られます", "emgTitle": "緊急電話番号 — タップで発信", "emg911": "アメリカ · 警察 · 消防 · 救急", "emg999": "イギリス · 緊急（警察・消防・救急）", "emg112": "ヨーロッパ・イギリス · 統合緊急", "emgNote": "スマホでタップするとすぐ発信できます。今まさに危険なときは、現地の緊急番号に先に電話してください。", "ewTitle": "9:16 旅行緊急壁紙", "ewSub": "ロック画面サイズ（1080×1920）に緊急番号・アレルギー・ホテル住所を入れてPNGで保存。", "ewPeanut": "ピーナッツなし", "ewPork": "豚肉なし", "ewShellfish": "甲殻類なし", "ewMild": "辛くしないで", "ewVeg": "ベジタリアン", "ewPlacePh": "ホテル・住所（任意）", "ewGen": "壁紙を作成・PNG保存", "ewPreviewAlt": "緊急壁紙のプレビュー", "ewSavedToast": "緊急壁紙のPNGを保存しました。", "ewDownload": "PNG保存", "ewShare": "シェア", "ewShareTitle": "旅行緊急壁紙をシェア", "pronCount": "{n}音", "pronCountOne": "1音", "questAria": "毎日3分コース", "questTitle": "🔥 今日の3分コース", "questProgress": "{n} / 3 完了", "questListen": "3回聞く", "questSave": "ブックマーク・復習 1回", "questQuiz": "クイズ1回", "questDoneMsg": "🎉 マルポピ：今日の3分コース完了！また明日。", "questStreak": "🔥 {n}日連続", "questStreakZero": "🔥 今日からスタート", "questFreezeTitle": "週1回の連続フリーズ — 毎週月曜に補充、1日空くと自動で使われます", "questWeekAria": "今週のフレームカレンダー", "questDays": "月,火,水,木,金,土,日", "questToneBtn": "🌡️ Vibe Lab", "questSrsBtn": "🔁 復習", "questSrsDue": "今日の復習：{n}枚", "questNoDue": "今日の復習なし", "srsKicker": "🔁 復習ノート · 1 · 3 · 7 · 14日", "srsTitle": "また会いましょう", "srsSub": "間違えたカードや保存したカードが、1・3・7・14日後のベストな日に戻ってきます。", "srsEmptyTitle": "復習するカードはまだありません", "srsEmptyBody": "カードの「＋復習」を押すか、クイズで間違えると、ここに自動でたまります。", "srsDue": "今日の復習：{n}枚", "srsTotal": "ノートに{n}枚", "srsProgress": "{i} / {n}", "srsShow": "意味を見る", "srsGood": "覚えてた ✓", "srsForgot": "あいまい ✗", "srsNext": "次の復習：{n}日後", "srsWrongNote": "大丈夫 — 明日また会いましょう。", "srsDoneTitle": "復習完了！", "srsDoneBody": "今日は{n}枚復習しました。", "srsClose": "完了", "srsMore": "もっと復習する", "srsLimit": "今日の復習は{n}枚完了 — Proなら無制限です。", "srsAdd": "＋復習", "srsAdded": "✓復習", "srsAddAria": "復習ノートに追加", "srsToast": "復習ノートに追加 — 初回の復習は1日後です。", "srsAlready": "すでに復習ノートに入っています。", "srsStep": "ステップ {b}/4 · 次は{d}日後", "srsFront": "意味を思い出してみましょう", "proNoteSrs": "復習ノート：1日10枚まで復習できます — Proは無制限。", "proF9t": "復習ノート（1・3・7・14日）— 無制限", "proF9s": "1日10枚の復習がお試し · Proで無制限", "tqLaunch": "🌡️ Vibe Lab クイズ", "tqKicker": "🌡️ Vibe Lab · 温度クイズ", "tqTitle": "この温度、どれ？", "tqSub": "場面を読んで正しい英語を選びましょう — 間違えた文は復習ノートに自動登録。", "tqQTemp": "この文はどの温度？", "tqQPick": "この温度に合う英語を選ぼう", "tqSituation": "場面", "tqCorrect": "正解！", "tqWrong": "おしい — 正解をハイライトしました。", "tqWhy": "👃 バイブのポイント", "tqCompare": "3つの温度をくらべる", "tqSaveSet": "⭐ このセットを保存", "tqSavedSet": "✓ 復習に保存済み", "tqNext": "次へ →", "tqSeeResult": "結果を見る", "tqDoneTitle": "Vibe Lab完了！", "tqDoneScore": "{n}問中 {s}問正解", "tqDoneBest": "今日のベスト：{n} / 5", "tqPractice": "もう5問（Pro）", "tqClose": "完了", "tqDaily": "今日：{n} / 5 回答済み · Proは無制限", "tqLimitTitle": "今日の5問が終わりました", "tqLimitBody": "Proなら50すべての場面で無制限に練習できます。", "tqWrongAdded": "復習ノートに追加しました。", "tqSayIn": "{level}で言うと？", "tqProgress": "{i} / {n}", "tqSaveToast": "復習ノートに保存しました。", "proNoteToneQuiz": "Vibe Lab：1日5問お試し — Proは50セットすべてで無制限。", "proF10t": "Vibe Lab クイズ — 無制限", "proF10s": "1日5問・50場面 · Proで無制限"},
+    "zh": {"wpText": "en.malpop.com · v1.0", "langAria": "学习者语言", "searchBtn": "搜索", "searchAria": "搜索所有标签页", "streakOne": "🔥 连续 1 天", "streakMany": "🔥 连续 {n} 天", "heroTitle": "说真正的英语，<br>像汽水一样一口一个。", "heroSub": "发音 {pron} · 单词 {voc} · 语气 {vb} · 撩人句 {rz} · 句型 {pat} · 生存 {surv} · US vs UK {rg} · 课本 vs 现实 {tb}", "phonTitle": "简易音标", "phonSample": "“gonna · wanna” 风格", "phonAria": "简易音标", "tabPron": "🔤 发音 ({pron})", "tabVocab": "📚 单词 ({voc})", "tabVibe": "🌡️ 语气 ({vb})", "tabPatterns": "🧩 句型 ({pat})", "tabSurvival": "🧳 生存 ({surv})", "tabRegional": "🌍 US vs UK ({rg})", "tabTextbook": "📚 课本 vs 现实 ({tb})", "tabQuiz": "🎮 测验 · 5 级", "tabAria": "模式", "pronTitle": "发音与连读小抄 — {pron} 个音", "pronSub": "TH · R/L · V/B · F/P 发音对比 ＋ 母语者真正在用的连读：gonna, wanna, didja, gimme…", "pronAll": "全部 · {n}", "pronIpa": "IPA", "pronSay": "这样读", "pronTip": "怎么发音", "pronEx": "例句", "pronPick": "点一下音块就能听。", "pronFoot": "提示：不要每个词都追求完美，像母语者一样把词连起来说。点任意音块可以用 1.0x / 0.8x 听，也可以循环 3 次。", "pronG": "发音组", "vocTitle": "单词 — 必备 {voc} 词", "vocSub": "10 个类别 × 50 个高频词。点 🔊 听单词，再用 1.0x 或 0.8x 听例句。⭐ 收藏以后看。", "vocSearch": "搜英语或你的语言…", "vocAll": "全部 · {n}", "vocSaved": "⭐ 已收藏 · {n}", "vocCount": "{n} 个词", "vocCountOne": "1 个词", "vocExLabel": "例句", "vocEmptySearch": "没有匹配的单词，换一个词试试。", "vocEmptySaved": "还没有收藏的单词 — 点任意单词的 ⭐ 就会留在这里。", "vocEmptyCat": "这个类别还没有单词。", "metaHint": "{s} SAMPLE · {p} PRO · 点 🔊 听", "sample": "SAMPLE", "pro": "PRO", "tipTag": "提示", "noteTag": "注释", "vibeTag": "语气", "listen": "听 1.0x", "slow": "慢速 0.8x", "survLock": "🔒 用 MalPop Pro 解锁", "survSavedOn": "已加入收藏 ⭐", "survSavedOff": "已取消收藏", "survMore": "再看 · 还剩 {n} 个", "starAria": "收藏", "starAriaOn": "取消收藏", "catAllDesc": "所有类别在一个列表里 — 按情境筛选，或用你的语言搜索。", "catSavedDesc": "⭐ 收藏的项目保存在这台设备上(localStorage)。", "vibeTitle": "Vibe 滑杆 — {vb} 组温度", "vibeSub": "同一个情境，三种温度：随意 → 礼貌 → 正式。拖动滑杆听听区别。", "vibeSegAria": "语气分区", "vibeSegSlider": "🌡️ 滑杆 · {vb}", "vibeSegRizz": "💘 撩人句 · {rz}", "vibeCount": "{n} 个情境", "vibeCountOne": "1 个情境", "vibeEmpty": "这个类别还没有情境。", "vibeLvCasual": "Lv 1 · 随意", "vibeLvPolite": "Lv 2 · 礼貌", "vibeLvFormal": "Lv 3 · 正式", "vibeLvCasualSub": "朋友 · 放松", "vibeLvPoliteSub": "礼貌 · 日常", "vibeLvFormalSub": "正式 · 商务", "vibeSliderAria": "温度：随意、礼貌或正式", "rizzTitle": "💘 夸人与开场 — {rz} 句", "rizzSub": "健康、得体的夸奖和俏皮开场，三种气质：可爱 · 自信 · 真诚。每张卡都告诉你什么时候用 — 什么时候别用。", "rizzAll": "全部 · {n}", "rizzSaved": "⭐ 已收藏 · {n}", "rizzCount": "{n} 句", "rizzCountOne": "1 句", "rizzTip": "什么时候用", "rizzEmpty": "这种气质还没有句子。", "vibeLabBtn": "🌡️ Vibe Lab 测验", "patTitle": "核心句型 — {pat} 个公式", "patSub": "入门 {patB} · 旅行/日常 {patT} · 礼貌/商务 {patE}。把词填进空格就能说 — 每个句型配两个现成例句。", "patPillAll": "全部 · {n}", "patSearch": "搜句型或例句…", "patCount": "{n} 个句型", "patCountOne": "1 个句型", "patSlotTag": "空格", "patNuanceTag": "语气", "patAllDesc": "三个级别在一个列表里 — 按级别筛选，或搜英语或你的语言。", "patEmptySearch": "没有匹配的句型，换一个词试试。", "survTitle": "旅行生存 — {surv} 句", "survSub": "9 个真实情境 — 机场、入境、酒店、餐厅、出租车、咖啡店、购物、医院、紧急。点 🔊 听，🐢 慢速，⭐ 收藏。", "survAll": "全部 · {n}", "survSaved": "⭐ 已收藏 · {n}", "survSearch": "搜英语或你的语言…", "survClear": "清除搜索", "survCount": "{n} 句", "survCountOne": "1 句", "survEmptySearch": "没有匹配的句子，换一个词试试。", "survEmptySaved": "还没有收藏的句子 — 点任意句子的 ⭐ 就会留在这里。", "survEmptyCat": "这个类别还没有句子。", "dialTitle": "US vs UK 与地区 — {rg} 个对比", "dialSub": "美国 vs 英国 · 澳大利亚 · 美国南部 · 纽约。意思一样，用词和发音却不同。", "dialAll": "全部 · {n}", "dialMeaning": "意思", "dialEmpty": "这个地区还没有对比。", "dialUs": "美国", "textbookTitle": "课本 vs 现实英语 — {tb} 张", "textbookSub": "课本教你怎么说… 母语者实际上怎么说。全部原创句子。", "textbookTextbook": "课本", "textbookReal": "现实", "quizTitle": "5 级生存测验", "quizSub": "五个级别，每级 8 题：单词 → 咖啡与购物 → 旅行与酒店 → US vs UK → 课本 vs 现实。即时反馈和可分享的结果卡。", "quizLvBadge": "LV {n}", "quizLv1Name": "单词", "quizLv2Name": "咖啡与购物", "quizLv3Name": "旅行与酒店", "quizLv4Name": "US vs UK", "quizLv5Name": "课本 vs 现实", "quizLv1Desc": "8 题 · 这个词什么意思？", "quizLv2Desc": "8 题 · 点单、付款、购物", "quizLv3Desc": "8 题 · 机场、酒店、出租车", "quizLv4Desc": "8 题 · 英国人、澳大利亚人怎么说？", "quizLv5Desc": "8 题 · 母语者真的怎么说？", "quizStart": "开始", "quizBest": "最好 {s}/{n}", "quizNoBest": "还没玩过", "quizBack": "回到级别", "quizQof": "{i} / {n}", "quizScore": "得分 {s}", "quizPromptMeaning": "这是什么意思？", "quizPromptPhrase": "这个情境用哪一句？", "quizPromptWord": "“{m}”对应哪个单词？", "quizPromptRegional": "{r} 人这句话怎么说？", "quizPromptTextbook": "母语者真的会怎么说？", "quizCorrect": "答对了！🎉", "quizWrong": "差一点 — 已高亮正确答案。", "quizNext": "下一题 →", "quizSeeResult": "看结果 →", "quizResultTitle": "过关！", "quizResultScore": "{s} / {n} 正确", "quizResultPerfect": "完美！你说得像本地人。", "quizResultGreat": "太棒了 — 你的英语真的在进步。", "quizResultGood": "做得不错 — 复习一下 SAMPLE 卡片再来一次。", "quizResultTry": "好的开始 — 逛逛标签页，变强了再回来。", "quizShare": "分享结果", "quizShareCopied": "已复制到剪贴板！", "quizPlayAgain": "再玩一次", "quizNextLevel": "下一级 →", "quizAllLevels": "← 全部级别", "quizShareTitle": "MalPop English — 生存测验", "quizShareLine": "{lv} {name}: {s}/{n}", "quizRankPerfect": "满分", "quizRankGreat": "近乎完美", "quizRankGood": "旅行就绪", "quizRankLow": "新手探险家", "proTitle": "MalPop Pro", "proSub": "解锁所有 PRO 单词、句子、句型、地区卡、课本vs现实卡、语气组和撩人句。", "priceMonthly": "月付", "priceMonthlySub": "随时取消", "priceYearly": "年付", "priceYearlySub": "发布时 7 天试用 · 每月 $4.17", "saveBadge": "省 40%", "priceLifetime": "发布期终身版", "priceLifetimeSub": "发布价 · 永久使用", "perMo": "/月", "perYr": "/年", "once": "一次", "proCta": "Pro 将在 Google Play 发布时开放", "proFine": "这个网页预览开放浏览。应用发布时通过 Google Play 付费解锁 Pro。", "proNoteGeneric": "PRO 项目将在发布时用 MalPop Pro 解锁。标有 SAMPLE 的内容现在就能看。", "qaUnlock": "QA 预览：在这台设备上全部解锁", "qaLock": "QA 预览：重新锁定", "proUnlockedToast": "Pro 预览已开启 — 所有 PRO 项目已解锁。", "proLockedToast": "Pro 预览已关闭 — SAMPLE 限制恢复。", "soonToast": "Pro 发布时开放 — 先享受 SAMPLE 内容吧。", "close": "关闭", "footTerms": "条款：教育预览。SAMPLE 内容可自由浏览，PRO 内容用 MalPop Pro 解锁。所有句子均为原创，不摘自任何课本、节目或出版社。", "footPrivacy": "隐私政策", "footContact": "联系", "footCopy": "© 2026 Onvia Trading Inc. · MalPop English v1.0", "ttsUnsupported": "这个浏览器不支持语音 — 请把发音指南大声读出来。", "loop3": "🔁 3 次", "loop3Aria": "播放 3 次：1.0x、0.8x、1.0x", "loopStopAria": "停止重复", "gsearchTitle": "🔍 搜索全部", "gsearchPh": "搜英语或你的语言…", "gsearchHint": "所有标签页共 {n} 个匹配", "gsearchEmpty": "没有匹配 — 换一个词试试。", "gsearchStart": "输入英语或你的语言的词，一次搜索所有标签页。", "gsearchGo": "打开标签页", "gsPron": "🔤 发音", "gsVocab": "📚 单词", "gsVibe": "🌡️ 语气", "gsRizz": "💘 撩人句", "gsPatterns": "🧩 句型", "gsSurvival": "🧳 生存", "gsRegional": "🌍 US vs UK", "gsTextbook": "📚 课本 vs 现实", "srcPron": "发音", "srcVocab": "单词", "srcSurvival": "生存", "srcPatterns": "句型", "srcVibe": "语气", "srcRizz": "撩人句", "srcRegional": "US vs UK", "srcTextbook": "课本 vs 现实", "srcQuiz": "测验", "proNoteVocab": "PRO 单词（{voc} 个中的 {vocP} 个）用 MalPop Pro 解锁。SAMPLE 单词 {vocS} 个现在可看。", "proNoteVibe": "PRO 语气组（{vb} 组中的 {vbP} 组）用 MalPop Pro 解锁。SAMPLE 组 {vbS}（每类第一组）现在可看。", "proNoteRizz": "PRO 撩人句（{rz} 句中的 {rzP} 句）用 MalPop Pro 解锁。SAMPLE 句 {rzS}（每种气质 2 句）现在可看。", "proNotePatterns": "PRO 句型（{pat} 个中的 {patP} 个）用 MalPop Pro 解锁。SAMPLE 句型 {patS} 个现在可看。", "proNoteSurvival": "PRO 句子（{surv} 句中的 {survP} 句）用 MalPop Pro 解锁。SAMPLE 句 {survS}（每类 6 句）现在可看。", "proNoteRegional": "PRO 地区卡（{rg} 张中的 {rgP} 张）用 MalPop Pro 解锁。SAMPLE 卡 {rgS}（每区 6 张）现在可看。", "proNoteTextbook": "PRO 课本vs现实卡（{tb} 张中的 {tbP} 张）用 MalPop Pro 解锁。SAMPLE 卡 {tbS} 张现在可看。", "proF8t": "单词 · 句型 · 生存 · 地区 · 课本 vs 现实 — 所有 PRO 卡", "proF8s": "SAMPLE 内容现在可看", "emgTitle": "紧急电话 — 点击直接拨打", "emg911": "美国 · 警察 · 消防 · 救护车", "emg999": "英国 · 紧急（警察 · 消防 · 救护车）", "emg112": "欧洲与英国 · 统一紧急电话", "emgNote": "在手机上点击即可直接拨打。如果你现在正处于危险中，请先拨打当地紧急号码。", "ewTitle": "9:16 旅行紧急壁纸", "ewSub": "锁屏尺寸（1080×1920），包含紧急号码、过敏信息和酒店地址，保存为 PNG。", "ewPeanut": "不要花生", "ewPork": "不要猪肉", "ewShellfish": "不要贝类", "ewMild": "不辣", "ewVeg": "素食", "ewPlacePh": "酒店或地址（选填）", "ewGen": "生成壁纸 · 保存 PNG", "ewPreviewAlt": "紧急壁纸预览", "ewSavedToast": "已保存紧急壁纸 PNG。", "ewDownload": "保存 PNG", "ewShare": "分享", "ewShareTitle": "分享旅行紧急壁纸", "pronCount": "{n} 个音", "pronCountOne": "1 个音", "questAria": "每日3分钟课程", "questTitle": "🔥 今日3分钟课程", "questProgress": "{n} / 3 完成", "questListen": "听3次", "questSave": "收藏或复习 1次", "questQuiz": "完成1次测验", "questDoneMsg": "🎉 马尔波比：今天的3分钟课程完成！明天见。", "questStreak": "🔥 连续 {n} 天", "questStreakZero": "🔥 今天开始", "questFreezeTitle": "每周1次连续冻结 — 每周一自动补充，漏掉一天时自动使用", "questWeekAria": "本周火焰日历", "questDays": "一,二,三,四,五,六,日", "questToneBtn": "🌡️ 语气实验室", "questSrsBtn": "🔁 复习", "questSrsDue": "今日复习：{n} 张", "questNoDue": "今日无需复习", "srsKicker": "🔁 复习笔记本 · 1 · 3 · 7 · 14 天", "srsTitle": "再次相见", "srsSub": "答错或收藏的卡片会在 1、3、7、14 天后准时回来。", "srsEmptyTitle": "还没有要复习的卡片", "srsEmptyBody": "点击卡片上的「＋复习」，或者测验答错，就会自动收录在这里。", "srsDue": "今日复习：{n} 张", "srsTotal": "笔记本共 {n} 张", "srsProgress": "{i} / {n}", "srsShow": "显示意思", "srsGood": "记住了 ✓", "srsForgot": "有点模糊 ✗", "srsNext": "下次复习：{n} 天后", "srsWrongNote": "没关系 — 明天再见一次。", "srsDoneTitle": "复习完成！", "srsDoneBody": "今天复习了 {n} 张卡片。", "srsClose": "完成", "srsMore": "继续复习", "srsLimit": "今天已复习 {n} 张 — Pro 可无限复习。", "srsAdd": "＋复习", "srsAdded": "✓复习", "srsAddAria": "加入复习笔记本", "srsToast": "已加入复习笔记本 — 1 天后第一次复习。", "srsAlready": "已经在复习笔记本里了。", "srsStep": "阶段 {b}/4 · 下次 {d} 天后", "srsFront": "回想一下意思", "proNoteSrs": "复习笔记本：每天可复习 10 张 — Pro 无限。", "proF9t": "复习笔记本（1 · 3 · 7 · 14 天）— 无限", "proF9s": "每天可试 10 张 · Pro 无限", "tqLaunch": "🌡️ 语气实验室测验", "tqKicker": "🌡️ 语气实验室 · 温度测验", "tqTitle": "这句话是几度？", "tqSub": "看情境，选出正确的英语 — 答错的句子会自动进入复习笔记本。", "tqQTemp": "这句话是什么温度？", "tqQPick": "选出适合这个温度的说法", "tqSituation": "情境", "tqCorrect": "答对了！", "tqWrong": "差一点 — 已高亮正确答案。", "tqWhy": "👃 语感要点", "tqCompare": "三种温度对比", "tqSaveSet": "⭐ 收藏这一组", "tqSavedSet": "✓ 已存到复习", "tqNext": "下一题 →", "tqSeeResult": "查看结果", "tqDoneTitle": "语气实验室完成！", "tqDoneScore": "{n} 题答对 {s} 题", "tqDoneBest": "今日最佳：{n} / 5", "tqPractice": "再练 5 题（Pro）", "tqClose": "完成", "tqDaily": "今天：{n} / 5 已答 · Pro 无限", "tqLimitTitle": "今天的 5 题已完成", "tqLimitBody": "Pro 可在全部 50 个情境中无限练习。", "tqWrongAdded": "已加入复习笔记本。", "tqSayIn": "用「{level}」怎么说？", "tqProgress": "{i} / {n}", "tqSaveToast": "已保存到复习笔记本。", "proNoteToneQuiz": "语气实验室：每天 5 题 — Pro 可在 50 组全部无限练习。", "proF10t": "语气实验室测验 — 无限", "proF10s": "每天 5 题 · 50 个情境 · Pro 无限"},
+    "es": {"wpText": "en.malpop.com · v1.0", "langAria": "Idioma del aprendiz", "searchBtn": "Buscar", "searchAria": "Buscar en todas las pestañas", "streakOne": "🔥 Racha de 1 día", "streakMany": "🔥 Racha de {n} días", "heroTitle": "Habla inglés de verdad,<br>un pop a la vez.", "heroSub": "sonidos {pron} · vocab {voc} · vibe {vb} · rizz {rz} · patrones {pat} · supervivencia {surv} · US vs UK {rg} · libro vs real {tb}", "phonTitle": "Fonética fácil", "phonSample": "estilo “gonna · wanna”", "phonAria": "Fonética fácil", "tabPron": "🔤 Sonidos ({pron})", "tabVocab": "📚 Vocab ({voc})", "tabVibe": "🌡️ Vibe ({vb})", "tabPatterns": "🧩 Patrones ({pat})", "tabSurvival": "🧳 Supervivencia ({surv})", "tabRegional": "🌍 US vs UK ({rg})", "tabTextbook": "📚 Libro vs Real ({tb})", "tabQuiz": "🎮 Quiz · 5 NV", "tabAria": "Modos", "pronTitle": "Chuleta de pronunciación y habla conectada — {pron} sonidos", "pronSub": "Parejas TH · R/L · V/B · F/P y cómo hablan de verdad los nativos: gonna, wanna, didja, gimme…", "pronAll": "Todos · {n}", "pronIpa": "IPA", "pronSay": "Dilo así", "pronTip": "Cómo hacer el sonido", "pronEx": "Frases de ejemplo", "pronPick": "Toca un azulejo de sonido para oírlo.", "pronFoot": "Consejo: no intentes decir cada palabra perfecta — une las palabras como un nativo. Toca cualquier azulejo para oírlo a 1.0x u 0.8x, o repítelo 3 veces.", "pronG": "Grupo de sonidos", "vocTitle": "Vocab — {voc} palabras esenciales", "vocSub": "10 categorías × 50 palabras frecuentes. Toca 🔊 para oír la palabra y el ejemplo a 1.0x u 0.8x. ⭐ guarda para luego.", "vocSearch": "Busca en inglés o en tu idioma…", "vocAll": "Todas · {n}", "vocSaved": "⭐ Guardadas · {n}", "vocCount": "{n} palabras", "vocCountOne": "1 palabra", "vocExLabel": "EJEMPLO", "vocEmptySearch": "Ninguna palabra coincide. Prueba otra.", "vocEmptySaved": "Aún no hay palabras guardadas — toca ⭐ en cualquier palabra.", "vocEmptyCat": "Aún no hay palabras en esta categoría.", "metaHint": "{s} SAMPLE · {p} PRO · toca 🔊 para oírlo", "sample": "SAMPLE", "pro": "PRO", "tipTag": "TIP", "noteTag": "NOTA", "vibeTag": "VIBE", "listen": "Escuchar 1.0x", "slow": "Lento 0.8x", "survLock": "🔒 Desbloquea con MalPop Pro", "survSavedOn": "Guardado en tu lista ⭐", "survSavedOff": "Quitado de guardados", "survMore": "Ver más · quedan {n}", "starAria": "Guardar", "starAriaOn": "Quitar de guardados", "catAllDesc": "Todas las categorías en una lista — filtra por situación o busca en tu idioma.", "catSavedDesc": "Tus elementos con ⭐ se quedan en este dispositivo (localStorage).", "vibeTitle": "Vibe Slider — {vb} tríos de temperatura", "vibeSub": "Una situación en tres temperaturas: casual → educado → formal. Mueve el deslizador y oye la diferencia.", "vibeSegAria": "Sección Vibe", "vibeSegSlider": "🌡️ Deslizador · {vb}", "vibeSegRizz": "💘 Rizz · {rz}", "vibeCount": "{n} situaciones", "vibeCountOne": "1 situación", "vibeEmpty": "Aún no hay situaciones en esta categoría.", "vibeLvCasual": "Nv 1 · Casual", "vibeLvPolite": "Nv 2 · Educado", "vibeLvFormal": "Nv 3 · Formal", "vibeLvCasualSub": "amigos · relajado", "vibeLvPoliteSub": "educado · diario", "vibeLvFormalSub": "formal · negocios", "vibeSliderAria": "Temperatura: casual, educado o formal", "rizzTitle": "💘 Halagos y aperturas — {rz} frases", "rizzSub": "Halagos sanos y aperturas juguetonas en 3 vibes: Cute · Smooth · Classy. Cada tarjeta te dice cuándo usarlo — y cuándo no.", "rizzAll": "Todas · {n}", "rizzSaved": "⭐ Guardadas · {n}", "rizzCount": "{n} frases", "rizzCountOne": "1 frase", "rizzTip": "CUÁNDO USARLO", "rizzEmpty": "Aún no hay frases en este vibe.", "vibeLabBtn": "🌡️ Quiz de Vibe Lab", "patTitle": "Patrones clave — {pat} fórmulas", "patSub": "Principiante {patB} · Viaje/Día a día {patT} · Educado/Negocios {patE}. Cambia los huecos y habla — cada patrón trae dos ejemplos listos.", "patPillAll": "Todos · {n}", "patSearch": "Busca patrones o ejemplos…", "patCount": "{n} patrones", "patCountOne": "1 patrón", "patSlotTag": "HUECO", "patNuanceTag": "MATIZ", "patAllDesc": "Los tres niveles en una lista — filtra por nivel o busca en inglés o tu idioma.", "patEmptySearch": "Ningún patrón coincide. Prueba otra palabra.", "survTitle": "Supervivencia viajera — {surv} frases", "survSub": "9 situaciones reales — aeropuerto, inmigración, hotel, restaurante, taxi, café, compras, hospital, emergencia. Toca 🔊 para escuchar, 🐢 lento, ⭐ para guardar.", "survAll": "Todas · {n}", "survSaved": "⭐ Guardadas · {n}", "survSearch": "Busca en inglés o en tu idioma…", "survClear": "Borrar búsqueda", "survCount": "{n} frases", "survCountOne": "1 frase", "survEmptySearch": "Ninguna frase coincide. Prueba otra palabra.", "survEmptySaved": "Aún no hay frases guardadas — toca ⭐ en cualquier frase.", "survEmptyCat": "Aún no hay frases en esta categoría.", "dialTitle": "US vs UK y regional — {rg} comparaciones", "dialSub": "EE. UU. vs Reino Unido · Australia · el Sur de EE. UU. · Nueva York. Mismo significado, otras palabras — y otros sonidos.", "dialAll": "Todas · {n}", "dialMeaning": "Qué significa", "dialEmpty": "Aún no hay comparaciones en esta región.", "dialUs": "EE. UU.", "textbookTitle": "Libro vs inglés real — {tb} tarjetas", "textbookSub": "Lo que enseña el libro… y lo que dicen de verdad los nativos. Solo frases originales.", "textbookTextbook": "Libro", "textbookReal": "Vida real", "quizTitle": "Quiz de supervivencia · 5 niveles", "quizSub": "Cinco niveles, ocho preguntas cada uno: Vocabulario → Café y compras → Viaje y hoteles → US vs UK → Libro vs Real. Resultado inmediato y tarjeta para compartir.", "quizLvBadge": "NV {n}", "quizLv1Name": "Vocabulario", "quizLv2Name": "Café y compras", "quizLv3Name": "Viaje y hoteles", "quizLv4Name": "US vs UK", "quizLv5Name": "Libro vs Real", "quizLv1Desc": "8 preguntas · ¿qué significa esta palabra?", "quizLv2Desc": "8 preguntas · pedir, pagar y comprar", "quizLv3Desc": "8 preguntas · aeropuertos, hoteles y taxis", "quizLv4Desc": "8 preguntas · ¿qué diría un británico o un australiano?", "quizLv5Desc": "8 preguntas · ¿qué diría de verdad un nativo?", "quizStart": "Empezar", "quizBest": "Mejor {s}/{n}", "quizNoBest": "Sin jugar aún", "quizBack": "Volver a niveles", "quizQof": "{i} / {n}", "quizScore": "Puntos {s}", "quizPromptMeaning": "¿Qué significa?", "quizPromptPhrase": "¿Qué frase usas aquí?", "quizPromptWord": "¿Qué palabra significa “{m}”?", "quizPromptRegional": "¿Cómo diría esto alguien de {r}?", "quizPromptTextbook": "¿Qué diría realmente un nativo?", "quizCorrect": "¡Correcto! 🎉", "quizWrong": "Casi — la respuesta correcta está resaltada.", "quizNext": "Siguiente →", "quizSeeResult": "Ver resultado →", "quizResultTitle": "¡Nivel completado!", "quizResultScore": "{s} / {n} correctas", "quizResultPerfect": "¡Perfecto! Hablas como un local.", "quizResultGreat": "Excelente — tu inglés está mejorando de verdad.", "quizResultGood": "Buen trabajo — repasa las tarjetas SAMPLE e inténtalo otra vez.", "quizResultTry": "Buen comienzo — mira la pestaña y vuelve más fuerte.", "quizShare": "Compartir resultado", "quizShareCopied": "¡Copiado al portapapeles!", "quizPlayAgain": "Jugar otra vez", "quizNextLevel": "Siguiente nivel →", "quizAllLevels": "← Todos los niveles", "quizShareTitle": "MalPop English — Quiz de supervivencia", "quizShareLine": "{lv} {name}: {s}/{n}", "quizRankPerfect": "Puntuación perfecta", "quizRankGreat": "Casi perfecto", "quizRankGood": "Listo para viajar", "quizRankLow": "Explorador novato", "proTitle": "MalPop Pro", "proSub": "Desbloquea cada palabra, frase, patrón, tarjeta regional, tarjeta libro-vs-real, set de vibe y frase rizz PRO.", "priceMonthly": "Mensual", "priceMonthlySub": "Cancela cuando quieras", "priceYearly": "Anual", "priceYearlySub": "Prueba de 7 días al lanzar · $4.17/mes", "saveBadge": "AHORRA 40%", "priceLifetime": "Lanzamiento vitalicio", "priceLifetimeSub": "Precio de lanzamiento · para siempre", "perMo": "/mes", "perYr": "/año", "once": "una vez", "proCta": "Pro se abre en el lanzamiento en Google Play", "proFine": "Esta vista web está abierta para navegar. Pro se desbloquea con el pago de Google Play cuando se lance la app.", "proNoteGeneric": "Los elementos PRO se desbloquean con MalPop Pro al lanzar. Todo lo marcado SAMPLE es tuyo para explorar ahora.", "qaUnlock": "Vista QA: desbloquear todo en este dispositivo", "qaLock": "Vista QA: bloquear de nuevo", "proUnlockedToast": "Vista Pro activada — todo lo PRO está desbloqueado.", "proLockedToast": "Vista Pro desactivada — límites SAMPLE restaurados.", "soonToast": "Pro se abre al lanzar — disfruta de los SAMPLE por ahora.", "close": "Cerrar", "footTerms": "Términos: vista educativa. Los elementos SAMPLE están abiertos; los PRO se desbloquean con MalPop Pro. Todas las frases son originales, no copiadas de libros, programas ni editoriales.", "footPrivacy": "Política de privacidad", "footContact": "Contacto", "footCopy": "© 2026 Onvia Trading Inc. · MalPop English v1.0", "ttsUnsupported": "La voz no está disponible en este navegador — lee en voz alta la guía de pronunciación.", "loop3": "🔁 3x", "loop3Aria": "Reproducir 3 veces: 1.0x, 0.8x, 1.0x", "loopStopAria": "Detener repetición", "gsearchTitle": "🔍 Buscar todo", "gsearchPh": "Busca en inglés o en tu idioma…", "gsearchHint": "{n} coincidencias en todas las pestañas", "gsearchEmpty": "Sin coincidencias — prueba otra palabra.", "gsearchStart": "Escribe una palabra en inglés o en tu idioma para buscar en todas las pestañas a la vez.", "gsearchGo": "Abrir pestaña", "gsPron": "🔤 Sonidos", "gsVocab": "📚 Vocab", "gsVibe": "🌡️ Vibe", "gsRizz": "💘 Rizz", "gsPatterns": "🧩 Patrones", "gsSurvival": "🧳 Supervivencia", "gsRegional": "🌍 US vs UK", "gsTextbook": "📚 Libro vs Real", "srcPron": "Sonidos", "srcVocab": "Vocab", "srcSurvival": "Supervivencia", "srcPatterns": "Patrones", "srcVibe": "Vibe", "srcRizz": "Rizz", "srcRegional": "US vs UK", "srcTextbook": "Libro vs Real", "srcQuiz": "Quiz", "proNoteVocab": "Las palabras PRO ({vocP} de {voc}) se desbloquean con MalPop Pro. {vocS} palabras SAMPLE están abiertas ahora.", "proNoteVibe": "Los sets de vibe PRO ({vbP} de {vb}) se desbloquean con MalPop Pro. {vbS} sets SAMPLE — el primero de cada categoría — están abiertos ahora.", "proNoteRizz": "Las frases rizz PRO ({rzP} de {rz}) se desbloquean con MalPop Pro. {rzS} frases SAMPLE — 2 por vibe — están abiertas ahora.", "proNotePatterns": "Los patrones PRO ({patP} de {pat}) se desbloquean con MalPop Pro. {patS} patrones SAMPLE están abiertos ahora.", "proNoteSurvival": "Las frases PRO ({survP} de {surv}) se desbloquean con MalPop Pro. {survS} frases SAMPLE — 6 por categoría — están abiertas ahora.", "proNoteRegional": "Las tarjetas regionales PRO ({rgP} de {rg}) se desbloquean con MalPop Pro. {rgS} tarjetas SAMPLE — 6 por región — están abiertas ahora.", "proNoteTextbook": "Las tarjetas libro-vs-real PRO ({tbP} de {tb}) se desbloquean con MalPop Pro. {tbS} tarjetas SAMPLE están abiertas ahora.", "proF8t": "Vocab · Patrones · Supervivencia · Regional · Libro vs Real — cada tarjeta PRO", "proF8s": "Los elementos SAMPLE están abiertos ahora", "emgTitle": "Números de emergencia — toca para llamar", "emg911": "EE. UU. · Policía · Bomberos · Ambulancia", "emg999": "Reino Unido · Emergencias (Policía · Bomberos · Ambulancia)", "emg112": "Europa y Reino Unido · Emergencias", "emgNote": "Toca para llamar desde tu teléfono. Si estás en peligro ahora mismo, llama primero al número local de emergencias.", "ewTitle": "Fondo de pantalla de emergencia de viaje 9:16", "ewSub": "Tamaño de pantalla de bloqueo (1080×1920) con los números de emergencia, tus alergias y la dirección del hotel, guardado como PNG.", "ewPeanut": "Sin cacahuetes", "ewPork": "Sin cerdo", "ewShellfish": "Sin mariscos", "ewMild": "Poco picante", "ewVeg": "Vegetariano", "ewPlacePh": "Hotel o dirección (opcional)", "ewGen": "Crear fondo · guardar PNG", "ewPreviewAlt": "Vista previa del fondo de emergencia", "ewSavedToast": "Fondo de emergencia PNG guardado.", "ewDownload": "Guardar PNG", "ewShare": "Compartir", "ewShareTitle": "Compartir fondo de emergencia de viaje", "pronCount": "{n} sonidos", "pronCountOne": "1 sonido", "questAria": "Curso diario de 3 minutos", "questTitle": "🔥 Curso de 3 minutos de hoy", "questProgress": "{n} / 3 hechas", "questListen": "Escuchar 3 veces", "questSave": "Guardar o repasar 1", "questQuiz": "Completar 1 quiz", "questDoneMsg": "🎉 Malpopi: ¡curso de 3 minutos completado! Nos vemos mañana.", "questStreak": "🔥 Racha de {n} días", "questStreakZero": "🔥 Empieza hoy", "questFreezeTitle": "Congelación semanal de racha — se recarga cada lunes y se usa sola si te saltas un día", "questWeekAria": "Calendario de llamas de esta semana", "questDays": "L,M,X,J,V,S,D", "questToneBtn": "🌡️ Vibe Lab", "questSrsBtn": "🔁 Repaso", "questSrsDue": "Repaso de hoy: {n}", "questNoDue": "Sin repasos pendientes", "srsKicker": "🔁 CUADERNO DE REPASO · 1 · 3 · 7 · 14 DÍAS", "srsTitle": "Nos vemos otra vez", "srsSub": "Las tarjetas que falles o guardes vuelven en el día justo: 1, 3, 7 y 14 días después.", "srsEmptyTitle": "Aún no hay nada para repasar", "srsEmptyBody": "Pulsa ＋ Repaso en cualquier tarjeta o falla una pregunta del quiz — aparecerá aquí sola.", "srsDue": "Repaso de hoy: {n}", "srsTotal": "{n} en tu cuaderno", "srsProgress": "{i} / {n}", "srsShow": "Ver significado", "srsGood": "Lo recordé ✓", "srsForgot": "Aún no ✗", "srsNext": "Próximo repaso: en {n} día(s)", "srsWrongNote": "Sin problema — la veremos otra vez mañana.", "srsDoneTitle": "¡Repaso completo!", "srsDoneBody": "{n} tarjetas repasadas hoy.", "srsClose": "Listo", "srsMore": "Repasar más", "srsLimit": "Hoy ya repasaste {n} tarjetas — con Pro es ilimitado.", "srsAdd": "＋ Repaso", "srsAdded": "✓ Repaso", "srsAddAria": "Añadir al cuaderno de repaso", "srsToast": "Añadida al cuaderno de repaso — primer repaso en 1 día.", "srsAlready": "Ya está en tu cuaderno de repaso.", "srsStep": "Etapa {b}/4 · próximo en {d} días", "srsFront": "Recuerda el significado", "proNoteSrs": "Cuaderno de repaso: hasta 10 repasos al día — con Pro son ilimitados.", "proF9t": "Cuaderno de repaso (1 · 3 · 7 · 14 días) — ilimitado", "proF9s": "10 repasos al día de prueba · ilimitado con Pro", "tqLaunch": "🌡️ Quiz de Vibe Lab", "tqKicker": "🌡️ LAB DE TONO · QUIZ DE TEMPERATURA", "tqTitle": "¿A qué temperatura va?", "tqSub": "Lee la situación y elige el inglés correcto — los fallos van directos a tu cuaderno de repaso.", "tqQTemp": "¿Qué temperatura tiene esta frase?", "tqQPick": "Elige el inglés que va con esta temperatura", "tqSituation": "Situación", "tqCorrect": "¡Correcto!", "tqWrong": "Casi — la respuesta correcta está resaltada.", "tqWhy": "👃 Punto de matiz", "tqCompare": "Las 3 temperaturas", "tqSaveSet": "⭐ Guardar este set", "tqSavedSet": "✓ Guardado en Repaso", "tqNext": "Siguiente →", "tqSeeResult": "Ver resultado", "tqDoneTitle": "¡Vibe Lab completo!", "tqDoneScore": "{s} de {n} correctas", "tqDoneBest": "Mejor de hoy: {n} / 5", "tqPractice": "Practicar 5 más (Pro)", "tqClose": "Listo", "tqDaily": "Hoy: {n} / 5 respondidas · Pro ilimitado", "tqLimitTitle": "Has terminado las 5 preguntas de hoy", "tqLimitBody": "Pro desbloquea rondas ilimitadas en las 50 situaciones.", "tqWrongAdded": "Añadida a tu cuaderno de repaso.", "tqSayIn": "¿Cómo se dice en {level}?", "tqProgress": "{i} / {n}", "tqSaveToast": "Guardada en tu cuaderno de repaso.", "proNoteToneQuiz": "Tone Lab: 5 preguntas al día — Pro añade práctica ilimitada en los 50 sets.", "proF10t": "Tone Lab Quiz — práctica ilimitada", "proF10s": "5 preguntas al día · 50 situaciones · ilimitado con Pro"},
+    "vi": {"wpText": "en.malpop.com · v1.0", "langAria": "Ngôn ngữ người học", "searchBtn": "Tìm", "searchAria": "Tìm trong mọi tab", "streakOne": "🔥 Chuỗi 1 ngày", "streakMany": "🔥 Chuỗi {n} ngày", "heroTitle": "Nói tiếng Anh thật,<br>từng chút một.", "heroSub": "âm {pron} · từ vựng {voc} · sắc thái {vb} · rizz {rz} · mẫu câu {pat} · sinh tồn {surv} · US vs UK {rg} · sách vs thực tế {tb}", "phonTitle": "Phiên âm dễ", "phonSample": "kiểu “gonna · wanna”", "phonAria": "Phiên âm dễ", "tabPron": "🔤 Âm ({pron})", "tabVocab": "📚 Từ vựng ({voc})", "tabVibe": "🌡️ Sắc thái ({vb})", "tabPatterns": "🧩 Mẫu câu ({pat})", "tabSurvival": "🧳 Sinh tồn ({surv})", "tabRegional": "🌍 US vs UK ({rg})", "tabTextbook": "📚 Sách vs Thực tế ({tb})", "tabQuiz": "🎮 Quiz · 5 cấp", "tabAria": "Chế độ", "pronTitle": "Bảng phát âm & nối âm — {pron} âm", "pronSub": "Cặp âm TH · R/L · V/B · F/P và cách người bản xứ nói thật: gonna, wanna, didja, gimme…", "pronAll": "Tất cả · {n}", "pronIpa": "IPA", "pronSay": "Đọc thế này", "pronTip": "Cách tạo âm", "pronEx": "Câu ví dụ", "pronPick": "Chạm vào ô âm thanh để nghe.", "pronFoot": "Mẹo: đừng cố nói hoàn hảo từng từ — hãy nối các từ lại như người bản xứ. Chạm ô bất kỳ để nghe 1.0x hoặc 0.8x, hoặc lặp 3 lần.", "pronG": "Nhóm âm", "vocTitle": "Từ vựng — {voc} từ thiết yếu", "vocSub": "10 chủ đề × 50 từ thông dụng. Chạm 🔊 để nghe từ, rồi nghe câu ví dụ ở 1.0x hoặc 0.8x. ⭐ để lưu lại.", "vocSearch": "Tìm bằng tiếng Anh hoặc ngôn ngữ của bạn…", "vocAll": "Tất cả · {n}", "vocSaved": "⭐ Đã lưu · {n}", "vocCount": "{n} từ", "vocCountOne": "1 từ", "vocExLabel": "VÍ DỤ", "vocEmptySearch": "Không có từ nào khớp. Thử từ khác nhé.", "vocEmptySaved": "Chưa lưu từ nào — chạm ⭐ ở bất kỳ từ nào để giữ ở đây.", "vocEmptyCat": "Chủ đề này chưa có từ nào.", "metaHint": "{s} SAMPLE · {p} PRO · chạm 🔊 để nghe", "sample": "SAMPLE", "pro": "PRO", "tipTag": "MẸO", "noteTag": "GHI CHÚ", "vibeTag": "SẮC THÁI", "listen": "Nghe 1.0x", "slow": "Chậm 0.8x", "survLock": "🔒 Mở bằng MalPop Pro", "survSavedOn": "Đã lưu vào danh sách ⭐", "survSavedOff": "Đã bỏ lưu", "survMore": "Xem thêm · còn {n}", "starAria": "Lưu", "starAriaOn": "Bỏ lưu", "catAllDesc": "Mọi chủ đề trong một danh sách — lọc theo tình huống hoặc tìm bằng ngôn ngữ của bạn.", "catSavedDesc": "Mục ⭐ của bạn ở lại thiết bị này (localStorage).", "vibeTitle": "Vibe Slider — {vb} bộ ba sắc thái", "vibeSub": "Một tình huống ở ba nhiệt độ: thân mật → lịch sự → trang trọng. Kéo thanh trượt và nghe khác biệt.", "vibeSegAria": "Mục sắc thái", "vibeSegSlider": "🌡️ Thanh trượt · {vb}", "vibeSegRizz": "💘 Rizz · {rz}", "vibeCount": "{n} tình huống", "vibeCountOne": "1 tình huống", "vibeEmpty": "Chủ đề này chưa có tình huống nào.", "vibeLvCasual": "Cấp 1 · Thân mật", "vibeLvPolite": "Cấp 2 · Lịch sự", "vibeLvFormal": "Cấp 3 · Trang trọng", "vibeLvCasualSub": "bạn bè · thoải mái", "vibeLvPoliteSub": "lịch sự · hằng ngày", "vibeLvFormalSub": "trang trọng · công việc", "vibeSliderAria": "Nhiệt độ: thân mật, lịch sự hoặc trang trọng", "rizzTitle": "💘 Lời khen & câu mở chuyện — {rz} câu", "rizzSub": "Lời khen lành mạnh, câu mở chuyện tinh nghịch theo 3 sắc thái: Cute · Smooth · Classy. Mỗi thẻ nói khi nào nên dùng — và khi nào không.", "rizzAll": "Tất cả · {n}", "rizzSaved": "⭐ Đã lưu · {n}", "rizzCount": "{n} câu", "rizzCountOne": "1 câu", "rizzTip": "KHI NÀO DÙNG", "rizzEmpty": "Sắc thái này chưa có câu nào.", "vibeLabBtn": "🌡️ Quiz Vibe Lab", "patTitle": "Mẫu câu cốt lõi — {pat} công thức", "patSub": "Sơ cấp {patB} · Du lịch/Hằng ngày {patT} · Lịch sự/Công việc {patE}. Thay chỗ trống và nói — mỗi mẫu câu có 2 ví dụ dùng ngay.", "patPillAll": "Tất cả · {n}", "patSearch": "Tìm mẫu câu hoặc ví dụ…", "patCount": "{n} mẫu câu", "patCountOne": "1 mẫu câu", "patSlotTag": "CHỖ TRỐNG", "patNuanceTag": "SẮC THÁI", "patAllDesc": "Cả ba cấp trong một danh sách — lọc theo cấp hoặc tìm bằng tiếng Anh/ngôn ngữ của bạn.", "patEmptySearch": "Không có mẫu câu nào khớp. Thử từ khác nhé.", "survTitle": "Sinh tồn du lịch — {surv} câu", "survSub": "9 tình huống thật — sân bay, nhập cảnh, khách sạn, nhà hàng, taxi, quán cà phê, mua sắm, bệnh viện, khẩn cấp. Chạm 🔊 để nghe, 🐢 chậm, ⭐ để lưu.", "survAll": "Tất cả · {n}", "survSaved": "⭐ Đã lưu · {n}", "survSearch": "Tìm bằng tiếng Anh hoặc ngôn ngữ của bạn…", "survClear": "Xóa tìm kiếm", "survCount": "{n} câu", "survCountOne": "1 câu", "survEmptySearch": "Không có câu nào khớp. Thử từ khác nhé.", "survEmptySaved": "Chưa lưu câu nào — chạm ⭐ ở bất kỳ câu nào để giữ ở đây.", "survEmptyCat": "Chủ đề này chưa có câu nào.", "dialTitle": "US vs UK & vùng miền — {rg} so sánh", "dialSub": "Mỹ vs Anh · Úc · miền Nam Mỹ · New York. Cùng nghĩa, khác từ — và khác cả âm.", "dialAll": "Tất cả · {n}", "dialMeaning": "Nghĩa là gì", "dialEmpty": "Vùng này chưa có so sánh nào.", "dialUs": "Mỹ", "textbookTitle": "Sách vs tiếng Anh thật — {tb} thẻ", "textbookSub": "Sách dạy thế nào… và người bản xứ thật sự nói gì. Toàn bộ câu đều nguyên bản.", "textbookTextbook": "Sách", "textbookReal": "Thực tế", "quizTitle": "Quiz sinh tồn 5 cấp", "quizSub": "Năm cấp, mỗi cấp 8 câu: Từ vựng → Cà phê & mua sắm → Du lịch & khách sạn → US vs UK → Sách vs thực tế. Phản hồi ngay và thẻ kết quả chia sẻ được.", "quizLvBadge": "CẤP {n}", "quizLv1Name": "Từ vựng", "quizLv2Name": "Cà phê & mua sắm", "quizLv3Name": "Du lịch & khách sạn", "quizLv4Name": "US vs UK", "quizLv5Name": "Sách vs Thực tế", "quizLv1Desc": "8 câu · từ này nghĩa là gì?", "quizLv2Desc": "8 câu · gọi món, thanh toán, mua sắm", "quizLv3Desc": "8 câu · sân bay, khách sạn, taxi", "quizLv4Desc": "8 câu · người Anh/Úc sẽ nói gì?", "quizLv5Desc": "8 câu · người bản xứ thật sự nói gì?", "quizStart": "Bắt đầu", "quizBest": "Tốt nhất {s}/{n}", "quizNoBest": "Chưa chơi", "quizBack": "Về các cấp", "quizQof": "{i} / {n}", "quizScore": "Điểm {s}", "quizPromptMeaning": "Nghĩa là gì?", "quizPromptPhrase": "Tình huống này dùng câu nào?", "quizPromptWord": "Từ nào có nghĩa “{m}”?", "quizPromptRegional": "Người {r} sẽ nói câu này thế nào?", "quizPromptTextbook": "Người bản xứ thật sự sẽ nói gì?", "quizCorrect": "Chính xác! 🎉", "quizWrong": "Chưa đúng — đáp án đúng đã được tô sáng.", "quizNext": "Tiếp →", "quizSeeResult": "Xem kết quả →", "quizResultTitle": "Hoàn thành cấp!", "quizResultScore": "Đúng {s} / {n}", "quizResultPerfect": "Hoàn hảo! Bạn nói như người bản xứ.", "quizResultGreat": "Xuất sắc — tiếng Anh của bạn đang tiến bộ.", "quizResultGood": "Làm tốt — xem lại thẻ SAMPLE và thử lại.", "quizResultTry": "Khởi đầu tốt — xem qua tab rồi quay lại mạnh hơn.", "quizShare": "Chia sẻ kết quả", "quizShareCopied": "Đã sao chép!", "quizPlayAgain": "Chơi lại", "quizNextLevel": "Cấp tiếp theo →", "quizAllLevels": "← Tất cả cấp", "quizShareTitle": "MalPop English — Quiz sinh tồn", "quizShareLine": "{lv} {name}: {s}/{n}", "quizRankPerfect": "Điểm tuyệt đối", "quizRankGreat": "Gần hoàn hảo", "quizRankGood": "Sẵn sàng du lịch", "quizRankLow": "Nhà thám hiểm tập sự", "proTitle": "MalPop Pro", "proSub": "Mở khóa mọi từ, câu, mẫu câu, thẻ vùng miền, thẻ sách-vs-thực tế, bộ sắc thái và câu rizz PRO.", "priceMonthly": "Hàng tháng", "priceMonthlySub": "Hủy bất cứ lúc nào", "priceYearly": "Hàng năm", "priceYearlySub": "Dùng thử 7 ngày khi ra mắt · $4.17/tháng", "saveBadge": "TIẾT KIỆM 40%", "priceLifetime": "Trọn đời ra mắt", "priceLifetimeSub": "Giá ra mắt · giữ mãi mãi", "perMo": "/tháng", "perYr": "/năm", "once": "một lần", "proCta": "Pro mở khi ra mắt trên Google Play", "proFine": "Bản xem trước web này mở để xem. Pro mở khóa bằng thanh toán Google Play khi ứng dụng ra mắt.", "proNoteGeneric": "Mục PRO mở khóa với MalPop Pro khi ra mắt. Mọi thứ ghi SAMPLE bạn xem được ngay.", "qaUnlock": "Xem QA: mở khóa tất cả trên thiết bị này", "qaLock": "Xem QA: khóa lại", "proUnlockedToast": "Đã bật xem Pro — mọi mục PRO đã mở.", "proLockedToast": "Đã tắt xem Pro — khôi phục giới hạn SAMPLE.", "soonToast": "Pro mở khi ra mắt — hãy tận hưởng các mục SAMPLE trước nhé.", "close": "Đóng", "footTerms": "Điều khoản: bản xem trước giáo dục. Mục SAMPLE xem tự do; mục PRO mở bằng MalPop Pro. Mọi câu đều là nội dung nguyên bản, không sao chép từ sách giáo khoa, chương trình hay nhà xuất bản.", "footPrivacy": "Chính sách quyền riêng tư", "footContact": "Liên hệ", "footCopy": "© 2026 Onvia Trading Inc. · MalPop English v1.0", "ttsUnsupported": "Trình duyệt này không có giọng đọc — hãy đọc to hướng dẫn phát âm nhé.", "loop3": "🔁 3 lần", "loop3Aria": "Phát 3 lần: 1.0x, 0.8x, 1.0x", "loopStopAria": "Dừng lặp", "gsearchTitle": "🔍 Tìm tất cả", "gsearchPh": "Tìm bằng tiếng Anh hoặc ngôn ngữ của bạn…", "gsearchHint": "{n} kết quả trong mọi tab", "gsearchEmpty": "Không có kết quả — thử từ khác nhé.", "gsearchStart": "Nhập một từ bằng tiếng Anh hoặc ngôn ngữ của bạn để tìm trong mọi tab cùng lúc.", "gsearchGo": "Mở tab", "gsPron": "🔤 Âm", "gsVocab": "📚 Từ vựng", "gsVibe": "🌡️ Sắc thái", "gsRizz": "💘 Rizz", "gsPatterns": "🧩 Mẫu câu", "gsSurvival": "🧳 Sinh tồn", "gsRegional": "🌍 US vs UK", "gsTextbook": "📚 Sách vs Thực tế", "srcPron": "Âm", "srcVocab": "Từ vựng", "srcSurvival": "Sinh tồn", "srcPatterns": "Mẫu câu", "srcVibe": "Sắc thái", "srcRizz": "Rizz", "srcRegional": "US vs UK", "srcTextbook": "Sách vs Thực tế", "srcQuiz": "Quiz", "proNoteVocab": "Từ PRO ({vocP} / {voc}) mở bằng MalPop Pro. {vocS} từ SAMPLE đang mở.", "proNoteVibe": "Bộ sắc thái PRO ({vbP} / {vb}) mở bằng MalPop Pro. {vbS} bộ SAMPLE — bộ đầu mỗi chủ đề — đang mở.", "proNoteRizz": "Câu rizz PRO ({rzP} / {rz}) mở bằng MalPop Pro. {rzS} câu SAMPLE — 2 mỗi sắc thái — đang mở.", "proNotePatterns": "Mẫu câu PRO ({patP} / {pat}) mở bằng MalPop Pro. {patS} mẫu câu SAMPLE đang mở.", "proNoteSurvival": "Câu PRO ({survP} / {surv}) mở bằng MalPop Pro. {survS} câu SAMPLE — 6 mỗi chủ đề — đang mở.", "proNoteRegional": "Thẻ vùng miền PRO ({rgP} / {rg}) mở bằng MalPop Pro. {rgS} thẻ SAMPLE — 6 mỗi vùng — đang mở.", "proNoteTextbook": "Thẻ sách-vs-thực tế PRO ({tbP} / {tb}) mở bằng MalPop Pro. {tbS} thẻ SAMPLE đang mở.", "proF8t": "Từ vựng · Mẫu câu · Sinh tồn · Vùng miền · Sách vs Thực tế — mọi thẻ PRO", "proF8s": "Mục SAMPLE đang mở", "emgTitle": "Số khẩn cấp — chạm để gọi", "emg911": "Mỹ · Cảnh sát · Cứu hỏa · Cấp cứu", "emg999": "Anh · Khẩn cấp (Cảnh sát · Cứu hỏa · Cấp cứu)", "emg112": "Châu Âu & Anh · Khẩn cấp", "emgNote": "Chạm để gọi ngay trên điện thoại. Nếu bạn đang gặp nguy hiểm ngay lúc này, hãy gọi số khẩn cấp địa phương trước.", "ewTitle": "Hình nền khẩn cấp du lịch 9:16", "ewSub": "Kích thước màn hình khóa (1080×1920) với số khẩn cấp, dị ứng của bạn và địa chỉ khách sạn — lưu thành PNG.", "ewPeanut": "Không đậu phộng", "ewPork": "Không thịt lợn", "ewShellfish": "Không hải sản có vỏ", "ewMild": "Ít cay", "ewVeg": "Ăn chay", "ewPlacePh": "Khách sạn hoặc địa chỉ (tùy chọn)", "ewGen": "Tạo hình nền · lưu PNG", "ewPreviewAlt": "Xem trước hình nền khẩn cấp", "ewSavedToast": "Đã lưu PNG hình nền khẩn cấp.", "ewDownload": "Lưu PNG", "ewShare": "Chia sẻ", "ewShareTitle": "Chia sẻ hình nền khẩn cấp du lịch", "pronCount": "{n} âm", "pronCountOne": "1 âm", "questAria": "Khóa học 3 phút hằng ngày", "questTitle": "🔥 Khóa 3 phút hôm nay", "questProgress": "{n} / 3 xong", "questListen": "Nghe 3 lần", "questSave": "Lưu hoặc ôn 1 lần", "questQuiz": "Xong 1 bài quiz", "questDoneMsg": "🎉 Malpopi: khóa 3 phút hôm nay hoàn thành! Hẹn gặp lại ngày mai.", "questStreak": "🔥 Chuỗi {n} ngày", "questStreakZero": "🔥 Bắt đầu hôm nay", "questFreezeTitle": "Đóng băng chuỗi hằng tuần — nạp lại mỗi thứ Hai, tự dùng khi bạn nghỉ một ngày", "questWeekAria": "Lịch ngọn lửa tuần này", "questDays": "T2,T3,T4,T5,T6,T7,CN", "questToneBtn": "🌡️ Vibe Lab", "questSrsBtn": "🔁 Ôn tập", "questSrsDue": "Ôn hôm nay: {n}", "questNoDue": "Không có bài ôn", "srsKicker": "🔁 SỔ ÔN TẬP · 1 · 3 · 7 · 14 NGÀY", "srsTitle": "Gặp lại nhau nhé", "srsSub": "Thẻ bạn làm sai hoặc lưu sẽ quay lại đúng ngày — 1, 3, 7 và 14 ngày sau.", "srsEmptyTitle": "Chưa có gì để ôn", "srsEmptyBody": "Nhấn ＋ Ôn tập trên bất kỳ thẻ nào, hoặc sai một câu quiz — thẻ sẽ tự vào đây.", "srsDue": "Ôn hôm nay: {n}", "srsTotal": "{n} thẻ trong sổ", "srsProgress": "{i} / {n}", "srsShow": "Xem nghĩa", "srsGood": "Nhớ rồi ✓", "srsForgot": "Chưa nhớ ✗", "srsNext": "Lần ôn tới: sau {n} ngày", "srsWrongNote": "Không sao — mai gặp lại nhé.", "srsDoneTitle": "Ôn tập xong!", "srsDoneBody": "Hôm nay ôn {n} thẻ.", "srsClose": "Xong", "srsMore": "Ôn thêm", "srsLimit": "Hôm nay bạn đã ôn {n} thẻ — Pro thì không giới hạn.", "srsAdd": "＋ Ôn tập", "srsAdded": "✓ Ôn tập", "srsAddAria": "Thêm vào Sổ ôn tập", "srsToast": "Đã vào Sổ ôn tập — lần ôn đầu sau 1 ngày.", "srsAlready": "Thẻ này đã có trong Sổ ôn tập.", "srsStep": "Bậc {b}/4 · lần tới sau {d} ngày", "srsFront": "Nhớ lại nghĩa", "proNoteSrs": "Sổ ôn tập: tối đa 10 thẻ mỗi ngày — Pro không giới hạn.", "proF9t": "Sổ ôn tập (1 · 3 · 7 · 14 ngày) — không giới hạn", "proF9s": "10 thẻ ôn mỗi ngày để thử · không giới hạn với Pro", "tqLaunch": "🌡️ Quiz Vibe Lab", "tqKicker": "🌡️ LAB GIỌNG · QUIZ NHIỆT ĐỘ", "tqTitle": "Câu này ở mức nào?", "tqSub": "Đọc tình huống, chọn câu tiếng Anh đúng — câu sai tự vào Sổ ôn tập.", "tqQTemp": "Câu này có nhiệt độ nào?", "tqQPick": "Chọn câu tiếng Anh hợp với nhiệt độ này", "tqSituation": "Tình huống", "tqCorrect": "Chính xác!", "tqWrong": "Chưa đúng — đáp án đúng đã được tô sáng.", "tqWhy": "👃 Điểm sắc thái", "tqCompare": "Cả 3 nhiệt độ", "tqSaveSet": "⭐ Lưu bộ này", "tqSavedSet": "✓ Đã lưu vào Ôn tập", "tqNext": "Tiếp →", "tqSeeResult": "Xem kết quả", "tqDoneTitle": "Hoàn thành Vibe Lab!", "tqDoneScore": "Đúng {s} / {n}", "tqDoneBest": "Tốt nhất hôm nay: {n} / 5", "tqPractice": "Luyện thêm 5 câu (Pro)", "tqClose": "Xong", "tqDaily": "Hôm nay: {n} / 5 câu · Pro không giới hạn", "tqLimitTitle": "Bạn đã làm xong 5 câu hôm nay", "tqLimitBody": "Pro mở khóa luyện tập không giới hạn ở cả 50 tình huống.", "tqWrongAdded": "Đã thêm vào Sổ ôn tập.", "tqSayIn": "Nói bằng {level} thì sao?", "tqProgress": "{i} / {n}", "tqSaveToast": "Đã lưu vào Sổ ôn tập.", "proNoteToneQuiz": "Tone Lab: 5 câu mỗi ngày — Pro thêm luyện tập không giới hạn ở 50 bộ.", "proF10t": "Quiz Vibe Lab — không giới hạn", "proF10s": "5 câu mỗi ngày · 50 tình huống · không giới hạn với Pro"},
+    "th": {"wpText": "en.malpop.com · v1.0", "langAria": "ภาษาของผู้เรียน", "searchBtn": "ค้นหา", "searchAria": "ค้นหาทุกแท็บ", "streakOne": "🔥 ต่อเนื่อง 1 วัน", "streakMany": "🔥 ต่อเนื่อง {n} วัน", "heroTitle": "พูดภาษาอังกฤษจริง<br>ทีละคำแบบป๊อป", "heroSub": "เสียง {pron} · คำศัพท์ {voc} · โทน {vb} · ริซ {rz} · แพตเทิร์น {pat} · เอาตัวรอด {surv} · US vs UK {rg} · ตำรา vs จริง {tb}", "phonTitle": "ออกเสียงแบบง่าย", "phonSample": "แบบ “gonna · wanna”", "phonAria": "ออกเสียงแบบง่าย", "tabPron": "🔤 เสียง ({pron})", "tabVocab": "📚 คำศัพท์ ({voc})", "tabVibe": "🌡️ โทน ({vb})", "tabPatterns": "🧩 แพตเทิร์น ({pat})", "tabSurvival": "🧳 เอาตัวรอด ({surv})", "tabRegional": "🌍 US vs UK ({rg})", "tabTextbook": "📚 ตำรา vs จริง ({tb})", "tabQuiz": "🎮 ควิซ · 5 ระดับ", "tabAria": "โหมด", "pronTitle": "ชีต Pronúncia & เสียงเชื่อมคำ — {pron} เสียง", "pronSub": "คู่เสียง TH · R/L · V/B · F/P และวิธีพูดของเจ้าของภาษาจริง: gonna, wanna, didja, gimme…", "pronAll": "ทั้งหมด · {n}", "pronIpa": "IPA", "pronSay": "ออกเสียงแบบนี้", "pronTip": "วิธีออกเสียง", "pronEx": "ประโยคตัวอย่าง", "pronPick": "แตะช่องเสียงเพื่อฟัง", "pronFoot": "เคล็ดลับ: ไม่ต้องออกเสียงทุกคำให้สมบูรณ์แบบ — เชื่อมคำเหมือนเจ้าของภาษา แตะช่องใดก็ได้เพื่อฟังที่ 1.0x หรือ 0.8x หรือเล่นซ้ำ 3 รอบ", "pronG": "กลุ่มเสียง", "vocTitle": "คำศัพท์ — {voc} คำจำเป็น", "vocSub": "10 หมวด × 50 คำที่ใช้บ่อย แตะ 🔊 เพื่อฟังคำ แล้วฟังตัวอย่างที่ 1.0x หรือ 0.8x ⭐ เก็บไว้ดูภายหลัง", "vocSearch": "ค้นหาภาษาอังกฤษหรือภาษาของคุณ…", "vocAll": "ทั้งหมด · {n}", "vocSaved": "⭐ บันทึกแล้ว · {n}", "vocCount": "{n} คำ", "vocCountOne": "1 คำ", "vocExLabel": "ตัวอย่าง", "vocEmptySearch": "ไม่พบคำที่ค้นหา ลองคำอื่นดู", "vocEmptySaved": "ยังไม่มีคำที่บันทึก — แตะ ⭐ ที่คำใดก็ได้", "vocEmptyCat": "หมวดนี้ยังไม่มีคำ", "metaHint": "{s} SAMPLE · {p} PRO · แตะ 🔊 เพื่อฟัง", "sample": "SAMPLE", "pro": "PRO", "tipTag": "เคล็ดลับ", "noteTag": "หมายเหตุ", "vibeTag": "โทน", "listen": "ฟัง 1.0x", "slow": "ช้า 0.8x", "survLock": "🔒 ปลดล็อกด้วย MalPop Pro", "survSavedOn": "บันทึกในรายการแล้ว ⭐", "survSavedOff": "ยกเลิกการบันทึก", "survMore": "ดูเพิ่ม · เหลือ {n}", "starAria": "บันทึก", "starAriaOn": "ยกเลิกบันทึก", "catAllDesc": "ทุกหมวดในรายการเดียว — กรองตามสถานการณ์หรือค้นหาภาษาของคุณ", "catSavedDesc": "รายการ ⭐ ของคุณเก็บอยู่ในอุปกรณ์นี้ (localStorage)", "vibeTitle": "Vibe Slider — {vb} ชุดระดับความสุภาพ", "vibeSub": "สถานการณ์เดียวใน 3 ระดับ: สบายๆ → สุภาพ → เป็นทางการ เลื่อนแถบแล้วฟังความต่าง", "vibeSegAria": "ส่วนโทน", "vibeSegSlider": "🌡️ สไลเดอร์ · {vb}", "vibeSegRizz": "💘 ริซ · {rz}", "vibeCount": "{n} สถานการณ์", "vibeCountOne": "1 สถานการณ์", "vibeEmpty": "หมวดนี้ยังไม่มีสถานการณ์", "vibeLvCasual": "Lv 1 · สบายๆ", "vibeLvPolite": "Lv 2 · สุภาพ", "vibeLvFormal": "Lv 3 · เป็นทางการ", "vibeLvCasualSub": "เพื่อน · ผ่อนคลาย", "vibeLvPoliteSub": "สุภาพ · ทั่วไป", "vibeLvFormalSub": "ทางการ · ธุรกิจ", "vibeSliderAria": "ระดับ: สบายๆ สุภาพ หรือเป็นทางการ", "rizzTitle": "💘 คำชม & ประโยคเปิด — {rz} ประโยค", "rizzSub": "คำชมแบบสุภาพและประโยคเปิดแบบขี้เล่นใน 3 โทน: Cute · Smooth · Classy แต่ละการ์ดบอกว่าใช้เมื่อไหร่ — และไม่ควรใช้เมื่อไหร่", "rizzAll": "ทั้งหมด · {n}", "rizzSaved": "⭐ บันทึกแล้ว · {n}", "rizzCount": "{n} ประโยค", "rizzCountOne": "1 ประโยค", "rizzTip": "ใช้เมื่อไหร่", "rizzEmpty": "โทนนี้ยังไม่มีประโยค", "vibeLabBtn": "🌡️ ควิซ Vibe Lab", "patTitle": "แพตเทิร์นหลัก — {pat} สูตร", "patSub": "เริ่มต้น {patB} · ท่องเที่ยว/ประจำวัน {patT} · สุภาพ/ธุรกิจ {patE} เปลี่ยนช่องว่างแล้วพูดได้เลย — ทุกแพตเทิร์นมีตัวอย่าง 2 ประโยค", "patPillAll": "ทั้งหมด · {n}", "patSearch": "ค้นหาแพตเทิร์นหรือตัวอย่าง…", "patCount": "{n} แพตเทิร์น", "patCountOne": "1 แพตเทิร์น", "patSlotTag": "ช่องว่าง", "patNuanceTag": "ความหมายแฝง", "patAllDesc": "ทั้ง 3 ระดับในรายการเดียว — กรองตามระดับหรือค้นหาภาษาอังกฤษ/ภาษาของคุณ", "patEmptySearch": "ไม่พบแพตเทิร์นที่ค้นหา ลองคำอื่นดู", "survTitle": "ท่องเที่ยวเอาตัวรอด — {surv} ประโยค", "survSub": "9 สถานการณ์จริง — สนามบิน ตรวจคนเข้าเมือง โรงแรม ร้านอาหาร แท็กซี่ คาเฟ่ ช้อปปิ้ง โรงพยาบาล เหตุฉุกเฉิน แตะ 🔊 ฟัง, 🐢 ช้า, ⭐ บันทึก", "survAll": "ทั้งหมด · {n}", "survSaved": "⭐ บันทึกแล้ว · {n}", "survSearch": "ค้นหาภาษาอังกฤษหรือภาษาของคุณ…", "survClear": "ล้างการค้นหา", "survCount": "{n} ประโยค", "survCountOne": "1 ประโยค", "survEmptySearch": "ไม่พบประโยคที่ค้นหา ลองคำอื่นดู", "survEmptySaved": "ยังไม่มีประโยคที่บันทึก — แตะ ⭐ ที่ประโยคใดก็ได้", "survEmptyCat": "หมวดนี้ยังไม่มีประโยค", "dialTitle": "US vs UK & ภูมิภาค — {rg} การเปรียบเทียบ", "dialSub": "สหรัฐฯ vs อังกฤษ · ออสเตรเลีย · ภาคใต้สหรัฐฯ · นิวยอร์ก ความหมายเดียวกัน แต่คำและเสียงต่างกัน", "dialAll": "ทั้งหมด · {n}", "dialMeaning": "ความหมาย", "dialEmpty": "ภูมิภาคนี้ยังไม่มีการเปรียบเทียบ", "dialUs": "สหรัฐฯ", "textbookTitle": "ตำรา vs ภาษาอังกฤษจริง — {tb} การ์ด", "textbookSub": "สิ่งที่ตำราสอน… และสิ่งที่เจ้าของภาษาพูดจริง ทุกประโยคเป็นต้นฉบับ", "textbookTextbook": "ตำรา", "textbookReal": "ชีวิตจริง", "quizTitle": "ควิซเอาตัวรอด 5 ระดับ", "quizSub": "ห้าระดับ ระดับละ 8 ข้อ: คำศัพท์ → คาเฟ่และช้อปปิ้ง → ท่องเที่ยวและโรงแรม → US vs UK → ตำรา vs จริง ป้อนกลับทันทีและการ์ดผลลัพธ์ที่แชร์ได้", "quizLvBadge": "LV {n}", "quizLv1Name": "คำศัพท์", "quizLv2Name": "คาเฟ่ & ช้อปปิ้ง", "quizLv3Name": "ท่องเที่ยว & โรงแรม", "quizLv4Name": "US vs UK", "quizLv5Name": "ตำรา vs จริง", "quizLv1Desc": "8 ข้อ · คำนี้แปลว่าอะไร?", "quizLv2Desc": "8 ข้อ · สั่ง จ่าย ช้อปปิ้ง", "quizLv3Desc": "8 ข้อ · สนามบิน โรงแรม แท็กซี่", "quizLv4Desc": "8 ข้อ · คนอังกฤษ/ออสเตรเลียจะพูดว่าอะไร?", "quizLv5Desc": "8 ข้อ · เจ้าของภาษาพูดจริงว่าอะไร?", "quizStart": "เริ่ม", "quizBest": "ดีที่สุด {s}/{n}", "quizNoBest": "ยังไม่ได้เล่น", "quizBack": "กลับไปหน้าระดับ", "quizQof": "{i} / {n}", "quizScore": "คะแนน {s}", "quizPromptMeaning": "แปลว่าอะไร?", "quizPromptPhrase": "สถานการณ์นี้ใช้ประโยคใด?", "quizPromptWord": "คำใดหมายถึง “{m}”?", "quizPromptRegional": "คน{r}จะพูดประโยคนี้ว่าอะไร?", "quizPromptTextbook": "เจ้าของภาษาจะพูดจริงว่าอะไร?", "quizCorrect": "ถูกต้อง! 🎉", "quizWrong": "เกือบถูก — ไฮไลต์คำตอบที่ถูกแล้ว", "quizNext": "ถัดไป →", "quizSeeResult": "ดูผลลัพธ์ →", "quizResultTitle": "ผ่านระดับแล้ว!", "quizResultScore": "ถูก {s} / {n}", "quizResultPerfect": "สมบูรณ์แบบ! พูดเหมือนคนท้องถิ่น", "quizResultGreat": "ยอดเยี่ยม — ภาษาอังกฤษของคุณกำลังดีขึ้นจริงๆ", "quizResultGood": "ทำได้ดี — ทบทวนการ์ด SAMPLE แล้วลองอีกครั้ง", "quizResultTry": "เริ่มต้นได้ดี — ดูแท็บอื่นแล้วกลับมาแข็งแกร่งขึ้น", "quizShare": "แชร์ผลลัพธ์", "quizShareCopied": "คัดลอกแล้ว!", "quizPlayAgain": "เล่นอีกครั้ง", "quizNextLevel": "ระดับถัดไป →", "quizAllLevels": "← ทุกระดับ", "quizShareTitle": "MalPop English — ควิซเอาตัวรอด", "quizShareLine": "{lv} {name}: {s}/{n}", "quizRankPerfect": "คะแนนเต็ม", "quizRankGreat": "เกือบสมบูรณ์แบบ", "quizRankGood": "พร้อมเที่ยว", "quizRankLow": "นักสำรวจมือใหม่", "proTitle": "MalPop Pro", "proSub": "ปลดล็อกทุกคำ ประโยค แพตเทิร์น การ์ดภูมิภาค การ์ดตำรา-vs-จริง ชุดโทน และประโยคริซแบบ PRO", "priceMonthly": "รายเดือน", "priceMonthlySub": "ยกเลิกได้ทุกเมื่อ", "priceYearly": "รายปี", "priceYearlySub": "ทดลอง 7 วันตอนเปิดตัว · $4.17/เดือน", "saveBadge": "ประหยัด 40%", "priceLifetime": "ตลอดชีพตอนเปิดตัว", "priceLifetimeSub": "ราคาเปิดตัว · เก็บไว้ตลอด", "perMo": "/เดือน", "perYr": "/ปี", "once": "ครั้งเดียว", "proCta": "Pro จะเปิดตอนเปิดตัวบน Google Play", "proFine": "หน้าเว็บตัวอย่างนี้เปิดให้ชม Pro จะปลดล็อกด้วยการชำระเงิน Google Play เมื่อแอปเปิดตัว", "proNoteGeneric": "รายการ PRO จะปลดล็อกด้วย MalPop Pro ตอนเปิดตัว ทุกอย่างที่ติด SAMPLE ดูได้เลยตอนนี้", "qaUnlock": "ดูตัวอย่าง QA: ปลดล็อกทั้งหมดในอุปกรณ์นี้", "qaLock": "ดูตัวอย่าง QA: ล็อกอีกครั้ง", "proUnlockedToast": "เปิดดูตัวอย่าง Pro แล้ว — ทุกอย่าง PRO ปลดล็อก", "proLockedToast": "ปิดดูตัวอย่าง Pro — กลับสู่ขีดจำกัด SAMPLE", "soonToast": "Pro จะเปิดตอนเปิดตัว — สนุกกับรายการ SAMPLE ไปก่อนนะ", "close": "ปิด", "footTerms": "เงื่อนไข: ตัวอย่างเพื่อการศึกษา รายการ SAMPLE เปิดให้ดู; PRO ปลดล็อกด้วย MalPop Pro ทุกประโยคเป็นเนื้อหาต้นฉบับ ไม่คัดลอกจากตำรา รายการ หรือสำนักพิมพ์ใด", "footPrivacy": "นโยบายความเป็นส่วนตัว", "footContact": "ติดต่อ", "footCopy": "© 2026 Onvia Trading Inc. · MalPop English v1.0", "ttsUnsupported": "เบราว์เซอร์นี้ไม่รองรับเสียง — อ่านคู่มือออกเสียงออกเสียงดูนะ", "loop3": "🔁 3 รอบ", "loop3Aria": "เล่น 3 ครั้ง: 1.0x, 0.8x, 1.0x", "loopStopAria": "หยุดเล่นซ้ำ", "gsearchTitle": "🔍 ค้นหาทั้งหมด", "gsearchPh": "ค้นหาภาษาอังกฤษหรือภาษาของคุณ…", "gsearchHint": "ตรงกัน {n} รายการในทุกแท็บ", "gsearchEmpty": "ไม่พบรายการ — ลองคำอื่นดู", "gsearchStart": "พิมพ์คำในภาษาอังกฤษหรือภาษาของคุณเพื่อค้นหาทุกแท็บพร้อมกัน", "gsearchGo": "เปิดแท็บ", "gsPron": "🔤 เสียง", "gsVocab": "📚 คำศัพท์", "gsVibe": "🌡️ โทน", "gsRizz": "💘 ริซ", "gsPatterns": "🧩 แพตเทิร์น", "gsSurvival": "🧳 เอาตัวรอด", "gsRegional": "🌍 US vs UK", "gsTextbook": "📚 ตำรา vs จริง", "srcPron": "เสียง", "srcVocab": "คำศัพท์", "srcSurvival": "เอาตัวรอด", "srcPatterns": "แพตเทิร์น", "srcVibe": "โทน", "srcRizz": "ริซ", "srcRegional": "US vs UK", "srcTextbook": "ตำรา vs จริง", "srcQuiz": "ควิซ", "proNoteVocab": "คำ PRO ({vocP} จาก {voc}) ปลดล็อกด้วย MalPop Pro คำ SAMPLE {vocS} คำเปิดดูได้เลย", "proNoteVibe": "ชุดโทน PRO ({vbP} จาก {vb}) ปลดล็อกด้วย MalPop Pro ชุด SAMPLE {vbS} ชุด (ชุดแรกของแต่ละหมวด) เปิดดูได้เลย", "proNoteRizz": "ประโยคริซ PRO ({rzP} จาก {rz}) ปลดล็อกด้วย MalPop Pro ประโยค SAMPLE {rzS} ประโยค (2 ต่อโทน) เปิดดูได้เลย", "proNotePatterns": "แพตเทิร์น PRO ({patP} จาก {pat}) ปลดล็อกด้วย MalPop Pro แพตเทิร์น SAMPLE {patS} เปิดดูได้เลย", "proNoteSurvival": "ประโยค PRO ({survP} จาก {surv}) ปลดล็อกด้วย MalPop Pro ประโยค SAMPLE {survS} (6 ต่อหมวด) เปิดดูได้เลย", "proNoteRegional": "การ์ดภูมิภาค PRO ({rgP} จาก {rg}) ปลดล็อกด้วย MalPop Pro การ์ด SAMPLE {rgS} (6 ต่อภูมิภาค) เปิดดูได้เลย", "proNoteTextbook": "การ์ดตำรา-vs-จริง PRO ({tbP} จาก {tb}) ปลดล็อกด้วย MalPop Pro การ์ด SAMPLE {tbS} เปิดดูได้เลย", "proF8t": "คำศัพท์ · แพตเทิร์น · เอาตัวรอด · ภูมิภาค · ตำรา vs จริง — ทุกการ์ด PRO", "proF8s": "รายการ SAMPLE เปิดดูได้เลย", "emgTitle": "หมายเลขฉุกเฉิน — แตะเพื่อโทร", "emg911": "สหรัฐฯ · ตำรวจ · ดับเพลิง · รถพยาบาล", "emg999": "สหราชอาณาจักร · เหตุฉุกเฉิน (ตำรวจ · ดับเพลิง · รถพยาบาล)", "emg112": "ยุโรปและสหราชอาณาจักร · เหตุฉุกเฉิน", "emgNote": "แตะเพื่อโทรออกจากมือถือทันที หากคุณกำลังตกอยู่ในอันตราย ให้โทรหมายเลขฉุกเฉินในพื้นที่ก่อน", "ewTitle": "วอลเปเปอร์ฉุกเฉินสำหรับท่องเที่ยว 9:16", "ewSub": "ขนาดหน้าจอล็อก (1080×1920) มีหมายเลขฉุกเฉิน ข้อมูลแพ้อาหาร และที่อยู่โรงแรม บันทึกเป็น PNG", "ewPeanut": "ไม่ใส่ถั่วลิสง", "ewPork": "ไม่ใส่หมู", "ewShellfish": "ไม่ใส่อาหารทะเลมีเปลือก", "ewMild": "ไม่เผ็ด", "ewVeg": "มังสวิรัติ", "ewPlacePh": "โรงแรมหรือที่อยู่ (ไม่บังคับ)", "ewGen": "สร้างวอลเปเปอร์ · บันทึก PNG", "ewPreviewAlt": "ตัวอย่างวอลเปเปอร์ฉุกเฉิน", "ewSavedToast": "บันทึก PNG วอลเปเปอร์ฉุกเฉินแล้ว", "ewDownload": "บันทึก PNG", "ewShare": "แชร์", "ewShareTitle": "แชร์วอลเปเปอร์ฉุกเฉินสำหรับท่องเที่ยว", "pronCount": "{n} เสียง", "pronCountOne": "1 เสียง", "questAria": "คอร์สวันละ 3 นาที", "questTitle": "🔥 คอร์ส 3 นาทีวันนี้", "questProgress": "{n} / 3 เสร็จแล้ว", "questListen": "ฟัง 3 ครั้ง", "questSave": "บุ๊กมาร์กหรือทบทวน 1", "questQuiz": "ทำควิซ 1 ชุด", "questDoneMsg": "🎉 มาลป็อปปี้: คอร์ส 3 นาทีของวันนี้เสร็จแล้ว! เจอกันพรุ่งนี้", "questStreak": "🔥 ต่อเนื่อง {n} วัน", "questStreakZero": "🔥 เริ่มวันนี้", "questFreezeTitle": "ตั๋วแช่แข็งสตรีคสัปดาห์ละ 1 ครั้ง — เติมทุกวันจันทร์ และใช้ให้เองเมื่อขาด 1 วัน", "questWeekAria": "ปฏิทินเปลวไฟสัปดาห์นี้", "questDays": "จ,อ,พ,พฤ,ศ,ส,อา", "questToneBtn": "🌡️ Vibe Lab", "questSrsBtn": "🔁 ทบทวน", "questSrsDue": "ทบทวนวันนี้: {n}", "questNoDue": "ไม่มีทบทวนวันนี้", "srsKicker": "🔁 สมุดทบทวน · 1 · 3 · 7 · 14 วัน", "srsTitle": "เจอกันอีกครั้ง", "srsSub": "การ์ดที่ตอบผิดหรือบันทึกไว้จะกลับมาอีกครั้งในวันที่ مناسب — 1, 3, 7 และ 14 วันถัดไป", "srsEmptyTitle": "ยังไม่มีอะไรต้องทบทวน", "srsEmptyBody": "กด ＋ ทบทวนบนการ์ดใดก็ได้ หรือตอบควิซผิด — จะเข้ามาที่นี่อัตโนมัติ", "srsDue": "ทบทวนวันนี้: {n}", "srsTotal": "ในสมุดมี {n} ใบ", "srsProgress": "{i} / {n}", "srsShow": "ดูความหมาย", "srsGood": "จำได้ ✓", "srsForgot": "ยังไม่แน่ใจ ✗", "srsNext": "ทบทวนครั้งต่อไป: อีก {n} วัน", "srsWrongNote": "ไม่เป็นไร — พรุ่งนี้เจอกันอีก", "srsDoneTitle": "ทบทวนครบแล้ว!", "srsDoneBody": "วันนี้ทบทวน {n} ใบ", "srsClose": "เสร็จ", "srsMore": "ทบทวนต่อ", "srsLimit": "วันนี้ทบทวนไปแล้ว {n} ใบ — Pro ไม่จำกัด", "srsAdd": "＋ ทบทวน", "srsAdded": "✓ ทบทวน", "srsAddAria": "เพิ่มในสมุดทบทวน", "srsToast": "เพิ่มในสมุดทบทวนแล้ว — ทบทวนครั้งแรกใน 1 วัน", "srsAlready": "การ์ดนี้อยู่ในสมุดทบทวนแล้ว", "srsStep": "ขั้น {b}/4 · ครั้งต่อไปอีก {d} วัน", "srsFront": "นึกถึงความหมาย", "proNoteSrs": "สมุดทบทวน: ทบทวนได้สูงสุด 10 ใบ/วัน — Pro ไม่จำกัด", "proF9t": "สมุดทบทวน (1 · 3 · 7 · 14 วัน) — ไม่จำกัด", "proF9s": "ทบทวนได้ 10 ใบ/วัน · ไม่จำกัดด้วย Pro", "tqLaunch": "🌡️ ควิซ Vibe Lab", "tqKicker": "🌡️ Vibe Lab · ควิซระดับความสุภาพ", "tqTitle": "ประโยคนี้อยู่ระดับไหน?", "tqSub": "อ่านสถานการณ์แล้วเลือกภาษาอังกฤษให้ถูก — ข้อที่ผิดจะเข้าไปในสมุดทบทวนทันที", "tqQTemp": "ประโยคนี้เป็นระดับไหน?", "tqQPick": "เลือกภาษาอังกฤษที่เข้ากับระดับนี้", "tqSituation": "สถานการณ์", "tqCorrect": "ถูกต้อง!", "tqWrong": "เกือบถูก — ไฮไลต์คำตอบที่ถูกแล้ว", "tqWhy": "👃 จุดน้ำเสียง", "tqCompare": "ทั้ง 3 ระดับ", "tqSaveSet": "⭐ บันทึกชุดนี้", "tqSavedSet": "✓ บันทึกในทบทวนแล้ว", "tqNext": "ถัดไป →", "tqSeeResult": "ดูผลลัพธ์", "tqDoneTitle": "จบVibe Lab!", "tqDoneScore": "ถูก {s} จาก {n}", "tqDoneBest": "ดีที่สุดวันนี้: {n} / 5", "tqPractice": "ฝึกอีก 5 ข้อ (Pro)", "tqClose": "เสร็จ", "tqDaily": "วันนี้: {n} / 5 ข้อ · Pro ไม่จำกัด", "tqLimitTitle": "ทำครบ 5 ข้อของวันนี้แล้ว", "tqLimitBody": "Pro ปลดล็อกการฝึกไม่จำกัดในทั้ง 50 สถานการณ์", "tqWrongAdded": "เพิ่มในสมุดทบทวนแล้ว", "tqSayIn": "พูดแบบ{level}ยังไง?", "tqProgress": "{i} / {n}", "tqSaveToast": "บันทึกในสมุดทบทวนแล้ว", "proNoteToneQuiz": "Tone Lab: วันละ 5 ข้อ — Pro ฝึกได้ไม่จำกัดในทั้ง 50 ชุด", "proF10t": "ควิซ Vibe Lab — ไม่จำกัด", "proF10s": "วันละ 5 ข้อ · 50 สถานการณ์ · ไม่จำกัดด้วย Pro"},
+    "fr": {"wpText": "en.malpop.com · v1.0", "langAria": "Langue de l'apprenant", "searchBtn": "Rechercher", "searchAria": "Rechercher dans tous les onglets", "streakOne": "🔥 Série de 1 jour", "streakMany": "🔥 Série de {n} jours", "heroTitle": "Parle un vrai anglais,<br>un pop à la fois.", "heroSub": "sons {pron} · vocab {voc} · vibe {vb} · rizz {rz} · structures {pat} · survie {surv} · US vs UK {rg} · manuel vs réel {tb}", "phonTitle": "Phonétique facile", "phonSample": "style « gonna · wanna »", "phonAria": "Phonétique facile", "tabPron": "🔤 Sons ({pron})", "tabVocab": "📚 Vocab ({voc})", "tabVibe": "🌡️ Vibe ({vb})", "tabPatterns": "🧩 Structures ({pat})", "tabSurvival": "🧳 Survie ({surv})", "tabRegional": "🌍 US vs UK ({rg})", "tabTextbook": "📚 Manuel vs Réel ({tb})", "tabQuiz": "🎮 Quiz · 5 NV", "tabAria": "Modes", "pronTitle": "Aide-mémoire prononciation & parole liée — {pron} sons", "pronSub": "Paires TH · R/L · V/B · F/P et comment parlent vraiment les natifs : gonna, wanna, didja, gimme…", "pronAll": "Tous · {n}", "pronIpa": "API", "pronSay": "Dis-le ainsi", "pronTip": "Comment faire le son", "pronEx": "Phrases d'exemple", "pronPick": "Touche une tuile de son pour l'entendre.", "pronFoot": "Astuce : n'essaie pas de dire chaque mot parfaitement — lie les mots comme un natif. Touche une tuile pour l'entendre à 1.0x ou 0.8x, ou en boucle 3 fois.", "pronG": "Groupe de sons", "vocTitle": "Vocab — {voc} mots essentiels", "vocSub": "10 catégories × 50 mots fréquents. Touche 🔊 pour entendre le mot, puis l'exemple à 1.0x ou 0.8x. ⭐ garde pour plus tard.", "vocSearch": "Cherche en anglais ou dans ta langue…", "vocAll": "Tous · {n}", "vocSaved": "⭐ Enregistrés · {n}", "vocCount": "{n} mots", "vocCountOne": "1 mot", "vocExLabel": "EXEMPLE", "vocEmptySearch": "Aucun mot ne correspond. Essaie un autre mot.", "vocEmptySaved": "Pas encore de mots enregistrés — touche ⭐ sur n'importe quel mot.", "vocEmptyCat": "Pas encore de mots dans cette catégorie.", "metaHint": "{s} SAMPLE · {p} PRO · touche 🔊 pour entendre", "sample": "SAMPLE", "pro": "PRO", "tipTag": "ASTUCE", "noteTag": "NOTE", "vibeTag": "VIBE", "listen": "Écouter 1.0x", "slow": "Lent 0.8x", "survLock": "🔒 Débloque avec MalPop Pro", "survSavedOn": "Enregistré dans ta liste ⭐", "survSavedOff": "Retiré des enregistrés", "survMore": "Voir plus · {n} restants", "starAria": "Enregistrer", "starAriaOn": "Retirer des enregistrés", "catAllDesc": "Toutes les catégories en une liste — filtre par situation ou cherche dans ta langue.", "catSavedDesc": "Tes éléments ⭐ restent sur cet appareil (localStorage).", "vibeTitle": "Vibe Slider — {vb} trios de température", "vibeSub": "Une situation à trois températures : décontracté → poli → formel. Fais glisser le curseur et écoute la différence.", "vibeSegAria": "Section Vibe", "vibeSegSlider": "🌡️ Curseur · {vb}", "vibeSegRizz": "💘 Rizz · {rz}", "vibeCount": "{n} situations", "vibeCountOne": "1 situation", "vibeEmpty": "Pas encore de situations dans cette catégorie.", "vibeLvCasual": "Nv 1 · Décontracté", "vibeLvPolite": "Nv 2 · Poli", "vibeLvFormal": "Nv 3 · Formel", "vibeLvCasualSub": "amis · détendu", "vibeLvPoliteSub": "poli · quotidien", "vibeLvFormalSub": "formel · affaires", "vibeSliderAria": "Température : décontracté, poli ou formel", "rizzTitle": "💘 Compliments & ouvertures — {rz} phrases", "rizzSub": "Des compliments sains et des ouvertures joueuses en 3 vibes : Cute · Smooth · Classy. Chaque carte dit quand l'utiliser — et quand pas.", "rizzAll": "Toutes · {n}", "rizzSaved": "⭐ Enregistrées · {n}", "rizzCount": "{n} phrases", "rizzCountOne": "1 phrase", "rizzTip": "QUAND L'UTILISER", "rizzEmpty": "Pas encore de phrases dans cette vibe.", "vibeLabBtn": "🌡️ Quiz Vibe Lab", "patTitle": "Structures clés — {pat} formules", "patSub": "Débutant {patB} · Voyage/Quotidien {patT} · Poli/Affaires {patE}. Change les cases et parle — chaque structure a deux exemples prêts à l'emploi.", "patPillAll": "Toutes · {n}", "patSearch": "Cherche une structure ou un exemple…", "patCount": "{n} structures", "patCountOne": "1 structure", "patSlotTag": "CASE", "patNuanceTag": "NUANCE", "patAllDesc": "Les trois niveaux en une liste — filtre par niveau ou cherche en anglais ou dans ta langue.", "patEmptySearch": "Aucune structure ne correspond. Essaie un autre mot.", "survTitle": "Survie en voyage — {surv} phrases", "survSub": "9 situations réelles — aéroport, douane, hôtel, restaurant, taxi, café, achats, hôpital, urgence. Touche 🔊 pour écouter, 🐢 lent, ⭐ pour garder.", "survAll": "Toutes · {n}", "survSaved": "⭐ Enregistrées · {n}", "survSearch": "Cherche en anglais ou dans ta langue…", "survClear": "Effacer la recherche", "survCount": "{n} phrases", "survCountOne": "1 phrase", "survEmptySearch": "Aucune phrase ne correspond. Essaie un autre mot.", "survEmptySaved": "Pas encore de phrases enregistrées — touche ⭐ sur n'importe quelle phrase.", "survEmptyCat": "Pas encore de phrases dans cette catégorie.", "dialTitle": "US vs UK & régions — {rg} comparaisons", "dialSub": "États-Unis vs Royaume-Uni · Australie · le Sud américain · New York. Même sens, autres mots — et autres sons.", "dialAll": "Toutes · {n}", "dialMeaning": "Ce que ça veut dire", "dialEmpty": "Pas encore de comparaisons dans cette région.", "dialUs": "États-Unis", "textbookTitle": "Manuel vs anglais réel — {tb} cartes", "textbookSub": "Ce que le manuel enseigne… et ce que disent vraiment les natifs. Uniquement des phrases originales.", "textbookTextbook": "Manuel", "textbookReal": "Vie réelle", "quizTitle": "Quiz de survie · 5 niveaux", "quizSub": "Cinq niveaux, huit questions chacun : Vocabulaire → Café et achats → Voyage et hôtels → US vs UK → Manuel vs Réel. Retour immédiat et carte de résultat à partager.", "quizLvBadge": "NV {n}", "quizLv1Name": "Vocabulaire", "quizLv2Name": "Café et achats", "quizLv3Name": "Voyage et hôtels", "quizLv4Name": "US vs UK", "quizLv5Name": "Manuel vs Réel", "quizLv1Desc": "8 questions · que veut dire ce mot ?", "quizLv2Desc": "8 questions · commander, payer, acheter", "quizLv3Desc": "8 questions · aéroports, hôtels et taxis", "quizLv4Desc": "8 questions · que dirait un Britannique ou un Australien ?", "quizLv5Desc": "8 questions · que dirait vraiment un natif ?", "quizStart": "Commencer", "quizBest": "Meilleur {s}/{n}", "quizNoBest": "Pas encore joué", "quizBack": "Retour aux niveaux", "quizQof": "{i} / {n}", "quizScore": "Score {s}", "quizPromptMeaning": "Qu'est-ce que ça veut dire ?", "quizPromptPhrase": "Quelle phrase utilises-tu ici ?", "quizPromptWord": "Quel mot veut dire « {m} » ?", "quizPromptRegional": "Comment dirait quelqu'un de {r} ?", "quizPromptTextbook": "Que dirait vraiment un natif ?", "quizCorrect": "Correct ! 🎉", "quizWrong": "Presque — la bonne réponse est surlignée.", "quizNext": "Suivant →", "quizSeeResult": "Voir le résultat →", "quizResultTitle": "Niveau terminé !", "quizResultScore": "{s} / {n} correctes", "quizResultPerfect": "Parfait ! Tu parles comme un local.", "quizResultGreat": "Excellent — ton anglais progresse vraiment.", "quizResultGood": "Bien joué — revois les cartes SAMPLE et réessaie.", "quizResultTry": "Bon début — explore l'onglet et reviens plus fort.", "quizShare": "Partager le résultat", "quizShareCopied": "Copié dans le presse-papiers !", "quizPlayAgain": "Rejouer", "quizNextLevel": "Niveau suivant →", "quizAllLevels": "← Tous les niveaux", "quizShareTitle": "MalPop English — Quiz de survie", "quizShareLine": "{lv} {name} : {s}/{n}", "quizRankPerfect": "Score parfait", "quizRankGreat": "Presque parfait", "quizRankGood": "Prêt pour le voyage", "quizRankLow": "Explorateur débutant", "proTitle": "MalPop Pro", "proSub": "Débloque chaque mot, phrase, structure, carte régionale, carte manuel-vs-réel, set de vibe et phrase rizz PRO.", "priceMonthly": "Mensuel", "priceMonthlySub": "Résiliable à tout moment", "priceYearly": "Annuel", "priceYearlySub": "Essai 7 jours au lancement · 4,17 $/mois", "saveBadge": "ÉCONOMISE 40 %", "priceLifetime": "À vie au lancement", "priceLifetimeSub": "Prix de lancement · pour toujours", "perMo": "/mois", "perYr": "/an", "once": "une fois", "proCta": "Pro s'ouvre au lancement sur Google Play", "proFine": "Cet aperçu web est ouvert à la navigation. Pro se débloque avec le paiement Google Play au lancement de l'app.", "proNoteGeneric": "Les éléments PRO se débloquent avec MalPop Pro au lancement. Tout ce qui est marqué SAMPLE est à explorer dès maintenant.", "qaUnlock": "Aperçu QA : tout débloquer sur cet appareil", "qaLock": "Aperçu QA : verrouiller à nouveau", "proUnlockedToast": "Aperçu Pro activé — tous les éléments PRO sont débloqués.", "proLockedToast": "Aperçu Pro désactivé — limites SAMPLE rétablies.", "soonToast": "Pro s'ouvre au lancement — profite des SAMPLE pour l'instant.", "close": "Fermer", "footTerms": "Conditions : aperçu éducatif. Les éléments SAMPLE sont ouverts ; les PRO se débloquent avec MalPop Pro. Toutes les phrases sont originales, non copiées de manuels, d'émissions ou d'éditeurs.", "footPrivacy": "Politique de confidentialité", "footContact": "Contact", "footCopy": "© 2026 Onvia Trading Inc. · MalPop English v1.0", "ttsUnsupported": "La voix n'est pas disponible sur ce navigateur — lis le guide de prononciation à voix haute.", "loop3": "🔁 3x", "loop3Aria": "Lire 3 fois : 1.0x, 0.8x, 1.0x", "loopStopAria": "Arrêter la répétition", "gsearchTitle": "🔍 Chercher partout", "gsearchPh": "Cherche en anglais ou dans ta langue…", "gsearchHint": "{n} résultats dans tous les onglets", "gsearchEmpty": "Aucun résultat — essaie un autre mot.", "gsearchStart": "Tape un mot en anglais ou dans ta langue pour chercher dans tous les onglets d'un coup.", "gsearchGo": "Ouvrir l'onglet", "gsPron": "🔤 Sons", "gsVocab": "📚 Vocab", "gsVibe": "🌡️ Vibe", "gsRizz": "💘 Rizz", "gsPatterns": "🧩 Structures", "gsSurvival": "🧳 Survie", "gsRegional": "🌍 US vs UK", "gsTextbook": "📚 Manuel vs Réel", "srcPron": "Sons", "srcVocab": "Vocab", "srcSurvival": "Survie", "srcPatterns": "Structures", "srcVibe": "Vibe", "srcRizz": "Rizz", "srcRegional": "US vs UK", "srcTextbook": "Manuel vs Réel", "srcQuiz": "Quiz", "proNoteVocab": "Les mots PRO ({vocP} sur {voc}) se débloquent avec MalPop Pro. {vocS} mots SAMPLE sont ouverts maintenant.", "proNoteVibe": "Les sets de vibe PRO ({vbP} sur {vb}) se débloquent avec MalPop Pro. {vbS} sets SAMPLE — le premier de chaque catégorie — sont ouverts maintenant.", "proNoteRizz": "Les phrases rizz PRO ({rzP} sur {rz}) se débloquent avec MalPop Pro. {rzS} phrases SAMPLE — 2 par vibe — sont ouvertes maintenant.", "proNotePatterns": "Les structures PRO ({patP} sur {pat}) se débloquent avec MalPop Pro. {patS} structures SAMPLE sont ouvertes maintenant.", "proNoteSurvival": "Les phrases PRO ({survP} sur {surv}) se débloquent avec MalPop Pro. {survS} phrases SAMPLE — 6 par catégorie — sont ouvertes maintenant.", "proNoteRegional": "Les cartes régionales PRO ({rgP} sur {rg}) se débloquent avec MalPop Pro. {rgS} cartes SAMPLE — 6 par région — sont ouvertes maintenant.", "proNoteTextbook": "Les cartes manuel-vs-réel PRO ({tbP} sur {tb}) se débloquent avec MalPop Pro. {tbS} cartes SAMPLE sont ouvertes maintenant.", "proF8t": "Vocab · Structures · Survie · Régions · Manuel vs Réel — chaque carte PRO", "proF8s": "Les éléments SAMPLE sont ouverts maintenant", "emgTitle": "Numéros d'urgence — touchez pour appeler", "emg911": "États-Unis · Police · Pompiers · Ambulance", "emg999": "Royaume-Uni · Urgences (Police · Pompiers · Ambulance)", "emg112": "Europe et Royaume-Uni · Urgences", "emgNote": "Touchez pour appeler depuis votre téléphone. Si vous êtes en danger maintenant, appelez d'abord le numéro d'urgence local.", "ewTitle": "Fond d'écran d'urgence de voyage 9:16", "ewSub": "Format écran de verrouillage (1080×1920) avec les numéros d'urgence, vos allergies et l'adresse de l'hôtel — enregistré en PNG.", "ewPeanut": "Sans arachides", "ewPork": "Sans porc", "ewShellfish": "Sans crustacés", "ewMild": "Peu épicé", "ewVeg": "Végétarien", "ewPlacePh": "Hôtel ou adresse (facultatif)", "ewGen": "Créer le fond · enregistrer PNG", "ewPreviewAlt": "Aperçu du fond d'urgence", "ewSavedToast": "Fond d'urgence PNG enregistré.", "ewDownload": "Enregistrer PNG", "ewShare": "Partager", "ewShareTitle": "Partager le fond d'urgence de voyage", "pronCount": "{n} sons", "pronCountOne": "1 son", "questAria": "Cours quotidien de 3 minutes", "questTitle": "🔥 Cours de 3 minutes du jour", "questProgress": "{n} / 3 terminés", "questListen": "Écouter 3×", "questSave": "Favori ou révision 1", "questQuiz": "Terminer 1 quiz", "questDoneMsg": "🎉 Malpopi : cours de 3 minutes terminé ! À demain.", "questStreak": "🔥 Série de {n} jours", "questStreakZero": "🔥 Commence aujourd'hui", "questFreezeTitle": "Gel hebdomadaire de série — rechargé chaque lundi, utilisé automatiquement si tu manques un jour", "questWeekAria": "Calendrier des flammes de la semaine", "questDays": "L,M,M,J,V,S,D", "questToneBtn": "🌡️ Vibe Lab", "questSrsBtn": "🔁 Révision", "questSrsDue": "Révision du jour : {n}", "questNoDue": "Rien à réviser", "srsKicker": "🔁 CARNET DE RÉVISION · 1 · 3 · 7 · 14 JOURS", "srsTitle": "On se revoit", "srsSub": "Les cartes ratées ou enregistrées reviennent le bon jour — 1, 3, 7 et 14 jours après.", "srsEmptyTitle": "Rien à réviser pour l'instant", "srsEmptyBody": "Appuie sur ＋ Révision sur une carte, ou rate une question de quiz — ça arrive ici tout seul.", "srsDue": "Révision du jour : {n}", "srsTotal": "{n} dans ton carnet", "srsProgress": "{i} / {n}", "srsShow": "Voir le sens", "srsGood": "Je m'en souviens ✓", "srsForgot": "Pas encore ✗", "srsNext": "Prochaine révision : dans {n} jour(s)", "srsWrongNote": "Pas grave — on se revoit demain.", "srsDoneTitle": "Révision terminée !", "srsDoneBody": "{n} cartes révisées aujourd'hui.", "srsClose": "Terminé", "srsMore": "Réviser encore", "srsLimit": "Tu as révisé {n} cartes aujourd'hui — avec Pro, c'est illimité.", "srsAdd": "＋ Révision", "srsAdded": "✓ Révision", "srsAddAria": "Ajouter au carnet de révision", "srsToast": "Ajouté au carnet de révision — première révision dans 1 jour.", "srsAlready": "Cette carte est déjà dans ton carnet de révision.", "srsStep": "Étape {b}/4 · prochaine dans {d} jours", "srsFront": "Rappelle-toi le sens", "proNoteSrs": "Carnet de révision : jusqu'à 10 révisions par jour — illimité avec Pro.", "proF9t": "Carnet de révision (1 · 3 · 7 · 14 jours) — illimité", "proF9s": "10 révisions par jour à essayer · illimité avec Pro", "tqLaunch": "🌡️ Quiz du Vibe Lab", "tqKicker": "🌡️ LABO TON · QUIZ DE TEMPÉRATURE", "tqTitle": "À quelle température ?", "tqSub": "Lis la situation, choisis le bon anglais — les erreurs filent dans ton carnet de révision.", "tqQTemp": "Quelle est la température de cette phrase ?", "tqQPick": "Choisis le anglais qui correspond à cette température", "tqSituation": "Situation", "tqCorrect": "Correct !", "tqWrong": "Presque — la bonne réponse est surlignée.", "tqWhy": "👃 Point nuance", "tqCompare": "Les 3 températures", "tqSaveSet": "⭐ Enregistrer ce trio", "tqSavedSet": "✓ Enregistré en révision", "tqNext": "Suivant →", "tqSeeResult": "Voir le résultat", "tqDoneTitle": "Vibe Lab terminé !", "tqDoneScore": "{s} / {n} correctes", "tqDoneBest": "Meilleur du jour : {n} / 5", "tqPractice": "S'entraîner sur 5 de plus (Pro)", "tqClose": "Terminé", "tqDaily": "Aujourd'hui : {n} / 5 répondues · Pro illimité", "tqLimitTitle": "Tu as terminé les 5 questions du jour", "tqLimitBody": "Pro débloque des séries illimitées sur les 50 situations.", "tqWrongAdded": "Ajouté à ton carnet de révision.", "tqSayIn": "On le dit comment en {level} ?", "tqProgress": "{i} / {n}", "tqSaveToast": "Enregistré dans le carnet de révision.", "proNoteToneQuiz": "Tone Lab : 5 questions par jour — Pro ajoute un entraînement illimité sur les 50 séries.", "proF10t": "Quiz du Vibe Lab — entraînement illimité", "proF10s": "5 questions par jour · 50 situations · illimité avec Pro"},
+    "de": {"wpText": "en.malpop.com · v1.0", "langAria": "Lernsprache", "searchBtn": "Suchen", "searchAria": "Alle Tabs durchsuchen", "streakOne": "🔥 1 Tag in Folge", "streakMany": "🔥 {n} Tage in Folge", "heroTitle": "Sprich echtes Englisch,<br>ein Pop nach dem anderen.", "heroSub": "Laute {pron} · Wortschatz {voc} · Vibe {vb} · Rizz {rz} · Muster {pat} · Überleben {surv} · US vs UK {rg} · Lehrbuch vs Realität {tb}", "phonTitle": "Einfache Lautschrift", "phonSample": "Stil „gonna · wanna“", "phonAria": "Einfache Lautschrift", "tabPron": "🔤 Laute ({pron})", "tabVocab": "📚 Vokabeln ({voc})", "tabVibe": "🌡️ Vibe ({vb})", "tabPatterns": "🧩 Muster ({pat})", "tabSurvival": "🧳 Überleben ({surv})", "tabRegional": "🌍 US vs UK ({rg})", "tabTextbook": "📚 Lehrbuch vs Realität ({tb})", "tabQuiz": "🎮 Quiz · 5 Stufen", "tabAria": "Modi", "pronTitle": "Aussprache- & Verbindungs-Spickzettel — {pron} Laute", "pronSub": "TH · R/L · V/B · F/P Lautpaare plus wie Muttersprachler wirklich sprechen: gonna, wanna, didja, gimme…", "pronAll": "Alle · {n}", "pronIpa": "IPA", "pronSay": "So sprichst du es", "pronTip": "Wie der Laut entsteht", "pronEx": "Beispielsätze", "pronPick": "Tippe auf eine Lautkachel, um sie zu hören.", "pronFoot": "Tipp: Versuche nicht jedes Wort perfekt zu sagen — verbinde die Wörter wie ein Muttersprachler. Tippe eine Kachel an, um sie bei 1.0x oder 0.8x zu hören, oder 3× in Schleife.", "pronG": "Lautgruppe", "vocTitle": "Vokabeln — {voc} wichtige Wörter", "vocSub": "10 Kategorien × 50 häufige Wörter. Tippe 🔊 für das Wort und den Beispielsatz bei 1.0x oder 0.8x. ⭐ speichert für später.", "vocSearch": "Suche auf Englisch oder in deiner Sprache…", "vocAll": "Alle · {n}", "vocSaved": "⭐ Gespeichert · {n}", "vocCount": "{n} Wörter", "vocCountOne": "1 Wort", "vocExLabel": "BEISPIEL", "vocEmptySearch": "Keine Wörter gefunden. Versuche ein anderes Wort.", "vocEmptySaved": "Noch keine gespeicherten Wörter — tippe bei einem Wort auf ⭐.", "vocEmptyCat": "Noch keine Wörter in dieser Kategorie.", "metaHint": "{s} SAMPLE · {p} PRO · 🔊 antippen zum Hören", "sample": "SAMPLE", "pro": "PRO", "tipTag": "TIPP", "noteTag": "NOTIZ", "vibeTag": "VIBE", "listen": "Hören 1.0x", "slow": "Langsam 0.8x", "survLock": "🔒 Mit MalPop Pro freischalten", "survSavedOn": "In deiner Liste gespeichert ⭐", "survSavedOff": "Aus Gespeichertem entfernt", "survMore": "Mehr zeigen · {n} übrig", "starAria": "Speichern", "starAriaOn": "Aus Gespeichertem entfernen", "catAllDesc": "Alle Kategorien in einer Liste — filtere nach Situation oder suche in deiner Sprache.", "catSavedDesc": "Deine ⭐-Einträge bleiben auf diesem Gerät (localStorage).", "vibeTitle": "Vibe Slider — {vb} Temperatur-Trios", "vibeSub": "Eine Situation in drei Temperaturen: locker → höflich → formell. Ziehe den Regler und höre den Unterschied.", "vibeSegAria": "Vibe-Bereich", "vibeSegSlider": "🌡️ Regler · {vb}", "vibeSegRizz": "💘 Rizz · {rz}", "vibeCount": "{n} Situationen", "vibeCountOne": "1 Situation", "vibeEmpty": "Noch keine Situationen in dieser Kategorie.", "vibeLvCasual": "Stufe 1 · Locker", "vibeLvPolite": "Stufe 2 · Höflich", "vibeLvFormal": "Stufe 3 · Formell", "vibeLvCasualSub": "Freunde · entspannt", "vibeLvPoliteSub": "höflich · Alltag", "vibeLvFormalSub": "formell · Business", "vibeSliderAria": "Temperatur: locker, höflich oder formell", "rizzTitle": "💘 Komplimente & Opener — {rz} Zeilen", "rizzSub": "Anständige Komplimente und spielerische Opener in 3 Vibes: Cute · Smooth · Classy. Jede Karte sagt dir, wann du sie nutzt — und wann nicht.", "rizzAll": "Alle · {n}", "rizzSaved": "⭐ Gespeichert · {n}", "rizzCount": "{n} Zeilen", "rizzCountOne": "1 Zeile", "rizzTip": "WANN NUTZEN", "rizzEmpty": "Noch keine Zeilen in diesem Vibe.", "vibeLabBtn": "🌡️ Vibe-Lab-Quiz", "patTitle": "Kernmuster — {pat} Formeln", "patSub": "Anfänger {patB} · Reise/Alltag {patT} · Höflich/Business {patE}. Wechsle die Lücken und sprich — jedes Muster hat zwei fertige Beispiele.", "patPillAll": "Alle · {n}", "patSearch": "Muster oder Beispiele suchen…", "patCount": "{n} Muster", "patCountOne": "1 Muster", "patSlotTag": "LÜCKE", "patNuanceTag": "NUANCE", "patAllDesc": "Alle drei Stufen in einer Liste — filtere nach Stufe oder suche auf Englisch oder in deiner Sprache.", "patEmptySearch": "Keine Muster gefunden. Versuche ein anderes Wort.", "survTitle": "Reise-Überleben — {surv} Sätze", "survSub": "9 echte Situationen — Flughafen, Einreise, Hotel, Restaurant, Taxi, Café, Einkaufen, Krankenhaus, Notfall. Tippe 🔊 zum Hören, 🐢 langsam, ⭐ zum Speichern.", "survAll": "Alle · {n}", "survSaved": "⭐ Gespeichert · {n}", "survSearch": "Suche auf Englisch oder in deiner Sprache…", "survClear": "Suche löschen", "survCount": "{n} Sätze", "survCountOne": "1 Satz", "survEmptySearch": "Keine Sätze gefunden. Versuche ein anderes Wort.", "survEmptySaved": "Noch keine gespeicherten Sätze — tippe bei einem Satz auf ⭐.", "survEmptyCat": "Noch keine Sätze in dieser Kategorie.", "dialTitle": "US vs UK & Regionen — {rg} Vergleiche", "dialSub": "USA vs Großbritannien · Australien · der US-Süden · New York City. Gleiche Bedeutung, andere Wörter — und andere Laute.", "dialAll": "Alle · {n}", "dialMeaning": "Was es bedeutet", "dialEmpty": "Noch keine Vergleiche in dieser Region.", "dialUs": "USA", "textbookTitle": "Lehrbuch vs echtes Englisch — {tb} Karten", "textbookSub": "Was das Lehrbuch lehrt… und was Muttersprachler wirklich sagen. Nur eigene Sätze.", "textbookTextbook": "Lehrbuch", "textbookReal": "Echte Welt", "quizTitle": "Überlebens-Quiz · 5 Stufen", "quizSub": "Fünf Stufen, je acht Fragen: Wortschatz → Café & Einkaufen → Reise & Hotels → US vs UK → Lehrbuch vs Realität. Sofortiges Feedback und teilbare Ergebniskarte.", "quizLvBadge": "STUFE {n}", "quizLv1Name": "Wortschatz", "quizLv2Name": "Café & Einkaufen", "quizLv3Name": "Reise & Hotels", "quizLv4Name": "US vs UK", "quizLv5Name": "Lehrbuch vs Realität", "quizLv1Desc": "8 Fragen · was bedeutet dieses Wort?", "quizLv2Desc": "8 Fragen · bestellen, zahlen, einkaufen", "quizLv3Desc": "8 Fragen · Flughäfen, Hotels und Taxis", "quizLv4Desc": "8 Fragen · was würde ein Brite oder Australier sagen?", "quizLv5Desc": "8 Fragen · was würde ein Muttersprachler wirklich sagen?", "quizStart": "Start", "quizBest": "Bestes {s}/{n}", "quizNoBest": "Noch nicht gespielt", "quizBack": "Zurück zu den Stufen", "quizQof": "{i} / {n}", "quizScore": "Punkte {s}", "quizPromptMeaning": "Was bedeutet das?", "quizPromptPhrase": "Welchen Satz nutzt du hier?", "quizPromptWord": "Welches Wort bedeutet „{m}“?", "quizPromptRegional": "Wie würde jemand aus {r} das sagen?", "quizPromptTextbook": "Was würde ein Muttersprachler wirklich sagen?", "quizCorrect": "Richtig! 🎉", "quizWrong": "Fast — die richtige Antwort ist markiert.", "quizNext": "Weiter →", "quizSeeResult": "Ergebnis ansehen →", "quizResultTitle": "Stufe geschafft!", "quizResultScore": "{s} / {n} richtig", "quizResultPerfect": "Perfekt! Du sprichst wie ein Einheimischer.", "quizResultGreat": "Ausgezeichnet — dein Englisch wird richtig gut.", "quizResultGood": "Gut gemacht — schau dir die SAMPLE-Karten an und versuche es noch einmal.", "quizResultTry": "Guter Start — schau dich im Tab um und komm stärker zurück.", "quizShare": "Ergebnis teilen", "quizShareCopied": "In die Zwischenablage kopiert!", "quizPlayAgain": "Nochmal spielen", "quizNextLevel": "Nächste Stufe →", "quizAllLevels": "← Alle Stufen", "quizShareTitle": "MalPop English — Überlebens-Quiz", "quizShareLine": "{lv} {name}: {s}/{n}", "quizRankPerfect": "Perfekte Punktzahl", "quizRankGreat": "Fast perfekt", "quizRankGood": "Reisebereit", "quizRankLow": "Neuling-Entdecker", "proTitle": "MalPop Pro", "proSub": "Schalte jedes PRO-Wort, jeden Satz, jedes Muster, jede Regionskarte, Lehrbuch-vs-Realität-Karte, jedes Vibe-Set und jede Rizz-Zeile frei.", "priceMonthly": "Monatlich", "priceMonthlySub": "Jederzeit kündbar", "priceYearly": "Jährlich", "priceYearlySub": "7 Tage Test zum Start · 4,17 $/Monat", "saveBadge": "40 % SPAREN", "priceLifetime": "Start-Lebenslang", "priceLifetimeSub": "Startpreis · für immer behalten", "perMo": "/Monat", "perYr": "/Jahr", "once": "einmalig", "proCta": "Pro öffnet zum Start auf Google Play", "proFine": "Diese Web-Vorschau ist zum Stöbern offen. Pro wird beim App-Start über Google Play bezahlt freigeschaltet.", "proNoteGeneric": "PRO-Elemente werden zum Start mit MalPop Pro freigeschaltet. Alles mit SAMPLE ist jetzt für dich offen.", "qaUnlock": "QA-Vorschau: alles auf diesem Gerät freischalten", "qaLock": "QA-Vorschau: wieder sperren", "proUnlockedToast": "Pro-Vorschau an — alle PRO-Elemente sind frei.", "proLockedToast": "Pro-Vorschau aus — SAMPLE-Grenzen wiederhergestellt.", "soonToast": "Pro öffnet zum Start — genieße bis dahin die SAMPLE-Elemente.", "close": "Schließen", "footTerms": "Bedingungen: Bildungsvorschau. SAMPLE-Elemente sind offen; PRO-Elemente werden mit MalPop Pro freigeschaltet. Alle Sätze sind eigene Inhalte, nicht aus Lehrbüchern, Sendungen oder Verlagen kopiert.", "footPrivacy": "Datenschutzerklärung", "footContact": "Kontakt", "footCopy": "© 2026 Onvia Trading Inc. · MalPop English v1.0", "ttsUnsupported": "Sprachausgabe ist in diesem Browser nicht verfügbar — lies den Aussprache-Guide laut vor.", "loop3": "🔁 3×", "loop3Aria": "3× abspielen: 1.0x, 0.8x, 1.0x", "loopStopAria": "Wiederholung stoppen", "gsearchTitle": "🔍 Alles durchsuchen", "gsearchPh": "Suche auf Englisch oder in deiner Sprache…", "gsearchHint": "{n} Treffer in allen Tabs", "gsearchEmpty": "Keine Treffer — versuche ein anderes Wort.", "gsearchStart": "Gib ein Wort auf Englisch oder in deiner Sprache ein, um alle Tabs auf einmal zu durchsuchen.", "gsearchGo": "Tab öffnen", "gsPron": "🔤 Laute", "gsVocab": "📚 Vokabeln", "gsVibe": "🌡️ Vibe", "gsRizz": "💘 Rizz", "gsPatterns": "🧩 Muster", "gsSurvival": "🧳 Überleben", "gsRegional": "🌍 US vs UK", "gsTextbook": "📚 Lehrbuch vs Realität", "srcPron": "Laute", "srcVocab": "Vokabeln", "srcSurvival": "Überleben", "srcPatterns": "Muster", "srcVibe": "Vibe", "srcRizz": "Rizz", "srcRegional": "US vs UK", "srcTextbook": "Lehrbuch vs Realität", "srcQuiz": "Quiz", "proNoteVocab": "PRO-Wörter ({vocP} von {voc}) werden mit MalPop Pro freigeschaltet. {vocS} SAMPLE-Wörter sind jetzt offen.", "proNoteVibe": "PRO-Vibe-Sets ({vbP} von {vb}) werden mit MalPop Pro freigeschaltet. {vbS} SAMPLE-Sets — das erste pro Kategorie — sind jetzt offen.", "proNoteRizz": "PRO-Rizz-Zeilen ({rzP} von {rz}) werden mit MalPop Pro freigeschaltet. {rzS} SAMPLE-Zeilen — 2 pro Vibe — sind jetzt offen.", "proNotePatterns": "PRO-Muster ({patP} von {pat}) werden mit MalPop Pro freigeschaltet. {patS} SAMPLE-Muster sind jetzt offen.", "proNoteSurvival": "PRO-Sätze ({survP} von {surv}) werden mit MalPop Pro freigeschaltet. {survS} SAMPLE-Sätze — 6 pro Kategorie — sind jetzt offen.", "proNoteRegional": "PRO-Regionskarten ({rgP} von {rg}) werden mit MalPop Pro freigeschaltet. {rgS} SAMPLE-Karten — 6 pro Region — sind jetzt offen.", "proNoteTextbook": "PRO-Lehrbuch-vs-Realität-Karten ({tbP} von {tb}) werden mit MalPop Pro freigeschaltet. {tbS} SAMPLE-Karten sind jetzt offen.", "proF8t": "Vokabeln · Muster · Überleben · Regionen · Lehrbuch vs Realität — jede PRO-Karte", "proF8s": "SAMPLE-Elemente sind jetzt offen", "emgTitle": "Notrufnummern — tippen zum Anrufen", "emg911": "USA · Polizei · Feuerwehr · Rettungsdienst", "emg999": "UK · Notruf (Polizei · Feuerwehr · Rettungsdienst)", "emg112": "Europa & UK · Notruf", "emgNote": "Tippen zum direkten Anrufen auf dem Handy. Wenn du gerade in Gefahr bist, rufe zuerst die örtliche Notrufnummer an.", "ewTitle": "9:16-Reise-Notfall-Hintergrund", "ewSub": "Sperrbildschirm-Größe (1080×1920) mit Notrufnummern, deinen Allergien und deiner Hoteladresse — als PNG gespeichert.", "ewPeanut": "Keine Erdnüsse", "ewPork": "Kein Schweinefleisch", "ewShellfish": "Keine Krustentiere", "ewMild": "Nicht scharf", "ewVeg": "Vegetarisch", "ewPlacePh": "Hotel oder Adresse (optional)", "ewGen": "Hintergrund erstellen · PNG speichern", "ewPreviewAlt": "Vorschau des Notfall-Hintergrunds", "ewSavedToast": "Notfall-Hintergrund als PNG gespeichert.", "ewDownload": "PNG speichern", "ewShare": "Teilen", "ewShareTitle": "Reise-Notfall-Hintergrund teilen", "pronCount": "{n} Laute", "pronCountOne": "1 Laut", "questAria": "Täglicher 3-Minuten-Kurs", "questTitle": "🔥 Heutiger 3-Minuten-Kurs", "questProgress": "{n} / 3 erledigt", "questListen": "3× hören", "questSave": "Lesezeichen oder Wiederholung 1", "questQuiz": "1 Quiz abschließen", "questDoneMsg": "🎉 Malpopi: Heutiger 3-Minuten-Kurs geschafft! Bis morgen.", "questStreak": "🔥 {n} Tage in Folge", "questStreakZero": "🔥 Heute starten", "questFreezeTitle": "Wöchentlicher Serien-Frost — wird jeden Montag aufgefüllt und greift automatisch, wenn du einen Tag auslässt", "questWeekAria": "Flammenkalender dieser Woche", "questDays": "M,D,M,D,F,S,S", "questToneBtn": "🌡️ Vibe-Labor", "questSrsBtn": "🔁 Wiederholung", "questSrsDue": "Heute zu wiederholen: {n}", "questNoDue": "Nichts zu wiederholen", "srsKicker": "🔁 WIEDERHOLUNGSHEFT · 1 · 3 · 7 · 14 TAGE", "srsTitle": "Wir sehen uns wieder", "srsSub": "Karten, die du verpasst oder speicherst, kommen am richtigen Tag zurück — nach 1, 3, 7 und 14 Tagen.", "srsEmptyTitle": "Noch nichts zu wiederholen", "srsEmptyBody": "Tippe auf ＋ Wiederholung bei einer Karte oder verpasse eine Quizfrage — sie landet automatisch hier.", "srsDue": "Heute zu wiederholen: {n}", "srsTotal": "{n} in deinem Heft", "srsProgress": "{i} / {n}", "srsShow": "Bedeutung zeigen", "srsGood": "Gemerkt ✓", "srsForgot": "Noch nicht ✗", "srsNext": "Nächste Wiederholung: in {n} Tag(en)", "srsWrongNote": "Kein Problem — wir sehen uns morgen wieder.", "srsDoneTitle": "Wiederholung fertig!", "srsDoneBody": "Heute {n} Karten wiederholt.", "srsClose": "Fertig", "srsMore": "Mehr wiederholen", "srsLimit": "Heute hast du {n} Karten wiederholt — mit Pro unbegrenzt.", "srsAdd": "＋ Wiederholung", "srsAdded": "✓ Wiederholung", "srsAddAria": "Zum Wiederholungsheft hinzufügen", "srsToast": "Zum Wiederholungsheft hinzugefügt — erste Wiederholung in 1 Tag.", "srsAlready": "Diese Karte ist schon im Wiederholungsheft.", "srsStep": "Stufe {b}/4 · nächste in {d} Tagen", "srsFront": "Erinnere dich an die Bedeutung", "proNoteSrs": "Wiederholungsheft: bis zu 10 Wiederholungen pro Tag — mit Pro unbegrenzt.", "proF9t": "Wiederholungsheft (1 · 3 · 7 · 14 Tage) — unbegrenzt", "proF9s": "10 Karten-Wiederholungen pro Tag zum Testen · mit Pro unbegrenzt", "tqLaunch": "🌡️ Vibe-Lab-Quiz", "tqKicker": "🌡️ TON-LABOR · TEMPERATUR-QUIZ", "tqTitle": "Welche Temperatur passt?", "tqSub": "Lies die Situation und wähle das richtige Englisch — Fehler landen direkt im Wiederholungsheft.", "tqQTemp": "Welche Temperatur hat dieser Satz?", "tqQPick": "Wähle das Englisch für diese Temperatur", "tqSituation": "Situation", "tqCorrect": "Richtig!", "tqWrong": "Fast — die richtige Antwort ist markiert.", "tqWhy": "👃 Gefühl-Punkt", "tqCompare": "Alle 3 Temperaturen", "tqSaveSet": "⭐ Dieses Set speichern", "tqSavedSet": "✓ In Wiederholung gespeichert", "tqNext": "Weiter →", "tqSeeResult": "Ergebnis ansehen", "tqDoneTitle": "Vibe-Labor geschafft!", "tqDoneScore": "{s} von {n} richtig", "tqDoneBest": "Bestes heute: {n} / 5", "tqPractice": "5 weitere üben (Pro)", "tqClose": "Fertig", "tqDaily": "Heute: {n} / 5 beantwortet · Pro unbegrenzt", "tqLimitTitle": "Du hast die 5 Fragen von heute geschafft", "tqLimitBody": "Pro öffnet unbegrenzte Runden in allen 50 Situationen.", "tqWrongAdded": "Zum Wiederholungsheft hinzugefügt.", "tqSayIn": "Wie sagt man das in {level}?", "tqProgress": "{i} / {n}", "tqSaveToast": "Im Wiederholungsheft gespeichert.", "proNoteToneQuiz": "Tone Lab: 5 Fragen pro Tag — Pro ergänzt unbegrenztes Üben in allen 50 Sets.", "proF10t": "Vibe-Lab-Quiz — unbegrenzt üben", "proF10s": "5 Fragen pro Tag · 50 Situationen · mit Pro unbegrenzt"},
+    "id": {"wpText": "en.malpop.com · v1.0", "langAria": "Bahasa pelajar", "searchBtn": "Cari", "searchAria": "Cari di semua tab", "streakOne": "🔥 Runtun 1 hari", "streakMany": "🔥 Runtun {n} hari", "heroTitle": "Bicara bahasa Inggris asli,<br>sedikit demi sedikit.", "heroSub": "bunyi {pron} · kosakata {voc} · vibe {vb} · rizz {rz} · pola {pat} · bertahan {surv} · US vs UK {rg} · buku vs nyata {tb}", "phonTitle": "Fonetik mudah", "phonSample": "gaya “gonna · wanna”", "phonAria": "Fonetik mudah", "tabPron": "🔤 Bunyi ({pron})", "tabVocab": "📚 Kosakata ({voc})", "tabVibe": "🌡️ Vibe ({vb})", "tabPatterns": "🧩 Pola ({pat})", "tabSurvival": "🧳 Bertahan ({surv})", "tabRegional": "🌍 US vs UK ({rg})", "tabTextbook": "📚 Buku vs Nyata ({tb})", "tabQuiz": "🎮 Kuis · 5 LV", "tabAria": "Mode", "pronTitle": "Cheat sheet pelafalan & ucapan tersambung — {pron} bunyi", "pronSub": "Pasangan bunyi TH · R/L · V/B · F/P plus cara penutur asli benar-benar bicara: gonna, wanna, didja, gimme…", "pronAll": "Semua · {n}", "pronIpa": "IPA", "pronSay": "Ucapkan begini", "pronTip": "Cara membentuk bunyi", "pronEx": "Kalimat contoh", "pronPick": "Ketuk ubin bunyi untuk mendengar.", "pronFoot": "Tips: jangan coba setiap kata sempurna — sambungkan kata seperti penutur asli. Ketuk ubin mana pun untuk mendengar 1.0x atau 0.8x, atau ulangi 3 kali.", "pronG": "Kelompok bunyi", "vocTitle": "Kosakata — {voc} kata penting", "vocSub": "10 kategori × 50 kata sering dipakai. Ketuk 🔊 untuk mendengar kata, lalu contohnya di 1.0x atau 0.8x. ⭐ simpan untuk nanti.", "vocSearch": "Cari bahasa Inggris atau bahasamu…", "vocAll": "Semua · {n}", "vocSaved": "⭐ Tersimpan · {n}", "vocCount": "{n} kata", "vocCountOne": "1 kata", "vocExLabel": "CONTOH", "vocEmptySearch": "Tidak ada kata yang cocok. Coba kata lain.", "vocEmptySaved": "Belum ada kata tersimpan — ketuk ⭐ pada kata mana pun.", "vocEmptyCat": "Belum ada kata di kategori ini.", "metaHint": "{s} SAMPLE · {p} PRO · ketuk 🔊 untuk mendengar", "sample": "SAMPLE", "pro": "PRO", "tipTag": "TIPS", "noteTag": "CATATAN", "vibeTag": "VIBE", "listen": "Dengar 1.0x", "slow": "Lambat 0.8x", "survLock": "🔒 Buka dengan MalPop Pro", "survSavedOn": "Disimpan ke daftarmu ⭐", "survSavedOff": "Dihapus dari simpanan", "survMore": "Lihat lebih · sisa {n}", "starAria": "Simpan", "starAriaOn": "Hapus dari simpanan", "catAllDesc": "Semua kategori dalam satu daftar — saring per situasi atau cari dalam bahasamu.", "catSavedDesc": "Item ⭐ kamu tetap di perangkat ini (localStorage).", "vibeTitle": "Vibe Slider — {vb} trio suhu", "vibeSub": "Satu situasi dalam tiga suhu: santai → sopan → formal. Geser slider dan dengar bedanya.", "vibeSegAria": "Bagian Vibe", "vibeSegSlider": "🌡️ Slider · {vb}", "vibeSegRizz": "💘 Rizz · {rz}", "vibeCount": "{n} situasi", "vibeCountOne": "1 situasi", "vibeEmpty": "Belum ada situasi di kategori ini.", "vibeLvCasual": "Lv 1 · Santai", "vibeLvPolite": "Lv 2 · Sopan", "vibeLvFormal": "Lv 3 · Formal", "vibeLvCasualSub": "teman · santai", "vibeLvPoliteSub": "sopan · sehari-hari", "vibeLvFormalSub": "formal · bisnis", "vibeSliderAria": "Suhu: santai, sopan, atau formal", "rizzTitle": "💘 Pujian & pembuka — {rz} kalimat", "rizzSub": "Pujian sehat dan pembuka jenaka dalam 3 vibe: Cute · Smooth · Classy. Tiap kartu memberi tahu kapan dipakai — dan kapan jangan.", "rizzAll": "Semua · {n}", "rizzSaved": "⭐ Tersimpan · {n}", "rizzCount": "{n} kalimat", "rizzCountOne": "1 kalimat", "rizzTip": "KAPAN DIPAKAI", "rizzEmpty": "Belum ada kalimat di vibe ini.", "vibeLabBtn": "🌡️ Kuis Vibe Lab", "patTitle": "Pola inti — {pat} formula", "patSub": "Pemula {patB} · Perjalanan/Harian {patT} · Sopan/Bisnis {patE}. Ganti isinya dan bicara — tiap pola punya dua contoh siap pakai.", "patPillAll": "Semua · {n}", "patSearch": "Cari pola atau contoh…", "patCount": "{n} pola", "patCountOne": "1 pola", "patSlotTag": "SLOT", "patNuanceTag": "NUANSA", "patAllDesc": "Ketiga level dalam satu daftar — saring per level atau cari bahasa Inggris/bahasamu.", "patEmptySearch": "Tidak ada pola yang cocok. Coba kata lain.", "survTitle": "Bertahan saat bepergian — {surv} frasa", "survSub": "9 situasi nyata — bandara, imigrasi, hotel, restoran, taksi, kafe, belanja, rumah sakit, darurat. Ketuk 🔊 untuk dengar, 🐢 lambat, ⭐ simpan.", "survAll": "Semua · {n}", "survSaved": "⭐ Tersimpan · {n}", "survSearch": "Cari bahasa Inggris atau bahasamu…", "survClear": "Hapus pencarian", "survCount": "{n} frasa", "survCountOne": "1 frasa", "survEmptySearch": "Tidak ada frasa yang cocok. Coba kata lain.", "survEmptySaved": "Belum ada frasa tersimpan — ketuk ⭐ pada frasa mana pun.", "survEmptyCat": "Belum ada frasa di kategori ini.", "dialTitle": "US vs UK & daerah — {rg} perbandingan", "dialSub": "AS vs Inggris · Australia · AS Selatan · New York City. Makna sama, kata lain — dan bunyi lain.", "dialAll": "Semua · {n}", "dialMeaning": "Artinya", "dialEmpty": "Belum ada perbandingan di daerah ini.", "dialUs": "AS", "textbookTitle": "Buku vs bahasa Inggris nyata — {tb} kartu", "textbookSub": "Apa yang diajarkan buku… dan apa yang benar-benar dikatakan penutur asli. Semua kalimat orisinal.", "textbookTextbook": "Buku", "textbookReal": "Nyata", "quizTitle": "Kuis bertahan 5 level", "quizSub": "Lima level, delapan soal masing-masing: Kosakata → Kafe & Belanja → Perjalanan & Hotel → US vs UK → Buku vs Nyata. Umpan balik langsung dan kartu hasil yang bisa dibagikan.", "quizLvBadge": "LV {n}", "quizLv1Name": "Kosakata", "quizLv2Name": "Kafe & Belanja", "quizLv3Name": "Perjalanan & Hotel", "quizLv4Name": "US vs UK", "quizLv5Name": "Buku vs Nyata", "quizLv1Desc": "8 soal · apa arti kata ini?", "quizLv2Desc": "8 soal · pesan, bayar, belanja", "quizLv3Desc": "8 soal · bandara, hotel, taksi", "quizLv4Desc": "8 soal · apa kata orang Inggris/Australia?", "quizLv5Desc": "8 soal · apa kata penutur asli sungguhan?", "quizStart": "Mulai", "quizBest": "Terbaik {s}/{n}", "quizNoBest": "Belum dimainkan", "quizBack": "Kembali ke level", "quizQof": "{i} / {n}", "quizScore": "Skor {s}", "quizPromptMeaning": "Apa artinya?", "quizPromptPhrase": "Frasa mana yang kamu pakai di sini?", "quizPromptWord": "Kata mana yang berarti “{m}”?", "quizPromptRegional": "Bagaimana orang {r} mengatakan ini?", "quizPromptTextbook": "Apa yang benar-benar dikatakan penutur asli?", "quizCorrect": "Benar! 🎉", "quizWrong": "Hampir — jawaban benar disorot.", "quizNext": "Berikutnya →", "quizSeeResult": "Lihat hasil →", "quizResultTitle": "Level selesai!", "quizResultScore": "{s} / {n} benar", "quizResultPerfect": "Sempurna! Kamu bicara seperti penduduk lokal.", "quizResultGreat": "Luar biasa — bahasa Inggrismu makin maju.", "quizResultGood": "Bagus — tinjau kartu SAMPLE lalu coba lagi.", "quizResultTry": "Awal yang bagus — lihat tab dulu lalu kembali lebih kuat.", "quizShare": "Bagikan hasil", "quizShareCopied": "Disalin ke papan klip!", "quizPlayAgain": "Main lagi", "quizNextLevel": "Level berikutnya →", "quizAllLevels": "← Semua level", "quizShareTitle": "MalPop English — Kuis Bertahan", "quizShareLine": "{lv} {name}: {s}/{n}", "quizRankPerfect": "Skor Sempurna", "quizRankGreat": "Hampir Sempurna", "quizRankGood": "Siap Bepergian", "quizRankLow": "Penjelajah Pemula", "proTitle": "MalPop Pro", "proSub": "Buka semua kata, frasa, pola, kartu daerah, kartu buku-vs-nyata, set vibe, dan kalimat rizz PRO.", "priceMonthly": "Bulanan", "priceMonthlySub": "Batal kapan saja", "priceYearly": "Tahunan", "priceYearlySub": "Uji coba 7 hari saat rilis · $4,17/bln", "saveBadge": "HEMAT 40%", "priceLifetime": "Seumur Hidup Rilis", "priceLifetimeSub": "Harga rilis · simpan selamanya", "perMo": "/bln", "perYr": "/thn", "once": "sekali", "proCta": "Pro terbuka saat rilis di Google Play", "proFine": "Pratinjau web ini terbuka untuk dijelajahi. Pro terbuka lewat pembayaran Google Play saat aplikasi rilis.", "proNoteGeneric": "Item PRO terbuka dengan MalPop Pro saat rilis. Semua yang bertanda SAMPLE bisa kamu jelajahi sekarang.", "qaUnlock": "Pratinjau QA: buka semuanya di perangkat ini", "qaLock": "Pratinjau QA: kunci lagi", "proUnlockedToast": "Pratinjau Pro aktif — semua item PRO terbuka.", "proLockedToast": "Pratinjau Pro mati — batas SAMPLE kembali.", "soonToast": "Pro terbuka saat rilis — nikmati item SAMPLE dulu.", "close": "Tutup", "footTerms": "Ketentuan: pratinjau edukasi. Item SAMPLE terbuka; item PRO terbuka dengan MalPop Pro. Semua frasa orisinal, tidak disalin dari buku, acara, atau penerbit mana pun.", "footPrivacy": "Kebijakan Privasi", "footContact": "Kontak", "footCopy": "© 2026 Onvia Trading Inc. · MalPop English v1.0", "ttsUnsupported": "Suara tidak tersedia di browser ini — baca panduan fonetik dengan suara keras.", "loop3": "🔁 3×", "loop3Aria": "Putar 3 kali: 1.0x, 0.8x, 1.0x", "loopStopAria": "Hentikan ulangan", "gsearchTitle": "🔍 Cari semuanya", "gsearchPh": "Cari bahasa Inggris atau bahasamu…", "gsearchHint": "{n} cocok di semua tab", "gsearchEmpty": "Tidak ada yang cocok — coba kata lain.", "gsearchStart": "Ketik kata dalam bahasa Inggris atau bahasamu untuk mencari di semua tab sekaligus.", "gsearchGo": "Buka tab", "gsPron": "🔤 Bunyi", "gsVocab": "📚 Kosakata", "gsVibe": "🌡️ Vibe", "gsRizz": "💘 Rizz", "gsPatterns": "🧩 Pola", "gsSurvival": "🧳 Bertahan", "gsRegional": "🌍 US vs UK", "gsTextbook": "📚 Buku vs Nyata", "srcPron": "Bunyi", "srcVocab": "Kosakata", "srcSurvival": "Bertahan", "srcPatterns": "Pola", "srcVibe": "Vibe", "srcRizz": "Rizz", "srcRegional": "US vs UK", "srcTextbook": "Buku vs Nyata", "srcQuiz": "Kuis", "proNoteVocab": "Kata PRO ({vocP} dari {voc}) terbuka dengan MalPop Pro. {vocS} kata SAMPLE terbuka sekarang.", "proNoteVibe": "Set vibe PRO ({vbP} dari {vb}) terbuka dengan MalPop Pro. {vbS} set SAMPLE — yang pertama di tiap kategori — terbuka sekarang.", "proNoteRizz": "Kalimat rizz PRO ({rzP} dari {rz}) terbuka dengan MalPop Pro. {rzS} kalimat SAMPLE — 2 per vibe — terbuka sekarang.", "proNotePatterns": "Pola PRO ({patP} dari {pat}) terbuka dengan MalPop Pro. {patS} pola SAMPLE terbuka sekarang.", "proNoteSurvival": "Frasa PRO ({survP} dari {surv}) terbuka dengan MalPop Pro. {survS} frasa SAMPLE — 6 per kategori — terbuka sekarang.", "proNoteRegional": "Kartu daerah PRO ({rgP} dari {rg}) terbuka dengan MalPop Pro. {rgS} kartu SAMPLE — 6 per daerah — terbuka sekarang.", "proNoteTextbook": "Kartu buku-vs-nyata PRO ({tbP} dari {tb}) terbuka dengan MalPop Pro. {tbS} kartu SAMPLE terbuka sekarang.", "proF8t": "Kosakata · Pola · Bertahan · Daerah · Buku vs Nyata — semua kartu PRO", "proF8s": "Item SAMPLE terbuka sekarang", "emgTitle": "Nomor darurat — ketuk untuk menelepon", "emg911": "AS · Polisi · Pemadam Kebakaran · Ambulans", "emg999": "Inggris · Darurat (Polisi · Pemadam Kebakaran · Ambulans)", "emg112": "Eropa & Inggris · Darurat", "emgNote": "Ketuk untuk langsung menelepon dari ponsel. Jika kamu dalam bahaya saat ini, hubungi nomor darurat setempat lebih dulu.", "ewTitle": "Wallpaper darurat perjalanan 9:16", "ewSub": "Ukuran layar kunci (1080×1920) dengan nomor darurat, alergimu, dan alamat hotel — disimpan sebagai PNG.", "ewPeanut": "Tanpa kacang", "ewPork": "Tanpa babi", "ewShellfish": "Tanpa seafood bercangkang", "ewMild": "Tidak pedas", "ewVeg": "Vegetarian", "ewPlacePh": "Hotel atau alamat (opsional)", "ewGen": "Buat wallpaper · simpan PNG", "ewPreviewAlt": "Pratinjau wallpaper darurat", "ewSavedToast": "Wallpaper darurat PNG disimpan.", "ewDownload": "Simpan PNG", "ewShare": "Bagikan", "ewShareTitle": "Bagikan wallpaper darurat perjalanan", "pronCount": "{n} bunyi", "pronCountOne": "1 bunyi", "questAria": "Kursus Harian 3 Menit", "questTitle": "🔥 Kursus 3 Menit Hari Ini", "questProgress": "{n} / 3 selesai", "questListen": "Dengar 3×", "questSave": "Simpan atau ulas 1", "questQuiz": "Selesaikan 1 kuis", "questDoneMsg": "🎉 Malpopi: kursus 3 menit hari ini selesai! Sampai jumpa besok.", "questStreak": "🔥 Runtun {n} hari", "questStreakZero": "🔥 Mulai hari ini", "questFreezeTitle": "Pembekuan runtun mingguan — diisi ulang tiap Senin, dipakai otomatis kalau kamu absen sehari", "questWeekAria": "Kalender api minggu ini", "questDays": "S,S,R,K,J,S,M", "questToneBtn": "🌡️ Vibe Lab", "questSrsBtn": "🔁 Ulasan", "questSrsDue": "Ulasan hari ini: {n}", "questNoDue": "Tidak ada ulasan", "srsKicker": "🔁 BUKU ULASAN · 1 · 3 · 7 · 14 HARI", "srsTitle": "Ketemu lagi", "srsSub": "Kartu yang salah atau kamu simpan akan kembali di hari yang tepat — 1, 3, 7, dan 14 hari kemudian.", "srsEmptyTitle": "Belum ada yang perlu diulas", "srsEmptyBody": "Tekan ＋ Ulasan di kartu mana pun, atau salah jawab kuis — otomatis masuk ke sini.", "srsDue": "Ulasan hari ini: {n}", "srsTotal": "{n} di buku ulasanmu", "srsProgress": "{i} / {n}", "srsShow": "Lihat arti", "srsGood": "Ingat ✓", "srsForgot": "Belum ✗", "srsNext": "Ulasan berikutnya: {n} hari lagi", "srsWrongNote": "Tidak apa-apa — kita ketemu lagi besok.", "srsDoneTitle": "Ulasan selesai!", "srsDoneBody": "{n} kartu diulas hari ini.", "srsClose": "Selesai", "srsMore": "Ulas lagi", "srsLimit": "Hari ini kamu sudah mengulas {n} kartu — Pro jadi tanpa batas.", "srsAdd": "＋ Ulasan", "srsAdded": "✓ Ulasan", "srsAddAria": "Tambah ke Buku Ulasan", "srsToast": "Masuk Buku Ulasan — ulasan pertama 1 hari lagi.", "srsAlready": "Sudah ada di Buku Ulasan.", "srsStep": "Tahap {b}/4 · berikutnya {d} hari lagi", "srsFront": "Ingat kembali artinya", "proNoteSrs": "Buku Ulasan: sampai 10 ulasan sehari — Pro tanpa batas.", "proF9t": "Buku Ulasan (1 · 3 · 7 · 14 hari) — tanpa batas", "proF9s": "10 kartu ulasan sehari untuk dicoba · tanpa batas dengan Pro", "tqLaunch": "🌡️ Kuis Vibe Lab", "tqKicker": "🌡️ LAB NADA · KUIS SUHU", "tqTitle": "Suhu yang mana?", "tqSub": "Baca situasinya, pilih bahasa Inggris yang tepat — yang salah langsung masuk Buku Ulasan.", "tqQTemp": "Kalimat ini bersuhu apa?", "tqQPick": "Pilih bahasa Inggris yang cocok dengan suhu ini", "tqSituation": "Situasi", "tqCorrect": "Benar!", "tqWrong": "Hampir — jawaban benar disorot.", "tqWhy": "👃 Poin nuansa", "tqCompare": "Ketiga suhu", "tqSaveSet": "⭐ Simpan set ini", "tqSavedSet": "✓ Tersimpan di Ulasan", "tqNext": "Berikutnya →", "tqSeeResult": "Lihat hasil", "tqDoneTitle": "Vibe Lab selesai!", "tqDoneScore": "{s} dari {n} benar", "tqDoneBest": "Terbaik hari ini: {n} / 5", "tqPractice": "Latihan 5 lagi (Pro)", "tqClose": "Selesai", "tqDaily": "Hari ini: {n} / 5 dijawab · Pro tanpa batas", "tqLimitTitle": "Kamu sudah menyelesaikan 5 soal hari ini", "tqLimitBody": "Pro membuka latihan tanpa batas di semua 50 situasi.", "tqWrongAdded": "Ditambahkan ke Buku Ulasan.", "tqSayIn": "Bagaimana mengatakannya dalam {level}?", "tqProgress": "{i} / {n}", "tqSaveToast": "Disimpan ke Buku Ulasan.", "proNoteToneQuiz": "Tone Lab: 5 soal sehari — Pro menambah latihan tanpa batas di 50 set.", "proF10t": "Kuis Vibe Lab — tanpa batas", "proF10s": "5 soal sehari · 50 situasi · tanpa batas dengan Pro"},
+    "pt": {"wpText": "en.malpop.com · v1.0", "langAria": "Idioma do aprendiz", "searchBtn": "Buscar", "searchAria": "Buscar em todas as abas", "streakOne": "🔥 Sequência de 1 dia", "streakMany": "🔥 Sequência de {n} dias", "heroTitle": "Fale inglês de verdade,<br>um pop de cada vez.", "heroSub": "sons {pron} · vocabulário {voc} · vibe {vb} · rizz {rz} · padrões {pat} · sobrevivência {surv} · US vs UK {rg} · livro vs real {tb}", "phonTitle": "Fonética fácil", "phonSample": "estilo “gonna · wanna”", "phonAria": "Fonética fácil", "tabPron": "🔤 Sons ({pron})", "tabVocab": "📚 Vocab ({voc})", "tabVibe": "🌡️ Vibe ({vb})", "tabPatterns": "🧩 Padrões ({pat})", "tabSurvival": "🧳 Sobrevivência ({surv})", "tabRegional": "🌍 US vs UK ({rg})", "tabTextbook": "📚 Livro vs Real ({tb})", "tabQuiz": "🎮 Quiz · 5 NV", "tabAria": "Modos", "pronTitle": "Folha de pronúncia e fala conectada — {pron} sons", "pronSub": "Pares TH · R/L · V/B · F/P e como os nativos realmente falam: gonna, wanna, didja, gimme…", "pronAll": "Todos · {n}", "pronIpa": "AFI", "pronSay": "Diga assim", "pronTip": "Como fazer o som", "pronEx": "Frases de exemplo", "pronPick": "Toque num bloco de som para ouvir.", "pronFoot": "Dica: não tente dizer cada palavra perfeita — conecte as palavras como um nativo. Toque em qualquer bloco para ouvir a 1.0x ou 0.8x, ou repita 3 vezes.", "pronG": "Grupo de sons", "vocTitle": "Vocab — {voc} palavras essenciais", "vocSub": "10 categorias × 50 palavras frequentes. Toque 🔊 para ouvir a palavra e o exemplo a 1.0x ou 0.8x. ⭐ salva para depois.", "vocSearch": "Busque em inglês ou no seu idioma…", "vocAll": "Todas · {n}", "vocSaved": "⭐ Salvas · {n}", "vocCount": "{n} palavras", "vocCountOne": "1 palavra", "vocExLabel": "EXEMPLO", "vocEmptySearch": "Nenhuma palavra corresponde. Tente outra.", "vocEmptySaved": "Ainda não há palavras salvas — toque ⭐ em qualquer palavra.", "vocEmptyCat": "Ainda não há palavras nesta categoria.", "metaHint": "{s} SAMPLE · {p} PRO · toque 🔊 para ouvir", "sample": "SAMPLE", "pro": "PRO", "tipTag": "DICA", "noteTag": "NOTA", "vibeTag": "VIBE", "listen": "Ouvir 1.0x", "slow": "Lento 0.8x", "survLock": "🔒 Desbloqueie com MalPop Pro", "survSavedOn": "Salvo na sua lista ⭐", "survSavedOff": "Removido dos salvos", "survMore": "Ver mais · {n} restantes", "starAria": "Salvar", "starAriaOn": "Remover dos salvos", "catAllDesc": "Todas as categorias numa lista — filtre por situação ou busque no seu idioma.", "catSavedDesc": "Seus itens ⭐ ficam neste aparelho (localStorage).", "vibeTitle": "Vibe Slider — {vb} trios de temperatura", "vibeSub": "Uma situação em três temperaturas: casual → educado → formal. Arraste o controle e ouça a diferença.", "vibeSegAria": "Seção Vibe", "vibeSegSlider": "🌡️ Controle · {vb}", "vibeSegRizz": "💘 Rizz · {rz}", "vibeCount": "{n} situações", "vibeCountOne": "1 situação", "vibeEmpty": "Ainda não há situações nesta categoria.", "vibeLvCasual": "Nv 1 · Casual", "vibeLvPolite": "Nv 2 · Educado", "vibeLvFormal": "Nv 3 · Formal", "vibeLvCasualSub": "amigos · relaxado", "vibeLvPoliteSub": "educado · dia a dia", "vibeLvFormalSub": "formal · negócios", "vibeSliderAria": "Temperatura: casual, educado ou formal", "rizzTitle": "💘 Elogios e aberturas — {rz} frases", "rizzSub": "Elogios saudáveis e aberturas brincalhonas em 3 vibes: Cute · Smooth · Classy. Cada cartão diz quando usar — e quando não.", "rizzAll": "Todas · {n}", "rizzSaved": "⭐ Salvas · {n}", "rizzCount": "{n} frases", "rizzCountOne": "1 frase", "rizzTip": "QUANDO USAR", "rizzEmpty": "Ainda não há frases nesta vibe.", "vibeLabBtn": "🌡️ Quiz do Vibe Lab", "patTitle": "Padrões essenciais — {pat} fórmulas", "patSub": "Iniciante {patB} · Viagem/Dia a dia {patT} · Educado/Negócios {patE}. Troque as lacunas e fale — cada padrão tem dois exemplos prontos.", "patPillAll": "Todos · {n}", "patSearch": "Busque padrões ou exemplos…", "patCount": "{n} padrões", "patCountOne": "1 padrão", "patSlotTag": "LACUNA", "patNuanceTag": "NUANCE", "patAllDesc": "Os três níveis numa lista — filtre por nível ou busque em inglês ou no seu idioma.", "patEmptySearch": "Nenhum padrão corresponde. Tente outra palavra.", "survTitle": "Sobrevivência em viagem — {surv} frases", "survSub": "9 situações reais — aeroporto, imigração, hotel, restaurante, táxi, café, compras, hospital, emergência. Toque 🔊 para ouvir, 🐢 lento, ⭐ para salvar.", "survAll": "Todas · {n}", "survSaved": "⭐ Salvas · {n}", "survSearch": "Busque em inglês ou no seu idioma…", "survClear": "Limpar busca", "survCount": "{n} frases", "survCountOne": "1 frase", "survEmptySearch": "Nenhuma frase corresponde. Tente outra palavra.", "survEmptySaved": "Ainda não há frases salvas — toque ⭐ em qualquer frase.", "survEmptyCat": "Ainda não há frases nesta categoria.", "dialTitle": "US vs UK e regiões — {rg} comparações", "dialSub": "EUA vs Reino Unido · Austrália · o Sul dos EUA · Nova York. Mesmo sentido, outras palavras — e outros sons.", "dialAll": "Todas · {n}", "dialMeaning": "O que significa", "dialEmpty": "Ainda não há comparações nesta região.", "dialUs": "EUA", "textbookTitle": "Livro vs inglês real — {tb} cartões", "textbookSub": "O que o livro ensina… e o que os nativos dizem de verdade. Só frases originais.", "textbookTextbook": "Livro", "textbookReal": "Vida real", "quizTitle": "Quiz de sobrevivência · 5 níveis", "quizSub": "Cinco níveis, oito perguntas cada: Vocabulário → Café e compras → Viagem e hotéis → US vs UK → Livro vs Real. Resposta imediata e cartão de resultado para compartilhar.", "quizLvBadge": "NV {n}", "quizLv1Name": "Vocabulário", "quizLv2Name": "Café e compras", "quizLv3Name": "Viagem e hotéis", "quizLv4Name": "US vs UK", "quizLv5Name": "Livro vs Real", "quizLv1Desc": "8 perguntas · o que esta palavra significa?", "quizLv2Desc": "8 perguntas · pedir, pagar e comprar", "quizLv3Desc": "8 perguntas · aeroportos, hotéis e táxis", "quizLv4Desc": "8 perguntas · o que diria um britânico ou australiano?", "quizLv5Desc": "8 perguntas · o que um nativo diria de verdade?", "quizStart": "Começar", "quizBest": "Melhor {s}/{n}", "quizNoBest": "Ainda não jogou", "quizBack": "Voltar aos níveis", "quizQof": "{i} / {n}", "quizScore": "Pontos {s}", "quizPromptMeaning": "O que significa?", "quizPromptPhrase": "Qual frase você usa aqui?", "quizPromptWord": "Qual palavra significa “{m}”?", "quizPromptRegional": "Como alguém de {r} diria isso?", "quizPromptTextbook": "O que um nativo diria de verdade?", "quizCorrect": "Certo! 🎉", "quizWrong": "Quase — a resposta certa está destacada.", "quizNext": "Próxima →", "quizSeeResult": "Ver resultado →", "quizResultTitle": "Nível concluído!", "quizResultScore": "{s} / {n} certas", "quizResultPerfect": "Perfeito! Você fala como um local.", "quizResultGreat": "Excelente — seu inglês está evoluindo de verdade.", "quizResultGood": "Bom trabalho — revise os cartões SAMPLE e tente de novo.", "quizResultTry": "Bom começo — explore a aba e volte mais forte.", "quizShare": "Compartilhar resultado", "quizShareCopied": "Copiado para a área de transferência!", "quizPlayAgain": "Jogar de novo", "quizNextLevel": "Próximo nível →", "quizAllLevels": "← Todos os níveis", "quizShareTitle": "MalPop English — Quiz de Sobrevivência", "quizShareLine": "{lv} {name}: {s}/{n}", "quizRankPerfect": "Pontuação perfeita", "quizRankGreat": "Quase perfeito", "quizRankGood": "Pronto para viajar", "quizRankLow": "Explorador iniciante", "proTitle": "MalPop Pro", "proSub": "Desbloqueie cada palavra, frase, padrão, cartão regional, cartão livro-vs-real, set de vibe e frase rizz PRO.", "priceMonthly": "Mensal", "priceMonthlySub": "Cancele quando quiser", "priceYearly": "Anual", "priceYearlySub": "Teste de 7 dias no lançamento · US$ 4,17/mês", "saveBadge": "ECONOMIZE 40%", "priceLifetime": "Vitalício de lançamento", "priceLifetimeSub": "Preço de lançamento · para sempre", "perMo": "/mês", "perYr": "/ano", "once": "uma vez", "proCta": "A Pro abre no lançamento no Google Play", "proFine": "Esta prévia web está aberta para navegar. A Pro é desbloqueada com o pagamento do Google Play quando o app for lançado.", "proNoteGeneric": "Os itens PRO são desbloqueados com o MalPop Pro no lançamento. Tudo marcado SAMPLE é seu para explorar agora.", "qaUnlock": "Prévia QA: desbloquear tudo neste aparelho", "qaLock": "Prévia QA: bloquear de novo", "proUnlockedToast": "Prévia Pro ligada — todo item PRO está desbloqueado.", "proLockedToast": "Prévia Pro desligada — limites SAMPLE restaurados.", "soonToast": "A Pro abre no lançamento — aproveite os itens SAMPLE por enquanto.", "close": "Fechar", "footTerms": "Termos: prévia educativa. Itens SAMPLE estão abertos; itens PRO são desbloqueados com o MalPop Pro. Todas as frases são conteúdo original, não copiadas de livros, programas ou editoras.", "footPrivacy": "Política de Privacidade", "footContact": "Contato", "footCopy": "© 2026 Onvia Trading Inc. · MalPop English v1.0", "ttsUnsupported": "A voz não está disponível neste navegador — leia o guia de pronúncia em voz alta.", "loop3": "🔁 3x", "loop3Aria": "Tocar 3 vezes: 1.0x, 0.8x, 1.0x", "loopStopAria": "Parar repetição", "gsearchTitle": "🔍 Buscar tudo", "gsearchPh": "Busque em inglês ou no seu idioma…", "gsearchHint": "{n} resultados em todas as abas", "gsearchEmpty": "Sem resultados — tente outra palavra.", "gsearchStart": "Digite uma palavra em inglês ou no seu idioma para buscar em todas as abas de uma vez.", "gsearchGo": "Abrir aba", "gsPron": "🔤 Sons", "gsVocab": "📚 Vocab", "gsVibe": "🌡️ Vibe", "gsRizz": "💘 Rizz", "gsPatterns": "🧩 Padrões", "gsSurvival": "🧳 Sobrevivência", "gsRegional": "🌍 US vs UK", "gsTextbook": "📚 Livro vs Real", "srcPron": "Sons", "srcVocab": "Vocab", "srcSurvival": "Sobrevivência", "srcPatterns": "Padrões", "srcVibe": "Vibe", "srcRizz": "Rizz", "srcRegional": "US vs UK", "srcTextbook": "Livro vs Real", "srcQuiz": "Quiz", "proNoteVocab": "As palavras PRO ({vocP} de {voc}) desbloqueiam com o MalPop Pro. {vocS} palavras SAMPLE estão abertas agora.", "proNoteVibe": "Os sets de vibe PRO ({vbP} de {vb}) desbloqueiam com o MalPop Pro. {vbS} sets SAMPLE — o primeiro de cada categoria — estão abertos agora.", "proNoteRizz": "As frases rizz PRO ({rzP} de {rz}) desbloqueiam com o MalPop Pro. {rzS} frases SAMPLE — 2 por vibe — estão abertas agora.", "proNotePatterns": "Os padrões PRO ({patP} de {pat}) desbloqueiam com o MalPop Pro. {patS} padrões SAMPLE estão abertos agora.", "proNoteSurvival": "As frases PRO ({survP} de {surv}) desbloqueiam com o MalPop Pro. {survS} frases SAMPLE — 6 por categoria — estão abertas agora.", "proNoteRegional": "Os cartões regionais PRO ({rgP} de {rg}) desbloqueiam com o MalPop Pro. {rgS} cartões SAMPLE — 6 por região — estão abertos agora.", "proNoteTextbook": "Os cartões livro-vs-real PRO ({tbP} de {tb}) desbloqueiam com o MalPop Pro. {tbS} cartões SAMPLE estão abertos agora.", "proF8t": "Vocab · Padrões · Sobrevivência · Regiões · Livro vs Real — cada cartão PRO", "proF8s": "Itens SAMPLE estão abertos agora", "emgTitle": "Números de emergência — toque para ligar", "emg911": "EUA · Polícia · Bombeiros · Ambulância", "emg999": "Reino Unido · Emergência (Polícia · Bombeiros · Ambulância)", "emg112": "Europa e Reino Unido · Emergência", "emgNote": "Toque para ligar direto do celular. Se você estiver em perigo agora, ligue primeiro para o número de emergência local.", "ewTitle": "Papel de parede de emergência de viagem 9:16", "ewSub": "Tamanho de tela de bloqueio (1080×1920) com os números de emergência, suas alergias e o endereço do hotel — salvo em PNG.", "ewPeanut": "Sem amendoim", "ewPork": "Sem carne de porco", "ewShellfish": "Sem frutos do mar", "ewMild": "Pouco apimentado", "ewVeg": "Vegetariano", "ewPlacePh": "Hotel ou endereço (opcional)", "ewGen": "Criar papel de parede · salvar PNG", "ewPreviewAlt": "Prévia do papel de parede de emergência", "ewSavedToast": "Papel de parede de emergência PNG salvo.", "ewDownload": "Salvar PNG", "ewShare": "Compartilhar", "ewShareTitle": "Compartilhar papel de parede de emergência de viagem", "pronCount": "{n} sons", "pronCountOne": "1 som", "questAria": "Curso diário de 3 minutos", "questTitle": "🔥 Curso de 3 minutos de hoje", "questProgress": "{n} / 3 feitos", "questListen": "Ouvir 3×", "questSave": "Salvar ou revisar 1", "questQuiz": "Completar 1 quiz", "questDoneMsg": "🎉 Malpopi: curso de 3 minutos de hoje concluído! Até amanhã.", "questStreak": "🔥 Sequência de {n} dias", "questStreakZero": "🔥 Comece hoje", "questFreezeTitle": "Congelamento semanal da sequência — recarrega toda segunda-feira e é usado sozinho se você faltar um dia", "questWeekAria": "Calendário de chamas desta semana", "questDays": "S,T,Q,Q,S,S,D", "questToneBtn": "🌡️ Vibe Lab", "questSrsBtn": "🔁 Revisão", "questSrsDue": "Revisão de hoje: {n}", "questNoDue": "Nada para revisar", "srsKicker": "🔁 CADERNO DE REVISÃO · 1 · 3 · 7 · 14 DIAS", "srsTitle": "Vamos nos ver de novo", "srsSub": "Os cards que você errar ou salvar voltam no dia certo — 1, 3, 7 e 14 dias depois.", "srsEmptyTitle": "Nada para revisar ainda", "srsEmptyBody": "Toque em ＋ Revisão em qualquer card ou erre uma questão do quiz — aparece aqui automaticamente.", "srsDue": "Revisão de hoje: {n}", "srsTotal": "{n} no seu caderno", "srsProgress": "{i} / {n}", "srsShow": "Ver significado", "srsGood": "Lembrei ✓", "srsForgot": "Ainda não ✗", "srsNext": "Próxima revisão: em {n} dia(s)", "srsWrongNote": "Sem problema — nos vemos de novo amanhã.", "srsDoneTitle": "Revisão concluída!", "srsDoneBody": "{n} cards revisados hoje.", "srsClose": "Concluir", "srsMore": "Revisar mais", "srsLimit": "Hoje você já revisou {n} cards — com Pro é ilimitado.", "srsAdd": "＋ Revisão", "srsAdded": "✓ Revisão", "srsAddAria": "Adicionar ao caderno de revisão", "srsToast": "Adicionado ao caderno de revisão — primeira revisão em 1 dia.", "srsAlready": "Este card já está no caderno de revisão.", "srsStep": "Etapa {b}/4 · próxima em {d} dias", "srsFront": "Lembre o significado", "proNoteSrs": "Caderno de revisão: até 10 revisões por dia — com Pro é ilimitado.", "proF9t": "Caderno de revisão (1 · 3 · 7 · 14 dias) — ilimitado", "proF9s": "10 revisões por dia para testar · ilimitado com Pro", "tqLaunch": "🌡️ Quiz do Vibe Lab", "tqKicker": "🌡️ LAB DE TOM · QUIZ DE TEMPERATURA", "tqTitle": "Qual é a temperatura?", "tqSub": "Leia a situação e escolha o inglês certo — os erros vão direto para o seu caderno de revisão.", "tqQTemp": "Qual é a temperatura desta frase?", "tqQPick": "Escolha o inglês que combina com esta temperatura", "tqSituation": "Situação", "tqCorrect": "Certo!", "tqWrong": "Quase — a resposta certa está destacada.", "tqWhy": "👃 Ponto de nuance", "tqCompare": "As 3 temperaturas", "tqSaveSet": "⭐ Salvar este conjunto", "tqSavedSet": "✓ Salvo na Revisão", "tqNext": "Próxima →", "tqSeeResult": "Ver resultado", "tqDoneTitle": "Vibe Lab concluído!", "tqDoneScore": "{s} de {n} certas", "tqDoneBest": "Melhor de hoje: {n} / 5", "tqPractice": "Praticar mais 5 (Pro)", "tqClose": "Concluir", "tqDaily": "Hoje: {n} / 5 respondidas · Pro ilimitado", "tqLimitTitle": "Você terminou as 5 perguntas de hoje", "tqLimitBody": "O Pro libera rodadas ilimitadas nas 50 situações.", "tqWrongAdded": "Adicionado ao seu caderno de revisão.", "tqSayIn": "Como dizer em {level}?", "tqProgress": "{i} / {n}", "tqSaveToast": "Salvo no caderno de revisão.", "proNoteToneQuiz": "Tone Lab: 5 perguntas por dia — Pro adiciona prática ilimitada nos 50 conjuntos.", "proF10t": "Quiz do Vibe Lab — prática ilimitada", "proF10s": "5 perguntas por dia · 50 situações · ilimitado com Pro"}
+  };
+
+
+  /* ═══════════════ Storage & state ═══════════════ */
+  var LS = {
+    lang: 'malpop_en_lang_v1', phon: 'malpop_en_phon_v1', pro: 'malpop_en_pro_v1',
+    streak: 'malpop_en_streak_v1', saved: 'malpop_en_saved_v1', quiz: 'malpop_en_quiz_v1',
+    quest: 'malpop_en_quest_v2', srs: 'malpop_en_srs_v1', tq: 'malpop_en_vibelab_v1',
+    vocSaved: 'malpop_en_vocab_saved_v1', vibeSaved: 'malpop_en_vibe_saved_v1'
+  };
+  var store = {
+    get: function (k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} },
+    remove: function (k) { try { window.localStorage.removeItem(k); } catch (e) {} }
+  };
+
+  var LANGS = ['ko', 'ja', 'zh', 'es', 'vi', 'th', 'fr', 'de', 'id', 'pt'];
+  var state = {
+    lang: 'ko', tab: 'pron', phon: true,
+    prFilter: 'all', prSel: 'pr-th-01',
+    patLevel: 'all', patQuery: '',
+    survCat: 'all', survQuery: '', survPage: 1,
+    vocCat: 'all', vocQuery: '', vocPage: 1, vocSaved: {},
+    vibeMode: 'slider', vibeCat: 'all', vibePage: 1, vibeSel: {}, vbSaved: {},
+    rizzGroup: 'all', rizzPage: 1,
+    dialRegion: 'all', dialOpen: null,
+    saved: {},
+    gsQuery: '',
+    quiz: { view: 'levels', level: null, qs: [], idx: 0, score: 0, answered: false, chosen: -1 }
+  };
+  var PAGE = 12;
+  var VOC_PAGE = 12;
+  var VB_PAGE = 10;
+  var RZ_PAGE = 12;
+
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function extend(a, b) { for (var k in b) if (Object.prototype.hasOwnProperty.call(b, k)) a[k] = b[k]; return a; }
+
+  /* ═══════════════ i18n ═══════════════ */
+  function t(key) {
+    var d = I18N[state.lang] || I18N.ko;
+    var v = d[key] != null ? d[key] : (I18N.ko[key] != null ? I18N.ko[key] : key);
+    return fmtCounts(v);
+  }
+  function fmt(key, vars) {
+    var s = t(key);
+    for (var k in vars) s = s.split('{' + k + '}').join(String(vars[k]).replace(/\B(?=(\d{3})+(?!\d))/g, ','));
+    return s;
+  }
+  function pickL(obj, base) {
+    if (!obj) return '';
+    var v = obj[base + '_' + state.lang];
+    if (v != null && v !== '') return v;
+    v = obj[base + '_ko'];
+    return v != null ? v : '';
+  }
+  function pick(localized) { return localized && localized[state.lang] != null ? localized[state.lang] : (localized ? localized.ko : ''); }
+
+  /* ═══════════════ Data access ═══════════════ */
+  function pronData() { return window.MALPOP_EN_PRON || { groups: [], items: [] }; }
+  function pronGroup(id) { var r = null; pronData().groups.forEach(function (g) { if (g.id === id) r = g; }); return r; }
+  function pronById(id) { var r = null; pronData().items.forEach(function (x) { if (x.id === id) r = x; }); return r; }
+
+  function survival() { return window.MALPOP_EN_SURVIVAL || { categories: [], items: [] }; }
+  function survCat(id) { var r = null; survival().categories.forEach(function (c) { if (c.id === id) r = c; }); return r; }
+
+  function regionalData() { return window.MALPOP_EN_REGIONAL || { regions: [], items: [] }; }
+  function regionalRegion(id) { var r = null; regionalData().regions.forEach(function (x) { if (x.id === id) r = x; }); return r; }
+  function regionLang(id) { return id === 'uk' ? 'en-GB' : id === 'aus' ? 'en-AU' : 'en-US'; }
+
+  function textbookData() { return window.MALPOP_EN_TEXTBOOK || { items: [] }; }
+
+  function vocabData() { return window.MALPOP_EN_VOCAB || { categories: [], items: [] }; }
+  function vocCat(id) { var r = null; vocabData().categories.forEach(function (c) { if (c.id === id) r = c; }); return r; }
+  function vocById(id) { var r = null; vocabData().items.forEach(function (x) { if (x.id === id) r = x; }); return r; }
+
+  function vibeData() { return window.MALPOP_EN_VIBE || { categories: [], items: [] }; }
+  function vibeCat(id) { var r = null; vibeData().categories.forEach(function (c) { if (c.id === id) r = c; }); return r; }
+  function vbById(id) { var r = null; vibeData().items.forEach(function (x) { if (x.id === id) r = x; }); return r; }
+
+  function rizzData() { return window.MALPOP_EN_RIZZ || { groups: [], items: [] }; }
+  function rizzGroup(id) { var r = null; rizzData().groups.forEach(function (g) { if (g.id === id) r = g; }); return r; }
+  function rzById(id) { var r = null; rizzData().items.forEach(function (x) { if (x.id === id) r = x; }); return r; }
+
+  function patternsData() { return window.MALPOP_EN_PATTERNS || { levels: [], items: [] }; }
+  function patLevel(id) { var r = null; patternsData().levels.forEach(function (x) { if (x.id === id) r = x; }); return r; }
+  function patById(id) { var r = null; patternsData().items.forEach(function (x) { if (x.id === id) r = x; }); return r; }
+
+  /* Live counts — every number shown in the UI is computed from the data files. */
+  function tierCount(list) { var n = 0; list.forEach(function (x) { if (x.tier === 'sample') n++; }); return n; }
+  function dataCounts() {
+    var pr = pronData().items, sv = survival().items, pt = patternsData().items, rg = regionalData().items, tb = textbookData().items;
+    var v = vocabData().items, vb = vibeData().items, rz = rizzData().items;
+    var lv = { beginner: 0, travel: 0, polite: 0 };
+    pt.forEach(function (x) { if (lv[x.level] != null) lv[x.level]++; });
+    return {
+      pron: pr.length,
+      pat: pt.length, patS: tierCount(pt), patP: pt.length - tierCount(pt),
+      patB: lv.beginner, patT: lv.travel, patE: lv.polite,
+      surv: sv.length, survS: tierCount(sv), survP: sv.length - tierCount(sv),
+      rg: rg.length, rgS: tierCount(rg), rgP: rg.length - tierCount(rg),
+      tb: tb.length, tbS: tierCount(tb), tbP: tb.length - tierCount(tb),
+      voc: v.length, vocS: tierCount(v), vocP: v.length - tierCount(v),
+      vb: vb.length, vbS: tierCount(vb), vbP: vb.length - tierCount(vb),
+      rz: rz.length, rzS: tierCount(rz), rzP: rz.length - tierCount(rz)
+    };
+  }
+  function fmtCounts(str) {
+    var c = dataCounts();
+    return String(str).replace(/\{(pron|patB|patT|patE|patS|patP|pat|survS|survP|surv|rgS|rgP|rg|tbS|tbP|tb|voc|vocS|vocP|vb|vbS|vbP|rz|rzS|rzP)\}/g, function (m, k) {
+      return c[k] != null ? String(c[k]).replace(/\B(?=(\d{3})+(?!\d))/g, ',') : m;
+    });
+  }
+
+  /* ═══════════════ TTS (Web Speech API — en-US / en-GB / en-AU, safe fallback) ═══════════════ */
+  var voiceCache = {};
+  function getVoices() {
+    try { return window.speechSynthesis.getVoices() || []; } catch (e) { return []; }
+  }
+  function voiceFor(lang) {
+    if (voiceCache[lang] !== undefined) return voiceCache[lang];
+    var vs = getVoices(), v = null;
+    if (!vs.length) return null;
+    var want = String(lang || 'en-US').toLowerCase().replace('_', '-');
+    var order = [want, 'en-us', 'en-gb', 'en-au', 'en'];
+    for (var i = 0; i < order.length && !v; i++) {
+      var pre = order[i];
+      for (var j = 0; j < vs.length && !v; j++) {
+        var vl = String(vs[j].lang || '').toLowerCase().replace('_', '-');
+        if (pre === 'en') { if (/^en/i.test(vl)) v = vs[j]; }
+        else if (vl === pre || vl.indexOf(pre) === 0) v = vs[j];
+      }
+    }
+    if (v) voiceCache[lang] = v;
+    return v;
+  }
+  if ('speechSynthesis' in window) {
+    try { window.speechSynthesis.addEventListener('voiceschanged', function () { voiceCache = {}; }); } catch (e) {}
+  }
+  function speak(text, rate, lang) {
+    rate = rate || 1;
+    lang = lang || 'en-US';
+    if (!('speechSynthesis' in window) || typeof window.SpeechSynthesisUtterance !== 'function') {
+      showToast(t('ttsUnsupported'));
+      return false;
+    }
+    try {
+      if (loop.active) stopLoop(true);
+      window.speechSynthesis.cancel();
+      var u = new window.SpeechSynthesisUtterance(String(text));
+      u.lang = lang;
+      u.rate = rate;
+      u.pitch = 1;
+      var v = voiceFor(lang);
+      if (v) u.voice = v;
+      u.onerror = function () {};
+      window.speechSynthesis.speak(u);
+      questStep('listen');
+      return true;
+    } catch (e) { return false; }
+  }
+  function pulse(btn) {
+    if (!btn) return;
+    btn.classList.add('is-playing');
+    window.setTimeout(function () { btn.classList.remove('is-playing'); }, 650);
+  }
+
+  /* ═══════════════ 🔁 3x loop (1.0x → 0.8x → 1.0x) ═══════════════ */
+  var loop = { active: false, btn: null, timers: [], token: 0, lang: 'en-US' };
+  function loopSupported() {
+    return ('speechSynthesis' in window) && typeof window.SpeechSynthesisUtterance === 'function';
+  }
+  function clearLoopTimers() {
+    for (var i = 0; i < loop.timers.length; i++) window.clearTimeout(loop.timers[i]);
+    loop.timers = [];
+  }
+  function resetLoopBtn() {
+    if (!loop.btn) return;
+    loop.btn.classList.remove('is-looping');
+    loop.btn.classList.remove('is-playing');
+    loop.btn.setAttribute('aria-label', t('loop3Aria'));
+    loop.btn = null;
+  }
+  function stopLoop(silent) {
+    loop.token++;
+    loop.active = false;
+    clearLoopTimers();
+    resetLoopBtn();
+    try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+  }
+  function speakRaw(text, rate, lang, onEnd) {
+    var u = new window.SpeechSynthesisUtterance(String(text));
+    u.lang = lang || 'en-US'; u.rate = rate; u.pitch = 1;
+    var v = voiceFor(u.lang);
+    if (v) u.voice = v;
+    var done = false;
+    function fin() { if (done) return; done = true; if (onEnd) onEnd(); }
+    u.onend = fin;
+    u.onerror = fin;
+    try { window.speechSynthesis.speak(u); } catch (e) { window.setTimeout(fin, 60); }
+  }
+  function speakLoop3(text, btn) {
+    if (loop.active && loop.btn === btn) { stopLoop(); return; }
+    stopLoop(true);
+    if (!loopSupported()) { showToast(t('ttsUnsupported')); return; }
+    var my = ++loop.token;
+    loop.active = true; loop.btn = btn;
+    btn.classList.add('is-looping');
+    btn.setAttribute('aria-label', t('loopStopAria'));
+    questStep('listen');
+    var rates = [1, 0.8, 1], i = 0;
+    function step() {
+      if (loop.token !== my) return;
+      if (i >= rates.length) {
+        loop.active = false;
+        btn.classList.remove('is-looping');
+        btn.classList.remove('is-playing');
+        btn.setAttribute('aria-label', t('loop3Aria'));
+        if (loop.btn === btn) loop.btn = null;
+        return;
+      }
+      var rate = rates[i++];
+      btn.classList.add('is-playing');
+      var adv = false, fb = null;
+      function next() {
+        if (adv || loop.token !== my) return;
+        adv = true;
+        if (fb) window.clearTimeout(fb);
+        btn.classList.remove('is-playing');
+        var wait = window.setTimeout(function () { if (loop.token === my) step(); }, 280);
+        loop.timers.push(wait);
+      }
+      speakRaw(text, rate, 'en-US', next);
+      var est = Math.min(12000, 900 + String(text).length * 230 / rate);
+      fb = window.setTimeout(next, est);
+      loop.timers.push(fb);
+    }
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+    step();
+  }
+
+  /* ═══════════════ dates ═══════════════ */
+  function dayStr(d) {
+    var y = d.getFullYear(), m = ('0' + (d.getMonth() + 1)).slice(-2), dd = ('0' + d.getDate()).slice(-2);
+    return y + '-' + m + '-' + dd;
+  }
+  function todayStr() { return dayStr(new Date()); }
+
+  /* ═══════════════ Streak ═══════════════ */
+  function updateStreakBadge() {
+    var q = questState || questLoad();
+    var badge = $('#streakBadge');
+    if (badge) badge.textContent = q.streak > 0 ? fmt('streakMany', { n: q.streak }) : t('streakOne');
+  }
+  function updateStreak() { updateStreakBadge(); }
+
+  /* ═══════════════ Pro entitlement ═══════════════ */
+  function isPro() {
+    try { var p = JSON.parse(store.get(LS.pro) || 'null'); return !!(p && p.pro); } catch (e) { return false; }
+  }
+  function updateProPill() {
+    var on = isPro();
+    var pill = $('#proTopBtn');
+    if (pill) { pill.classList.toggle('is-on', on); pill.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+    var qa = $('#qaToggleBtn');
+    if (qa) qa.textContent = on ? t('qaLock') : t('qaUnlock');
+  }
+  function setPro(on) {
+    if (on) store.set(LS.pro, JSON.stringify({ pro: true, plan: 'qa', checkedAt: Date.now() }));
+    else store.remove(LS.pro);
+    updateProPill();
+    renderPron();
+    renderPatterns();
+    renderSurv();
+    renderRegional();
+    renderTextbook();
+    renderVocab();
+    renderVibe();
+    if (!$('#proModal').hidden) updateProView();
+    refreshSrsButtons();
+  }
+
+  /* ═══════════════ Static i18n ═══════════════ */
+  function applyStaticI18n() {
+    $$('[data-i18n]').forEach(function (el) { el.textContent = t(el.getAttribute('data-i18n')); });
+    $$('[data-i18n-html]').forEach(function (el) { el.innerHTML = t(el.getAttribute('data-i18n-html')); });
+    $$('[data-i18n-ph]').forEach(function (el) { el.setAttribute('placeholder', t(el.getAttribute('data-i18n-ph'))); });
+    $$('[data-i18n-aria]').forEach(function (el) { el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria'))); });
+    $$('[data-i18n-title]').forEach(function (el) { el.setAttribute('title', t(el.getAttribute('data-i18n-title'))); });
+    $$('[data-i18n-alt]').forEach(function (el) { el.setAttribute('alt', t(el.getAttribute('data-i18n-alt'))); });
+  }
+  function setLang(l) {
+    if (LANGS.indexOf(l) === -1) l = 'ko';
+    state.lang = l;
+    store.set(LS.lang, l);
+    document.documentElement.lang = l;
+    $$('#langSwitch .lang-btn').forEach(function (b) {
+      var on = b.getAttribute('data-lang') === l;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    applyStaticI18n();
+    updateStreakBadge();
+    if (state.quiz.view !== 'levels') { state.quiz.view = 'levels'; state.quiz.level = null; }
+    renderTab(state.tab);
+    renderQuiz();
+    renderQuest();
+    if ($('#gSearchModal') && !$('#gSearchModal').hidden) gsRender();
+    if ($('#srsModal') && !$('#srsModal').hidden && srsSession) renderSrs();
+    if ($('#vibeLabModal') && !$('#vibeLabModal').hidden && tqState) renderTq();
+  }
+
+  /* ═══════════════ Tabs ═══════════════ */
+  var TAB_IDS = ['pron', 'vocab', 'vibe', 'patterns', 'survival', 'regional', 'textbook', 'quiz'];
+  function renderTab(tab) {
+    if (tab === 'pron') renderPron();
+    else if (tab === 'vocab') renderVocab();
+    else if (tab === 'vibe') renderVibe();
+    else if (tab === 'patterns') renderPatterns();
+    else if (tab === 'survival') renderSurv();
+    else if (tab === 'regional') renderRegional();
+    else if (tab === 'textbook') renderTextbook();
+    else if (tab === 'quiz') renderQuiz();
+  }
+  function selectTab(tab) {
+    if (TAB_IDS.indexOf(tab) === -1) tab = 'pron';
+    state.tab = tab;
+    $$('.mode-tab').forEach(function (b) {
+      var on = b.getAttribute('data-tab') === tab;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    TAB_IDS.forEach(function (id) {
+      var p = document.getElementById('panel-' + id);
+      if (p) p.hidden = (id !== tab);
+    });
+    renderTab(tab);
+  }
+
+  /* ═══════════════ PRONUNCIATION CHEAT SHEET (45) ═══════════════ */
+  function prFiltered() {
+    var items = pronData().items;
+    if (state.prFilter === 'all') return items;
+    return items.filter(function (x) { return x.g === state.prFilter; });
+  }
+  function renderPron() {
+    if (!$('#panel-pron')) return;
+    var pills = $('#prPills');
+    if (pills) {
+      var items = pronData().items;
+      var html = '<button class="pill' + (state.prFilter === 'all' ? ' is-active' : '') + '" type="button" data-pr-filter="all">' + esc(fmt('pronAll', { n: items.length })) + '</button>';
+      pronData().groups.forEach(function (g) {
+        var n = items.filter(function (x) { return x.g === g.id; }).length;
+        html += '<button class="pill pr-g-' + esc(g.id) + (state.prFilter === g.id ? ' is-active' : '') + '" type="button" data-pr-filter="' + esc(g.id) + '">' + esc(g.icon + ' ' + pickL(g, 'name')) + ' · ' + n + '</button>';
+      });
+      pills.innerHTML = html;
+    }
+    var list = prFiltered();
+    if (!list.some(function (x) { return x.id === state.prSel; })) state.prSel = list.length ? list[0].id : null;
+    renderPrDetail();
+    var grid = $('#prGrid');
+    if (grid) {
+      grid.innerHTML = list.map(function (it) {
+        var on = state.prSel === it.id;
+        var g = pronGroup(it.g);
+        return '<button class="py-tile pr-tile' + (on ? ' is-sel' : '') + '" type="button" data-pr="' + esc(it.id) + '" aria-pressed="' + on + '">' +
+          '<span class="pt-char pr-tile-head notranslate" lang="en" translate="no">' + esc(it.head.split(' · ')[0]) + '</span>' +
+          '<span class="pt-rom notranslate" translate="no">' + esc(g ? g.icon : '') + ' ' + esc(it.say.split(' · ')[0]) + '</span></button>';
+      }).join('');
+    }
+    var count = $('#prCount');
+    if (count) count.textContent = list.length === 1 ? t('pronCountOne') : fmt('pronCount', { n: list.length });
+  }
+  function renderPrDetail() {
+    var box = $('#prDetail');
+    if (!box) return;
+    var it = pronById(state.prSel);
+    if (!it) { box.innerHTML = ''; return; }
+    var g = pronGroup(it.g);
+    var ex = it.ex || [];
+    box.innerHTML =
+      '<div class="kd-main">' +
+        '<div class="kd-char kd-pr-ico" aria-hidden="true">' + esc(g ? g.icon : '🔤') + '</div>' +
+        '<div class="kd-info">' +
+          '<span class="kd-script">' + esc(g ? pickL(g, 'name') : '') + '</span>' +
+          '<div class="kd-rom notranslate" lang="en" translate="no">' + esc(it.head) + '</div>' +
+          '<div class="kd-pr-ipa notranslate" translate="no"><span class="kd-word-lbl">' + esc(t('pronIpa')) + '</span> ' + esc(it.ipa) + '</div>' +
+          '<div class="kd-word"><span class="kd-word-lbl">' + esc(t('pronSay')) + '</span> <b class="notranslate" translate="no">' + esc(it.say) + '</b></div>' +
+          '<div class="kd-acts">' +
+            '<button class="act act-primary" type="button" data-speak="' + esc(it.head.split(' · ')[0]) + '" data-lang="en-US" data-rate="1" data-pulse="1">🔊 ' + esc(t('listen')) + '</button>' +
+            '<button class="act act-soft" type="button" data-speak="' + esc(it.head.split(' · ')[0]) + '" data-lang="en-US" data-rate="0.8" data-pulse="1">🐢 ' + esc(t('slow')) + '</button>' +
+            '<button class="act act-loop" type="button" data-loop3="' + esc(it.head.split(' · ')[0]) + '" aria-label="' + esc(t('loop3Aria')) + '">' + esc(t('loop3')) + '</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="tip-box"><span class="tip-tag">' + esc(t('pronTip')) + '</span><p class="notranslate" lang="en" translate="no">' + esc(it.tip) + '</p></div>' +
+      '<div class="pr-ex-wrap"><div class="voc-ex-lbl">' + esc(t('pronEx')) + '</div>' +
+        ex.map(function (s) {
+          return '<div class="pr-ex-row">' +
+            '<span class="pr-ex-t notranslate" lang="en" translate="no">' + esc(s) + '</span>' +
+            '<button class="act act-primary pr-ex-act" type="button" data-speak="' + esc(s) + '" data-lang="en-US" data-rate="1" data-pulse="1" aria-label="' + esc(t('listen')) + '">🔊</button>' +
+            '<button class="act act-soft pr-ex-act" type="button" data-speak="' + esc(s) + '" data-lang="en-US" data-rate="0.8" data-pulse="1" aria-label="' + esc(t('slow')) + '">🐢</button>' +
+          '</div>';
+        }).join('') +
+      '</div>';
+  }
+
+  /* ═══════════════ Text normalization for search ═══════════════ */
+  function norm(s) {
+    s = String(s || '').toLowerCase();
+    try { s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); } catch (e) {}
+    var out = '';
+    for (var i = 0; i < s.length; i++) {
+      var ch = s.charAt(i);
+      if (/[\s、。・，,.!?！？「」『』（）()\-—–~〜:：;；"'“”‘’…·]/.test(ch)) continue;
+      out += ch;
+    }
+    return out;
+  }
+
+  /* ═══════════════ SURVIVAL (240) ═══════════════ */
+  function loadSaved() {
+    var arr = [];
+    try { arr = JSON.parse(store.get(LS.saved) || '[]') || []; } catch (e) {}
+    state.saved = {};
+    arr.forEach(function (id) { state.saved[id] = true; });
+  }
+  function saveSaved() {
+    var arr = [];
+    for (var k in state.saved) if (state.saved[k]) arr.push(k);
+    store.set(LS.saved, JSON.stringify(arr));
+  }
+  function savedCount() { var n = 0; for (var k in state.saved) if (state.saved[k]) n++; return n; }
+
+  function survFiltered() {
+    var items = survival().items;
+    var q = norm(state.survQuery);
+    return items.filter(function (it) {
+      if (state.survCat === 'saved') { if (!state.saved[it.id]) return false; }
+      else if (state.survCat !== 'all' && it.cat !== state.survCat) return false;
+      if (!q) return true;
+      var c = survCat(it.cat);
+      var hay = [it.en, it.tip, c ? pickL(c, 'name') : ''].join(' ');
+      return norm(hay).indexOf(q) !== -1 || norm(it.en).indexOf(q) !== -1;
+    });
+  }
+  function renderSurvPills() {
+    var box = $('#survPills');
+    if (!box) return;
+    var items = survival().items;
+    var html = '<button class="pill' + (state.survCat === 'all' ? ' is-active' : '') + '" type="button" data-surv-cat="all">' + esc(fmt('survAll', { n: items.length })) + '</button>';
+    survival().categories.forEach(function (c) {
+      var n = items.filter(function (it) { return it.cat === c.id; }).length;
+      html += '<button class="pill' + (state.survCat === c.id ? ' is-active' : '') + '" type="button" data-surv-cat="' + esc(c.id) + '">' + esc(c.icon) + ' ' + esc(pickL(c, 'name')) + ' · ' + n + '</button>';
+    });
+    html += '<button class="pill pill-saved' + (state.survCat === 'saved' ? ' is-active' : '') + '" type="button" data-surv-cat="saved">' + esc(fmt('survSaved', { n: savedCount() })) + '</button>';
+    box.innerHTML = html;
+  }
+  function renderSurvBanner() {
+    var el = $('#survBanner');
+    if (!el) return;
+    if (state.survCat === 'all' || state.survCat === 'saved') {
+      var txt = state.survCat === 'all' ? t('catAllDesc') : t('catSavedDesc');
+      el.hidden = false;
+      el.innerHTML = '<span class="cat-ico tint-sky">' + (state.survCat === 'all' ? '🧳' : '⭐') + '</span><div class="cat-txt"><b>' + esc(state.survCat === 'all' ? t('survTitle') : fmt('survSaved', { n: savedCount() })) + '</b><small>' + esc(txt) + '</small></div>';
+      el.className = 'cat-banner';
+      return;
+    }
+    var c = survCat(state.survCat);
+    if (!c) { el.hidden = true; return; }
+    var rows = survival().items.filter(function (it) { return it.cat === c.id; });
+    var s = rows.filter(function (it) { return it.tier === 'sample'; }).length;
+    el.hidden = false;
+    el.className = 'cat-banner';
+    el.innerHTML = '<span class="cat-ico tint-' + esc(c.tint || 'sand') + '">' + esc(c.icon) + '</span>' +
+      '<div class="cat-txt"><b>' + esc(pickL(c, 'name')) + '</b><small>' + esc(c.desc_en || '') + '</small></div>' +
+      '<span class="cat-free">' + rows.length + ' · ' + s + ' ' + esc(t('sample')) + '</span>';
+  }
+  function survCard(it) {
+    var locked = it.tier === 'pro' && !isPro();
+    var c = survCat(it.cat);
+    var on = !!state.saved[it.id];
+    return '<article class="card surv-card' + (locked ? ' is-locked' : '') + '" data-id="' + esc(it.id) + '">' +
+      '<div class="card-top">' +
+        '<span class="chip cat-chip">' + esc(c ? c.icon + ' ' + pickL(c, 'name') : '') + '</span>' +
+        (it.tier === 'sample'
+          ? '<span class="sample-badge">' + esc(t('sample')) + '</span>'
+          : '<span class="pro-badge">👑 ' + esc(t('pro')) + '</span>') +
+        '<button class="star-btn' + (on ? ' is-on' : '') + '" type="button" data-star="' + esc(it.id) + '" aria-pressed="' + on + '" aria-label="' + esc(on ? t('starAriaOn') : t('starAria')) + '">' + (on ? '★' : '☆') + '</button>' +
+      '</div>' +
+      '<div class="jp-row">' +
+        '<div class="jp-main">' +
+          '<div class="jp-big notranslate" lang="en" translate="no">' + esc(it.en) + '</div>' +
+        '</div>' +
+        '<button class="speak-big" type="button" data-speak="' + esc(it.en) + '" data-lang="en-US" data-rate="1" data-pulse="1" aria-label="Listen">🔊</button>' +
+      '</div>' +
+      '<div class="tip-box"><span class="tip-tag">' + esc(t('tipTag')) + '</span><p class="notranslate" lang="en" translate="no">' + esc(it.tip) + '</p></div>' +
+      '<div class="actions">' +
+        '<button class="act act-primary" type="button" data-speak="' + esc(it.en) + '" data-lang="en-US" data-rate="1" data-pulse="1">🔊 ' + esc(t('listen')) + '</button>' +
+        '<button class="act act-soft" type="button" data-speak="' + esc(it.en) + '" data-lang="en-US" data-rate="0.8" data-pulse="1">🐢 ' + esc(t('slow')) + '</button>' +
+        '<button class="act act-loop" type="button" data-loop3="' + esc(it.en) + '" aria-label="' + esc(t('loop3Aria')) + '">' + esc(t('loop3')) + '</button>' +
+        srsBtnHTML('s:' + it.id) +
+      '</div>' +
+      (locked ? '<button class="lock-row" type="button" data-pro="survival">' + esc(t('survLock')) + ' <span class="lock-arrow">›</span></button>' : '') +
+    '</article>';
+  }
+  function renderSurv() {
+    if (!$('#survList')) return;
+    renderSurvPills();
+    renderSurvBanner();
+    var list = survFiltered();
+    var box = $('#survList');
+    var empty = $('#survEmpty');
+    var more = $('#survMore');
+    var count = $('#survCount');
+    var hint = $('#survHint');
+    var all = survival().items;
+    var sCount = all.filter(function (x) { return x.tier === 'sample'; }).length;
+    if (hint) hint.textContent = fmt('metaHint', { s: sCount, p: all.length - sCount });
+    if (count) count.textContent = list.length === 1 ? t('survCountOne') : fmt('survCount', { n: list.length });
+    var inp = $('#survSearch');
+    if (inp && inp.value !== state.survQuery) inp.value = state.survQuery;
+    var clr = $('#survSearchClear');
+    if (clr) clr.hidden = !state.survQuery;
+    var show = list.slice(0, state.survPage * PAGE);
+    box.innerHTML = show.map(survCard).join('');
+    if (!list.length) {
+      empty.hidden = false;
+      empty.textContent = state.survCat === 'saved' && !state.survQuery.trim() ? t('survEmptySaved') : (state.survQuery.trim() ? t('survEmptySearch') : t('survEmptyCat'));
+    } else { empty.hidden = true; }
+    if (more) {
+      var left = list.length - show.length;
+      if (left > 0) { more.hidden = false; more.textContent = fmt('survMore', { n: left }); }
+      else more.hidden = true;
+    }
+  }
+
+  /* ═══════════════ US vs UK & REGIONAL (100) ═══════════════ */
+  function dialFiltered() {
+    var items = regionalData().items;
+    if (state.dialRegion === 'all') return items;
+    return items.filter(function (it) { return it.region === state.dialRegion; });
+  }
+  function regionShort(id) {
+    var r = regionalRegion(id);
+    if (!r) return id;
+    return pickL(r, 'name');
+  }
+  function renderDialPills() {
+    var box = $('#dialPills');
+    if (!box) return;
+    var items = regionalData().items;
+    var html = '<button class="pill' + (state.dialRegion === 'all' ? ' is-active' : '') + '" type="button" data-dial-region="all">' + esc(fmt('dialAll', { n: items.length })) + '</button>';
+    regionalData().regions.forEach(function (r) {
+      var n = items.filter(function (it) { return it.region === r.id; }).length;
+      html += '<button class="pill reg r-' + esc(r.id) + (state.dialRegion === r.id ? ' is-active' : '') + '" type="button" data-dial-region="' + esc(r.id) + '">' + esc(r.flag) + ' ' + esc(regionShort(r.id)) + ' · ' + n + '</button>';
+    });
+    box.innerHTML = html;
+  }
+  function renderDialBanner() {
+    var el = $('#dialBanner');
+    if (!el) return;
+    if (state.dialRegion === 'all') {
+      el.hidden = false; el.className = 'cat-banner';
+      el.innerHTML = '<span class="cat-ico tint-coral">🌍</span><div class="cat-txt"><b>' + esc(t('dialTitle')) + '</b><small>' + esc(t('dialSub')) + '</small></div>';
+      return;
+    }
+    var r = regionalRegion(state.dialRegion);
+    if (!r) { el.hidden = true; return; }
+    var n = regionalData().items.filter(function (it) { return it.region === r.id; }).length;
+    el.hidden = false; el.className = 'cat-banner';
+    el.innerHTML = '<span class="cat-ico tint-' + esc(r.tint || 'coral') + '">' + esc(r.flag) + '</span><div class="cat-txt"><b>' + esc(pickL(r, 'name')) + '</b><small>' + esc(r.desc_en || '') + '</small></div><span class="cat-free">' + n + '</span>';
+  }
+  function dialCard(it) {
+    var locked = it.tier === 'pro' && !isPro();
+    var open = state.dialOpen === it.id;
+    var reg = regionalRegion(it.region);
+    var rname = reg ? regionShort(it.region) : it.region;
+    var flag = reg ? reg.flag : '';
+    var la = '🇺🇸 US';
+    var lb = flag + ' ' + (reg ? pickL(reg, 'name') : rname);
+    var num = it.id.split('-').pop();
+    var lang = regionLang(it.region);
+    return '<article class="cmp-card dl-' + esc(it.region) + (open ? ' is-open' : '') + (locked ? ' is-locked' : '') + '" data-dial="' + esc(it.id) + '">' +
+      '<button class="cmp-head" type="button" data-dial-toggle="' + esc(it.id) + '" aria-expanded="' + open + '">' +
+        '<span class="cmp-head-main">' +
+          '<span class="cmp-tags"><span class="chip region-chip">' + esc(flag + ' ' + rname) + '</span><span class="cmp-num">#' + esc(num) + '</span>' +
+          (it.tier === 'sample' ? '<span class="sample-badge">' + esc(t('sample')) + '</span>' : '<span class="pro-badge">👑 ' + esc(t('pro')) + '</span>') + '</span>' +
+          '<span class="cmp-title">' + esc(it.scene) + '</span>' +
+          '<span class="cmp-preview notranslate" lang="en" translate="no">' + esc(it.other) + '</span>' +
+        '</span>' +
+        '<span class="cmp-chev" aria-hidden="true">▾</span>' +
+      '</button>' +
+      '<div class="cmp-body"' + (open ? '' : ' hidden') + '>' +
+        '<div class="cmp-row cmpr-a">' +
+          '<span class="cmp-region">' + esc(la) + '</span>' +
+          '<span class="cmp-phrase"><span class="cmp-jp notranslate" lang="en" translate="no">' + esc(it.us) + '</span></span>' +
+          '<button class="cmp-listen" type="button" data-speak="' + esc(it.us) + '" data-lang="en-US" data-rate="1" data-pulse="1" aria-label="Listen">🔊</button>' +
+        '</div>' +
+        '<div class="cmp-row cmpr-dial">' +
+          '<span class="cmp-region">' + esc(lb) + '</span>' +
+          '<span class="cmp-phrase"><span class="cmp-jp notranslate" lang="en" translate="no">' + esc(it.other) + '</span></span>' +
+          '<button class="cmp-listen" type="button" data-speak="' + esc(it.other) + '" data-lang="' + esc(lang) + '" data-rate="1" data-pulse="1" aria-label="Listen">🔊</button>' +
+        '</div>' +
+        '<div class="cmp-meaning"><span class="cmp-mean-lbl">' + esc(t('dialMeaning')) + '</span> <span class="notranslate" lang="en" translate="no">' + esc(it.note) + '</span></div>' +
+        '<div class="actions cmp-acts">' +
+          '<button class="act act-soft" type="button" data-speak="' + esc(it.us) + '" data-lang="en-US" data-rate="0.8" data-pulse="1">🐢 US 0.8x</button>' +
+          '<button class="act act-soft" type="button" data-speak="' + esc(it.other) + '" data-lang="' + esc(lang) + '" data-rate="0.8" data-pulse="1">🐢 ' + esc(flag) + ' 0.8x</button>' +
+          srsBtnHTML('rg:' + it.id) +
+        '</div>' +
+        (locked ? '<button class="lock-row cmp-lock" type="button" data-pro="regional">' + esc(t('survLock')) + ' <span class="lock-arrow">›</span></button>' : '') +
+      '</div>' +
+    '</article>';
+  }
+  function renderRegional() {
+    if (!$('#dialList')) return;
+    renderDialPills();
+    renderDialBanner();
+    var list = dialFiltered();
+    if (!state.dialOpen || !list.some(function (x) { return x.id === state.dialOpen; })) {
+      state.dialOpen = list.length ? list[0].id : null;
+    }
+    $('#dialList').innerHTML = list.map(dialCard).join('');
+    var empty = $('#dialEmpty');
+    if (empty) empty.hidden = list.length > 0;
+    var all = regionalData().items;
+    var s = all.filter(function (x) { return x.tier === 'sample'; }).length;
+    var count = $('#dialCount');
+    if (count) count.textContent = fmt('survCount', { n: list.length });
+    var hint = $('#dialHint');
+    if (hint) hint.textContent = fmt('metaHint', { s: s, p: all.length - s });
+  }
+
+  /* ═══════════════ TEXTBOOK VS REAL (60) ═══════════════ */
+  function tbCard(it) {
+    var locked = it.tier === 'pro' && !isPro();
+    return '<article class="card tb-card' + (locked ? ' is-locked' : '') + '" data-id="' + esc(it.id) + '">' +
+      '<div class="card-top">' +
+        '<span class="chip tb-num">#' + esc(it.id.split('-').pop()) + '</span>' +
+        '<span class="chip tb-scene">' + esc(it.scene) + '</span>' +
+        (it.tier === 'sample' ? '<span class="sample-badge">' + esc(t('sample')) + '</span>' : '<span class="pro-badge">👑 ' + esc(t('pro')) + '</span>') +
+      '</div>' +
+      '<div class="tb-row tb-textbook">' +
+        '<span class="tb-tag">📖 ' + esc(t('textbookTextbook')) + '</span>' +
+        '<div class="tb-phrase"><div class="tb-jp notranslate" lang="en" translate="no">' + esc(it.textbook) + '</div></div>' +
+        '<button class="cmp-listen" type="button" data-speak="' + esc(it.textbook) + '" data-lang="en-US" data-rate="1" data-pulse="1" aria-label="Listen textbook line">🔊</button>' +
+      '</div>' +
+      '<div class="tb-row tb-real">' +
+        '<span class="tb-tag">🧑 ' + esc(t('textbookReal')) + '</span>' +
+        '<div class="tb-phrase"><div class="tb-jp notranslate" lang="en" translate="no">' + esc(it.real) + '</div></div>' +
+        '<button class="cmp-listen" type="button" data-speak="' + esc(it.real) + '" data-lang="en-US" data-rate="1" data-pulse="1" aria-label="Listen real line">🔊</button>' +
+      '</div>' +
+      '<div class="tip-box"><span class="tip-tag">' + esc(t('noteTag')) + '</span><p class="notranslate" lang="en" translate="no">' + esc(it.note) + '</p></div>' +
+      '<div class="actions">' +
+        '<button class="act act-soft" type="button" data-speak="' + esc(it.textbook) + '" data-lang="en-US" data-rate="0.8" data-pulse="1">🐢 0.8x</button>' +
+        '<button class="act act-loop" type="button" data-loop3="' + esc(it.real) + '" aria-label="' + esc(t('loop3Aria')) + '">' + esc(t('loop3')) + '</button>' +
+        srsBtnHTML('tb:' + it.id) +
+      '</div>' +
+      (locked ? '<button class="lock-row" type="button" data-pro="textbook">' + esc(t('survLock')) + ' <span class="lock-arrow">›</span></button>' : '') +
+    '</article>';
+  }
+  function renderTextbook() {
+    if (!$('#textbookList')) return;
+    var list = textbookData().items;
+    $('#textbookList').innerHTML = list.map(tbCard).join('');
+    var s = list.filter(function (x) { return x.tier === 'sample'; }).length;
+    var hint = $('#textbookHint');
+    if (hint) hint.textContent = fmt('metaHint', { s: s, p: list.length - s });
+    var count = $('#textbookCount');
+    if (count) count.textContent = fmt('survCount', { n: list.length });
+  }
+
+  /* ═══════════════ CORE PATTERNS (300) ═══════════════ */
+  function formulaHtml(f) {
+    return esc(f).replace(/\[([^\]]+)\]/g, '<span class="slot">[$1]</span>');
+  }
+  function patFiltered() {
+    var items = patternsData().items;
+    var q = norm(state.patQuery);
+    return items.filter(function (it) {
+      if (state.patLevel !== 'all' && it.level !== state.patLevel) return false;
+      if (!q) return true;
+      var lv = patLevel(it.level);
+      var parts = [it.formula, it.slot, it.nuance, lv ? pickL(lv, 'name') : ''];
+      (it.ex || []).forEach(function (e) { parts.push(e.h, e.n); });
+      return norm(parts.join(' ')).indexOf(q) !== -1;
+    });
+  }
+  function renderPatPills() {
+    var box = $('#patPills');
+    if (!box) return;
+    var items = patternsData().items;
+    var html = '<button class="pill' + (state.patLevel === 'all' ? ' is-active' : '') + '" type="button" data-pat-level="all">' + esc(fmt('patPillAll', { n: items.length })) + '</button>';
+    patternsData().levels.forEach(function (lv) {
+      var n = items.filter(function (it) { return it.level === lv.id; }).length;
+      html += '<button class="pill' + (state.patLevel === lv.id ? ' is-active' : '') + '" type="button" data-pat-level="' + esc(lv.id) + '">' + esc(lv.icon) + ' ' + esc(pickL(lv, 'name')) + ' · ' + n + '</button>';
+    });
+    box.innerHTML = html;
+  }
+  function renderPatBanner() {
+    var el = $('#patBanner');
+    if (!el) return;
+    if (state.patLevel === 'all') {
+      el.hidden = false; el.className = 'cat-banner';
+      el.innerHTML = '<span class="cat-ico tint-coral">🧩</span><div class="cat-txt"><b>' + esc(t('patTitle')) + '</b><small>' + esc(t('patAllDesc')) + '</small></div>';
+      return;
+    }
+    var lv = patLevel(state.patLevel);
+    if (!lv) { el.hidden = true; return; }
+    var rows = patternsData().items.filter(function (it) { return it.level === lv.id; });
+    var s = rows.filter(function (it) { return it.tier === 'sample'; }).length;
+    el.hidden = false; el.className = 'cat-banner';
+    el.innerHTML = '<span class="cat-ico tint-' + esc(lv.tint || 'sand') + '">' + esc(lv.icon) + '</span>' +
+      '<div class="cat-txt"><b>' + esc(pickL(lv, 'name')) + '</b><small>' + esc(lv.desc_en || '') + '</small></div>' +
+      '<span class="cat-free">' + rows.length + ' · ' + s + ' ' + esc(t('sample')) + '</span>';
+  }
+  function patExHtml(ex, idx, pid) {
+    return '<div class="pat-ex">' +
+      '<div class="pat-ex-h notranslate" lang="en" translate="no">' + esc(ex.h) + '</div>' +
+      '<div class="pat-ex-t"><span class="notranslate" lang="en" translate="no">' + esc(ex.n) + '</span></div>' +
+      '<div class="pat-ex-acts">' +
+        '<button class="act act-primary" type="button" data-speak="' + esc(ex.h) + '" data-lang="en-US" data-rate="1" data-pulse="1">🔊 ' + esc(t('listen')) + '</button>' +
+        '<button class="act act-soft" type="button" data-speak="' + esc(ex.h) + '" data-lang="en-US" data-rate="0.8" data-pulse="1">🐢 ' + esc(t('slow')) + '</button>' +
+        '<button class="act act-loop" type="button" data-loop3="' + esc(ex.h) + '" aria-label="' + esc(t('loop3Aria')) + '">' + esc(t('loop3')) + '</button>' +
+        srsBtnHTML('p:' + pid + ':' + idx) +
+      '</div>' +
+    '</div>';
+  }
+  function patCard(it) {
+    var locked = it.tier === 'pro' && !isPro();
+    var lv = patLevel(it.level);
+    var num = it.id.split('-').pop();
+    return '<article class="card pat-card' + (locked ? ' is-locked' : '') + '" data-id="' + esc(it.id) + '">' +
+      '<div class="pat-top">' +
+        '<span class="chip pat-lv">' + esc(lv ? lv.icon + ' ' + pickL(lv, 'name') : it.level) + '</span>' +
+        '<span class="chip pat-num">#' + esc(num) + '</span>' +
+        (it.tier === 'sample' ? '<span class="sample-badge">' + esc(t('sample')) + '</span>' : '<span class="pro-badge">👑 ' + esc(t('pro')) + '</span>') +
+      '</div>' +
+      '<div class="pat-formula notranslate" lang="en" translate="no">' + formulaHtml(it.formula) + '</div>' +
+      '<div class="pat-slot"><span class="pat-slot-lbl">' + esc(t('patSlotTag')) + '</span><p class="notranslate" lang="en" translate="no">' + esc(it.slot) + '</p></div>' +
+      '<div class="tip-box"><span class="tip-tag">' + esc(t('patNuanceTag')) + '</span><p class="notranslate" lang="en" translate="no">' + esc(it.nuance) + '</p></div>' +
+      '<div class="pat-exs">' + (it.ex || []).map(function (e, i) { return patExHtml(e, i, it.id); }).join('') + '</div>' +
+      (locked ? '<button class="lock-row" type="button" data-pro="patterns">' + esc(t('survLock')) + ' <span class="lock-arrow">›</span></button>' : '') +
+    '</article>';
+  }
+  function renderPatterns() {
+    if (!$('#patList')) return;
+    renderPatPills();
+    renderPatBanner();
+    var list = patFiltered();
+    var all = patternsData().items;
+    var sCount = all.filter(function (x) { return x.tier === 'sample'; }).length;
+    var count = $('#patCount');
+    if (count) count.textContent = list.length === 1 ? t('patCountOne') : fmt('patCount', { n: list.length });
+    var hint = $('#patHint');
+    if (hint) hint.textContent = fmt('metaHint', { s: sCount, p: all.length - sCount });
+    var inp = $('#patSearch');
+    if (inp && inp.value !== state.patQuery) inp.value = state.patQuery;
+    var clr = $('#patSearchClear');
+    if (clr) clr.hidden = !state.patQuery;
+    $('#patList').innerHTML = list.map(patCard).join('');
+    var empty = $('#patEmpty');
+    if (empty) { empty.hidden = list.length > 0; empty.textContent = t('patEmptySearch'); }
+  }
+
+  /* ═══════════════ VOCAB (500) ═══════════════ */
+  function loadVocSaved() {
+    var arr = [];
+    try { arr = JSON.parse(store.get(LS.vocSaved) || '[]') || []; } catch (e) {}
+    state.vocSaved = {};
+    arr.forEach(function (id) { state.vocSaved[id] = true; });
+  }
+  function saveVocSaved() {
+    var arr = [];
+    for (var k in state.vocSaved) if (state.vocSaved[k]) arr.push(k);
+    store.set(LS.vocSaved, JSON.stringify(arr));
+  }
+  function vocSavedCount() { var n = 0; for (var k in state.vocSaved) if (state.vocSaved[k]) n++; return n; }
+  function loadVbSaved() {
+    var arr = [];
+    try { arr = JSON.parse(store.get(LS.vibeSaved) || '[]') || []; } catch (e) {}
+    state.vbSaved = {};
+    arr.forEach(function (id) { state.vbSaved[id] = true; });
+  }
+  function saveVbSaved() {
+    var arr = [];
+    for (var k in state.vbSaved) if (state.vbSaved[k]) arr.push(k);
+    store.set(LS.vibeSaved, JSON.stringify(arr));
+  }
+  function vbSavedCount() { var n = 0; for (var k in state.vbSaved) if (state.vbSaved[k]) n++; return n; }
+
+  function vocMeaning(it) { return pickL(it, 'm'); }
+  function vocFiltered() {
+    var items = vocabData().items, q = norm(state.vocQuery);
+    return items.filter(function (it) {
+      if (state.vocCat === 'saved') { if (!state.vocSaved[it.id]) return false; }
+      else if (state.vocCat !== 'all' && it.cat !== state.vocCat) return false;
+      if (!q) return true;
+      var c = vocCat(it.cat);
+      var hay = [it.w, it.say, it.tip, it.ex, vocMeaning(it), c ? pickL(c, 'name') : ''].join(' ');
+      return norm(hay).indexOf(q) !== -1;
+    });
+  }
+  function renderVocPills() {
+    var box = $('#vocPills');
+    if (!box) return;
+    var items = vocabData().items;
+    var html = '<button class="pill' + (state.vocCat === 'all' ? ' is-active' : '') + '" type="button" data-voc-cat="all">' + esc(fmt('vocAll', { n: items.length })) + '</button>';
+    vocabData().categories.forEach(function (c) {
+      var n = items.filter(function (it) { return it.cat === c.id; }).length;
+      html += '<button class="pill' + (state.vocCat === c.id ? ' is-active' : '') + '" type="button" data-voc-cat="' + esc(c.id) + '">' + esc(c.icon + ' ' + pickL(c, 'name')) + ' · ' + n + '</button>';
+    });
+    html += '<button class="pill pill-saved' + (state.vocCat === 'saved' ? ' is-active' : '') + '" type="button" data-voc-cat="saved">' + esc(fmt('vocSaved', { n: vocSavedCount() })) + '</button>';
+    box.innerHTML = html;
+  }
+  function renderVocBanner() {
+    var el = $('#vocBanner');
+    if (!el) return;
+    if (state.vocCat === 'all' || state.vocCat === 'saved') {
+      var txt = state.vocCat === 'all' ? t('vocSub') : t('catSavedDesc');
+      el.hidden = false; el.className = 'cat-banner';
+      el.innerHTML = '<span class="cat-ico tint-coral">' + (state.vocCat === 'all' ? '📚' : '⭐') + '</span><div class="cat-txt"><b>' + esc(state.vocCat === 'all' ? t('vocTitle') : t('vocSaved').replace('{n}', vocSavedCount())) + '</b><small>' + esc(txt) + '</small></div>';
+      return;
+    }
+    var c = vocCat(state.vocCat);
+    if (!c) { el.hidden = true; return; }
+    var rows = vocabData().items.filter(function (it) { return it.cat === c.id; });
+    var s = rows.filter(function (it) { return it.tier === 'sample'; }).length;
+    el.hidden = false; el.className = 'cat-banner';
+    el.innerHTML = '<span class="cat-ico tint-' + esc(c.tint || 'sand') + '">' + esc(c.icon) + '</span><div class="cat-txt"><b>' + esc(pickL(c, 'name')) + '</b><small>' + esc(c.desc_en || '') + '</small></div><span class="cat-free">' + rows.length + ' · ' + s + ' ' + esc(t('sample')) + '</span>';
+  }
+  function vocCard(it) {
+    var locked = it.tier === 'pro' && !isPro();
+    var c = vocCat(it.cat);
+    var on = !!state.vocSaved[it.id];
+    return '<article class="card voc-card' + (locked ? ' is-locked' : '') + '" data-id="' + esc(it.id) + '">' +
+      '<div class="card-top">' +
+        '<span class="chip cat-chip">' + esc(c ? c.icon + ' ' + pickL(c, 'name') : '') + '</span>' +
+        (it.tier === 'sample'
+          ? '<span class="sample-badge">' + esc(t('sample')) + '</span>'
+          : '<span class="pro-badge">👑 ' + esc(t('pro')) + '</span>') +
+        '<button class="star-btn' + (on ? ' is-on' : '') + '" type="button" data-voc-star="' + esc(it.id) + '" aria-pressed="' + on + '" aria-label="' + esc(on ? t('starAriaOn') : t('starAria')) + '">' + (on ? '★' : '☆') + '</button>' +
+      '</div>' +
+      '<div class="jp-row">' +
+        '<div class="jp-main">' +
+          '<div class="jp-big notranslate" lang="en" translate="no">' + esc(it.w) + ' <span class="voc-pos">' + esc(it.pos) + '</span></div>' +
+          '<div class="phonetic notranslate" translate="no">' + esc(it.say) + '</div>' +
+        '</div>' +
+        '<button class="speak-big" type="button" data-speak="' + esc(it.w) + '" data-lang="en-US" data-rate="1" data-pulse="1" aria-label="Listen">🔊</button>' +
+      '</div>' +
+      '<div class="meaning notranslate" translate="no">' + esc(vocMeaning(it)) + '</div>' +
+      '<div class="tip-box"><span class="tip-tag">' + esc(t('tipTag')) + '</span><p class="notranslate" lang="en" translate="no">' + esc(it.tip) + '</p></div>' +
+      '<div class="voc-ex">' +
+        '<div class="voc-ex-lbl">' + esc(t('vocExLabel')) + '</div>' +
+        '<div class="pat-ex-h notranslate" lang="en" translate="no">' + esc(it.ex) + '</div>' +
+        '<div class="actions">' +
+          '<button class="act act-primary" type="button" data-speak="' + esc(it.ex) + '" data-lang="en-US" data-rate="1" data-pulse="1">🔊 ' + esc(t('listen')) + '</button>' +
+          '<button class="act act-soft" type="button" data-speak="' + esc(it.ex) + '" data-lang="en-US" data-rate="0.8" data-pulse="1">🐢 ' + esc(t('slow')) + '</button>' +
+          '<button class="act act-loop" type="button" data-loop3="' + esc(it.ex) + '" aria-label="' + esc(t('loop3Aria')) + '">' + esc(t('loop3')) + '</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="actions">' + srsBtnHTML('v:' + it.id) + '</div>' +
+      (locked ? '<button class="lock-row" type="button" data-pro="vocab">' + esc(t('survLock')) + ' <span class="lock-arrow">›</span></button>' : '') +
+    '</article>';
+  }
+  function renderVocab() {
+    if (!$('#vocList')) return;
+    renderVocPills();
+    renderVocBanner();
+    var list = vocFiltered();
+    var box = $('#vocList'), empty = $('#vocEmpty'), more = $('#vocMore'), count = $('#vocCount'), hint = $('#vocHint');
+    var all = vocabData().items, sCount = tierCount(all);
+    if (hint) hint.textContent = fmt('metaHint', { s: sCount, p: all.length - sCount });
+    if (count) count.textContent = list.length === 1 ? t('vocCountOne') : fmt('vocCount', { n: list.length });
+    var clr = $('#vocSearchClear');
+    if (state.vocQuery.trim()) {
+      var inp = $('#vocSearch');
+      if (inp && inp.value !== state.vocQuery) inp.value = state.vocQuery;
+      if (clr) clr.hidden = false;
+    } else if (clr && document.activeElement !== $('#vocSearch')) { clr.hidden = true; }
+    var show = list.slice(0, state.vocPage * VOC_PAGE);
+    box.innerHTML = show.map(vocCard).join('');
+    if (!list.length) {
+      empty.hidden = false;
+      empty.textContent = state.vocCat === 'saved' && !state.vocQuery.trim() ? t('vocEmptySaved') : state.vocQuery.trim() ? t('vocEmptySearch') : t('vocEmptyCat');
+    } else { empty.hidden = true; }
+    if (more) {
+      var left = list.length - show.length;
+      if (left > 0) { more.hidden = false; more.textContent = fmt('survMore', { n: left }); }
+      else more.hidden = true;
+    }
+  }
+
+  /* ═══════════════ VIBE SLIDER (50) + RIZZ (30) ═══════════════ */
+  function vbFiltered() {
+    var items = vibeData().items;
+    if (state.vibeCat === 'all') return items;
+    if (state.vibeCat === 'saved') return items.filter(function (it) { return !!state.vbSaved[it.id]; });
+    return items.filter(function (it) { return it.cat === state.vibeCat; });
+  }
+  function renderVibe() {
+    if (!$('#panel-vibe')) return;
+    var isRizz = state.vibeMode === 'rizz';
+    $$('#vibeSeg .seg-btn').forEach(function (b) {
+      var on = b.getAttribute('data-vibe-mode') === state.vibeMode;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    var titleEl = $('#vibeTitleEl'), subEl = $('#vibeSubEl');
+    if (titleEl) titleEl.textContent = isRizz ? t('rizzTitle') : t('vibeTitle');
+    if (subEl) subEl.textContent = isRizz ? t('rizzSub') : t('vibeSub');
+    var sw = $('#vibeSliderWrap'), rw = $('#rizzWrap');
+    if (sw) sw.hidden = isRizz;
+    if (rw) rw.hidden = !isRizz;
+    if (isRizz) renderRizz(); else renderVibeSlider();
+  }
+  function renderVibePills() {
+    var box = $('#vibePills');
+    if (!box) return;
+    var items = vibeData().items;
+    var html = '<button class="pill' + (state.vibeCat === 'all' ? ' is-active' : '') + '" type="button" data-vb-cat="all">' + esc(fmt('survAll', { n: items.length })) + '</button>';
+    vibeData().categories.forEach(function (c) {
+      var n = items.filter(function (it) { return it.cat === c.id; }).length;
+      html += '<button class="pill' + (state.vibeCat === c.id ? ' is-active' : '') + '" type="button" data-vb-cat="' + esc(c.id) + '">' + esc(c.icon + ' ' + pickL(c, 'name')) + ' · ' + n + '</button>';
+    });
+    html += '<button class="pill pill-saved' + (state.vibeCat === 'saved' ? ' is-active' : '') + '" type="button" data-vb-cat="saved">' + esc(fmt('survSaved', { n: vbSavedCount() })) + '</button>';
+    box.innerHTML = html;
+  }
+  function renderVibeBanner() {
+    var el = $('#vibeBanner');
+    if (!el) return;
+    if (state.vibeCat === 'all' || state.vibeCat === 'saved') {
+      var txt = state.vibeCat === 'all' ? t('vibeSub') : t('catSavedDesc');
+      el.hidden = false; el.className = 'cat-banner';
+      el.innerHTML = '<span class="cat-ico tint-coral">' + (state.vibeCat === 'all' ? '🌡️' : '⭐') + '</span><div class="cat-txt"><b>' + esc(state.vibeCat === 'all' ? t('vibeTitle') : t('survSaved').replace('{n}', vbSavedCount())) + '</b><small>' + esc(txt) + '</small></div>';
+      return;
+    }
+    var c = vibeCat(state.vibeCat);
+    if (!c) { el.hidden = true; return; }
+    var rows = vibeData().items.filter(function (it) { return it.cat === c.id; });
+    var s = rows.filter(function (it) { return it.tier === 'sample'; }).length;
+    el.hidden = false; el.className = 'cat-banner';
+    el.innerHTML = '<span class="cat-ico tint-' + esc(c.tint || 'coral') + '">' + esc(c.icon) + '</span><div class="cat-txt"><b>' + esc(pickL(c, 'name')) + '</b><small>' + esc(t('vibeSub')) + '</small></div><span class="cat-free">' + rows.length + ' · ' + s + ' ' + esc(t('sample')) + '</span>';
+  }
+  function vbLvKey(lv) { return lv === 0 ? 'vibeLvCasual' : lv === 1 ? 'vibeLvPolite' : 'vibeLvFormal'; }
+  function vbStage(it, lv) {
+    var L = it.levels[lv] || it.levels[1];
+    return '<div class="vb-lv-tag">' + esc(t(vbLvKey(lv))) + '</div>' +
+      '<div class="vb-jp notranslate" lang="en" translate="no">' + esc(L.t) + '</div>' +
+      '<div class="tip-box"><span class="tip-tag">' + esc(t('vibeTag')) + '</span><p class="notranslate" lang="en" translate="no">' + esc(L.note) + '</p></div>' +
+      '<div class="actions">' +
+        '<button class="act act-primary" type="button" data-speak="' + esc(L.t) + '" data-lang="en-US" data-rate="1" data-pulse="1">🔊 ' + esc(t('listen')) + '</button>' +
+        '<button class="act act-soft" type="button" data-speak="' + esc(L.t) + '" data-lang="en-US" data-rate="0.8" data-pulse="1">🐢 ' + esc(t('slow')) + '</button>' +
+        '<button class="act act-loop" type="button" data-loop3="' + esc(L.t) + '" aria-label="' + esc(t('loop3Aria')) + '">' + esc(t('loop3')) + '</button>' +
+      '</div>';
+  }
+  function vibeCard(it) {
+    var locked = it.tier === 'pro' && !isPro();
+    var c = vibeCat(it.cat);
+    var lv = state.vibeSel[it.id];
+    if (lv !== 0 && lv !== 1 && lv !== 2) lv = 1;
+    var on = !!state.vbSaved[it.id];
+    var num = it.id.split('-').pop();
+    var stops = [0, 1, 2].map(function (i) {
+      var onLv = i === lv;
+      return '<button class="vb-stop vb-s' + i + (onLv ? ' is-active' : '') + '" type="button" data-vb-set="' + esc(it.id) + '" data-vb-lv="' + i + '" aria-pressed="' + onLv + '">' +
+        '<span class="vbs-name">' + esc(t(vbLvKey(i))) + '</span>' +
+        '<span class="vbs-sub">' + esc(t(i === 0 ? 'vibeLvCasualSub' : i === 1 ? 'vibeLvPoliteSub' : 'vibeLvFormalSub')) + '</span></button>';
+    }).join('');
+    return '<article class="card vb-card vb-lv' + lv + (locked ? ' is-locked' : '') + '" data-id="' + esc(it.id) + '">' +
+      '<div class="card-top">' +
+        '<span class="chip cat-chip">' + esc(c ? c.icon + ' ' + pickL(c, 'name') : '') + '</span>' +
+        '<span class="chip pat-num">#' + esc(num) + '</span>' +
+        (it.tier === 'sample'
+          ? '<span class="sample-badge">' + esc(t('sample')) + '</span>'
+          : '<span class="pro-badge">👑 ' + esc(t('pro')) + '</span>') +
+        '<button class="star-btn' + (on ? ' is-on' : '') + '" type="button" data-vb-star="' + esc(it.id) + '" aria-pressed="' + on + '" aria-label="' + esc(on ? t('starAriaOn') : t('starAria')) + '">' + (on ? '★' : '☆') + '</button>' +
+      '</div>' +
+      '<div class="vb-scene notranslate" lang="en" translate="no">' + esc(it.scene) + '</div>' +
+      '<div class="vb-slider-row"><input class="vb-range" type="range" min="0" max="2" step="1" value="' + lv + '" data-vb-range="' + esc(it.id) + '" aria-label="' + esc(t('vibeSliderAria')) + '" aria-valuetext="' + esc(t(vbLvKey(lv))) + '"></div>' +
+      '<div class="vb-stops">' + stops + '</div>' +
+      '<div class="vb-stage">' + vbStage(it, lv) + '</div>' +
+      '<div class="actions">' + srsBtnHTML('vb:' + it.id) + '</div>' +
+      (locked ? '<button class="lock-row" type="button" data-pro="vibe">' + esc(t('survLock')) + ' <span class="lock-arrow">›</span></button>' : '') +
+    '</article>';
+  }
+  function updateVibeCard(id) {
+    var card = document.querySelector('.vb-card[data-id="' + id + '"]');
+    if (!card) return;
+    var it = vbById(id);
+    if (!it) return;
+    var lv = state.vibeSel[id];
+    if (lv !== 0 && lv !== 1 && lv !== 2) lv = 1;
+    card.classList.remove('vb-lv0', 'vb-lv1', 'vb-lv2');
+    card.classList.add('vb-lv' + lv);
+    $$('.vb-stop', card).forEach(function (b) {
+      var on = parseInt(b.getAttribute('data-vb-lv'), 10) === lv;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    var rng = $('.vb-range', card);
+    if (rng) { rng.value = lv; rng.setAttribute('aria-valuetext', t(vbLvKey(lv))); }
+    var stage = $('.vb-stage', card);
+    if (stage) stage.innerHTML = vbStage(it, lv);
+  }
+  function renderVibeSlider() {
+    if (!$('#vibeList')) return;
+    renderVibePills();
+    renderVibeBanner();
+    var list = vbFiltered();
+    var box = $('#vibeList'), empty = $('#vibeEmpty'), more = $('#vibeMore'), count = $('#vibeCount'), hint = $('#vibeHint');
+    var all = vibeData().items, sCount = tierCount(all);
+    if (hint) hint.textContent = fmt('metaHint', { s: sCount, p: all.length - sCount });
+    if (count) count.textContent = list.length === 1 ? t('vibeCountOne') : fmt('vibeCount', { n: list.length });
+    var show = list.slice(0, state.vibePage * VB_PAGE);
+    box.innerHTML = show.map(vibeCard).join('');
+    if (!list.length) { empty.hidden = false; empty.textContent = state.vibeCat === 'saved' ? t('survEmptySaved') : t('vibeEmpty'); }
+    else empty.hidden = true;
+    if (more) {
+      var left = list.length - show.length;
+      if (left > 0) { more.hidden = false; more.textContent = fmt('survMore', { n: left }); }
+      else more.hidden = true;
+    }
+  }
+  function rizzFiltered() {
+    var items = rizzData().items;
+    if (state.rizzGroup === 'all') return items;
+    if (state.rizzGroup === 'saved') return items.filter(function (it) { return !!state.vbSaved[it.id]; });
+    return items.filter(function (it) { return it.group === state.rizzGroup; });
+  }
+  function renderRizzPills() {
+    var box = $('#rizzPills');
+    if (!box) return;
+    var items = rizzData().items;
+    var html = '<button class="pill' + (state.rizzGroup === 'all' ? ' is-active' : '') + '" type="button" data-rizz-group="all">' + esc(fmt('rizzAll', { n: items.length })) + '</button>';
+    rizzData().groups.forEach(function (g) {
+      var n = items.filter(function (it) { return it.group === g.id; }).length;
+      html += '<button class="pill' + (state.rizzGroup === g.id ? ' is-active' : '') + '" type="button" data-rizz-group="' + esc(g.id) + '">' + esc(g.icon + ' ' + pickL(g, 'name')) + ' · ' + n + '</button>';
+    });
+    html += '<button class="pill pill-saved' + (state.rizzGroup === 'saved' ? ' is-active' : '') + '" type="button" data-rizz-group="saved">' + esc(fmt('rizzSaved', { n: vbSavedCount() })) + '</button>';
+    box.innerHTML = html;
+  }
+  function renderRizzBanner() {
+    var el = $('#rizzBanner');
+    if (!el) return;
+    if (state.rizzGroup === 'all' || state.rizzGroup === 'saved') {
+      var txt = state.rizzGroup === 'all' ? t('rizzSub') : t('catSavedDesc');
+      el.hidden = false; el.className = 'cat-banner';
+      el.innerHTML = '<span class="cat-ico tint-pink">' + (state.rizzGroup === 'all' ? '💘' : '⭐') + '</span><div class="cat-txt"><b>' + esc(state.rizzGroup === 'all' ? t('rizzTitle') : t('rizzSaved').replace('{n}', vbSavedCount())) + '</b><small>' + esc(txt) + '</small></div>';
+      return;
+    }
+    var g = rizzGroup(state.rizzGroup);
+    if (!g) { el.hidden = true; return; }
+    var rows = rizzData().items.filter(function (it) { return it.group === g.id; });
+    var s = rows.filter(function (it) { return it.tier === 'sample'; }).length;
+    el.hidden = false; el.className = 'cat-banner';
+    el.innerHTML = '<span class="cat-ico tint-' + esc(g.tint || 'pink') + '">' + esc(g.icon) + '</span><div class="cat-txt"><b>' + esc(pickL(g, 'name')) + '</b><small>' + esc(g.desc_en || '') + '</small></div><span class="cat-free">' + rows.length + ' · ' + s + ' ' + esc(t('sample')) + '</span>';
+  }
+  function rizzCard(it) {
+    var locked = it.tier === 'pro' && !isPro();
+    var g = rizzGroup(it.group);
+    var on = !!state.vbSaved[it.id];
+    var num = it.id.split('-').pop();
+    return '<article class="card rz-card' + (locked ? ' is-locked' : '') + '" data-id="' + esc(it.id) + '">' +
+      '<div class="card-top">' +
+        '<span class="chip rz-group-chip">' + esc(g ? g.icon + ' ' + pickL(g, 'name') : '') + '</span>' +
+        '<span class="chip pat-num">#' + esc(num) + '</span>' +
+        (it.tier === 'sample'
+          ? '<span class="sample-badge">' + esc(t('sample')) + '</span>'
+          : '<span class="pro-badge">👑 ' + esc(t('pro')) + '</span>') +
+        '<button class="star-btn' + (on ? ' is-on' : '') + '" type="button" data-vb-star="' + esc(it.id) + '" aria-pressed="' + on + '" aria-label="' + esc(on ? t('starAriaOn') : t('starAria')) + '">' + (on ? '★' : '☆') + '</button>' +
+      '</div>' +
+      '<div class="jp-row">' +
+        '<div class="jp-main">' +
+          '<div class="jp-big rz-jp notranslate" lang="en" translate="no">' + esc(it.line) + '</div>' +
+        '</div>' +
+        '<button class="speak-big" type="button" data-speak="' + esc(it.line) + '" data-lang="en-US" data-rate="1" data-pulse="1" aria-label="Listen">🔊</button>' +
+      '</div>' +
+      '<div class="tip-box"><span class="tip-tag">' + esc(t('rizzTip')) + '</span><p class="notranslate" lang="en" translate="no">' + esc(it.use) + '</p></div>' +
+      '<div class="actions">' +
+        '<button class="act act-primary" type="button" data-speak="' + esc(it.line) + '" data-lang="en-US" data-rate="1" data-pulse="1">🔊 ' + esc(t('listen')) + '</button>' +
+        '<button class="act act-soft" type="button" data-speak="' + esc(it.line) + '" data-lang="en-US" data-rate="0.8" data-pulse="1">🐢 ' + esc(t('slow')) + '</button>' +
+        '<button class="act act-loop" type="button" data-loop3="' + esc(it.line) + '" aria-label="' + esc(t('loop3Aria')) + '">' + esc(t('loop3')) + '</button>' +
+        srsBtnHTML('rz:' + it.id) +
+      '</div>' +
+      (locked ? '<button class="lock-row" type="button" data-pro="rizz">' + esc(t('survLock')) + ' <span class="lock-arrow">›</span></button>' : '') +
+    '</article>';
+  }
+  function renderRizz() {
+    if (!$('#rizzList')) return;
+    renderRizzPills();
+    renderRizzBanner();
+    var list = rizzFiltered();
+    var box = $('#rizzList'), empty = $('#rizzEmpty'), more = $('#rizzMore'), count = $('#rizzCount'), hint = $('#rizzHint');
+    var all = rizzData().items, sCount = tierCount(all);
+    if (hint) hint.textContent = fmt('metaHint', { s: sCount, p: all.length - sCount });
+    if (count) count.textContent = list.length === 1 ? t('rizzCountOne') : fmt('rizzCount', { n: list.length });
+    var show = list.slice(0, state.rizzPage * RZ_PAGE);
+    box.innerHTML = show.map(rizzCard).join('');
+    if (!list.length) { empty.hidden = false; empty.textContent = state.rizzGroup === 'saved' ? t('survEmptySaved') : t('rizzEmpty'); }
+    else empty.hidden = true;
+    if (more) {
+      var left = list.length - show.length;
+      if (left > 0) { more.hidden = false; more.textContent = fmt('survMore', { n: left }); }
+      else more.hidden = true;
+    }
+  }
+
+  /* ═════════════ 🔥 Daily 3-Min Quest + Flame Calendar · 🔁 Review Notebook (SRS 1·3·7·14) · 🌡️ Vibe Lab Quiz — 100% original MalPop UI ═════════════
+     · Quest: localStorage malpop_en_quest_v2 {date, listen, save, quiz, done[], streak, best, calendar:{YYYY-MM-DD:1|2}, freezes, freezeWeek}
+       Missions: listen 3× · bookmark/review 1 · finish 1 quiz. Missing ONE day is bridged automatically by the weekly
+       "flame freeze" (1 per week, refilled every Monday); otherwise the streak simply starts again — no punishment, no energy.
+     · Review Notebook: localStorage malpop_en_srs_v1 {items:{id:{box,due,wrong,right,seen,ko,rom,meaning,src}}, day:{date,count}}
+       Spacing 1 → 3 → 7 → 14 days. Correct → next stage; wrong → back to 1 day. Free 10 reviews a day, unlimited with Pro.
+     · Vibe Lab Quiz: 🌡️ active quiz built from the 50 Vibe sets (data-vibe.js).
+       5 questions a day → 3 choices (temperature or sentence) → wrong answer explains why, 1.0x / 0.8x listen,
+       3-temperature comparison, ⭐ save this set, and the missed sentence lands in the Review Notebook.
+       Pro unlocks unlimited rounds across all 50 situations. */
+  var LS_QUEST = LS.quest;
+  var LS_SRS = LS.srs;
+  var LS_TQ = LS.tq;
+  var SRS_DAYS = [1, 3, 7, 14];
+  var SRS_FREE_PER_DAY = 10;
+  var TQ_DAILY = 5;
+  var TONE_LEVELS = ['casual', 'polite', 'formal'];
+  var TONE_ICONS = ['😎', '🙂', '🎩'];
+  var TONE_KO = ['casual', 'polite', 'formal'];
+  var questState = null;
+  var srsState = null;
+  var srsSession = null;
+  var tqState = null;
+
+  /* ── date helpers (local calendar days, YYYY-MM-DD) ── */
+  function ymdShift(s, n) {
+    var p = String(s).split('-');
+    var d = new Date(+p[0], (+p[1]) - 1, +p[2]);
+    d.setDate(d.getDate() + n);
+    return dayStr(d);
+  }
+  function weekStartStr(d) {
+    var x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); /* Monday = 0 */
+    return dayStr(x);
+  }
+
+  /* ───────── 🔥 Daily 3-Min Quest + Flame Calendar ───────── */
+  function readQuest() {
+    var q = null;
+    try { q = JSON.parse(store.get(LS_QUEST) || 'null'); } catch (e) { q = null; }
+    if (!q || typeof q !== 'object') q = {};
+    q.date = typeof q.date === 'string' ? q.date : todayStr();
+    q.listen = Math.max(0, Number(q.listen) || 0);
+    q.save = Number(q.save) ? 1 : 0;
+    q.quiz = Number(q.quiz) ? 1 : 0;
+    q.calendar = (q.calendar && typeof q.calendar === 'object') ? q.calendar : {};
+    q.freezes = (q.freezes === 0) ? 0 : 1;
+    q.freezeWeek = typeof q.freezeWeek === 'string' ? q.freezeWeek : '';
+    q.streak = Math.max(0, Number(q.streak) || 0);
+    q.best = Math.max(0, Number(q.best) || 0);
+    return q;
+  }
+  function questDoneList(q) {
+    var a = [];
+    if (q.listen >= 3) a.push('listen');
+    if (q.save >= 1) a.push('save');
+    if (q.quiz >= 1) a.push('quiz');
+    return a;
+  }
+  function questCalcStreak(cal, today) {
+    var count = 0, cur = today, guard = 0;
+    if (cal[today] !== 1) cur = ymdShift(today, -1); /* today not finished yet → count the chain ending yesterday */
+    while (guard++ < 400) {
+      var v = cal[cur];
+      if (v === 1) count += 1;
+      else if (v === 2) { /* frozen day — bridges the chain without adding a day */ }
+      else break;
+      cur = ymdShift(cur, -1);
+    }
+    return count;
+  }
+  function questSettle(q) {
+    var now = new Date(), today = todayStr(), wk = weekStartStr(now);
+    if (q.freezeWeek !== wk) { q.freezes = 1; q.freezeWeek = wk; } /* weekly automatic refill (every Monday) */
+    if (q.date !== today) { q.date = today; q.listen = 0; q.save = 0; q.quiz = 0; }
+    /* one missed day (yesterday) is protected automatically when a freeze is available and a streak is alive */
+    var yest = ymdShift(today, -1);
+    if (q.calendar[today] !== 1 && q.calendar[yest] !== 1 && q.calendar[yest] !== 2) {
+      var before = q.calendar[ymdShift(today, -2)];
+      if ((before === 1 || before === 2) && q.freezes > 0) { q.calendar[yest] = 2; q.freezes = 0; }
+    }
+    q.streak = questCalcStreak(q.calendar, today);
+    q.best = Math.max(q.best || 0, q.streak);
+    return q;
+  }
+  function questLoad() { questState = questSettle(readQuest()); return questState; }
+  function questPersist() { store.set(LS_QUEST, JSON.stringify(questState)); }
+  function questStep(kind) {
+    if (kind !== 'listen' && kind !== 'save' && kind !== 'quiz') return;
+    var q = questLoad();
+    var changed = false;
+    if (kind === 'listen') { if (q.listen < 3) { q.listen += 1; changed = true; } }
+    else if (kind === 'save') { if (q.save < 1) { q.save = 1; changed = true; } }
+    else if (kind === 'quiz') { if (q.quiz < 1) { q.quiz = 1; changed = true; } }
+    if (!changed) return;
+    var today = todayStr();
+    var justDone = false;
+    if (questDoneList(q).length >= 3 && q.calendar[today] !== 1) {
+      q.calendar[today] = 1;
+      q.streak = questCalcStreak(q.calendar, today);
+      q.best = Math.max(q.best || 0, q.streak);
+      justDone = true;
+    } else if (q.calendar[today] !== 1) {
+      q.streak = questCalcStreak(q.calendar, today);
+    }
+    questState = q;
+    questPersist();
+    renderQuest();
+    updateStreakBadge();
+    if (justDone) { showToast(t('questDoneMsg')); launchConfetti(); }
+  }
+  function questStepHTML(ico, label, num, ok, goTab) {
+    return '<button class="quest-step' + (ok ? ' is-done' : '') + '" type="button" data-quest-go="' + esc(goTab) + '" aria-pressed="' + (ok ? 'true' : 'false') + '">' +
+      '<span class="qs-ico" aria-hidden="true">' + (ok ? '✅' : ico) + '</span>' +
+      '<span class="qs-txt">' + esc(label) + '</span>' +
+      '<span class="qs-num">' + esc(num) + '</span>' +
+    '</button>';
+  }
+  function renderQuest() {
+    var box = $('#questBar');
+    if (!box) return;
+    var q = questLoad();
+    questPersist();
+    box.setAttribute('aria-label', t('questAria'));
+    var done = questDoneList(q).length;
+    var complete = done >= 3;
+    var pct = Math.round((done / 3) * 100);
+    var today = todayStr();
+    var streakTxt = q.streak > 0 ? fmt(t('questStreak'), { n: q.streak }) : t('questStreakZero');
+    var dueN = srsDueList().length;
+    var dueTxt = dueN > 0 ? fmt(t('questSrsDue'), { n: dueN }) : t('questNoDue');
+    var week = t('questDays').split(',');
+    var mon = weekStartStr(new Date());
+    var daysHTML = '';
+    for (var i = 0; i < 7; i++) {
+      var ds = ymdShift(mon, i);
+      var v = q.calendar[ds];
+      var isToday = ds === today;
+      var future = ds > today;
+      var cls = 'quest-day' + (isToday ? ' is-today' : '') + (v === 1 ? ' is-done' : '') + (v === 2 ? ' is-frozen' : '') + (future ? ' is-future' : '');
+      var ico = v === 1 ? '🔥' : v === 2 ? '🧊' : isToday ? '✨' : '·';
+      daysHTML += '<div class="' + cls + '" data-date="' + ds + '">' +
+        '<span class="qd-w">' + esc(week[i] || '') + '</span>' +
+        '<span class="qd-n">' + esc(String(Number(ds.slice(8)))) + '</span>' +
+        '<span class="qd-ico" aria-hidden="true">' + ico + '</span>' +
+      '</div>';
+    }
+    box.classList.toggle('is-complete', complete);
+    box.innerHTML =
+      '<div class="quest-top">' +
+        '<span class="quest-title">' + esc(t('questTitle')) + '</span>' +
+        '<span class="quest-badges">' +
+          '<span class="quest-streak" id="questStreak">' + esc(streakTxt) + '</span>' +
+          '<span class="quest-freeze" id="questFreeze" title="' + esc(t('questFreezeTitle')) + '" aria-label="' + esc(t('questFreezeTitle')) + '">🧊 ' + q.freezes + '</span>' +
+          '<span class="quest-prog' + (complete ? ' is-done' : '') + '" id="questProgress">' + esc(fmt(t('questProgress'), { n: done })) + '</span>' +
+        '</span>' +
+      '</div>' +
+      '<div class="quest-bar" role="progressbar" aria-valuemin="0" aria-valuemax="3" aria-valuenow="' + done + '" aria-label="' + esc(t('questTitle')) + '"><span style="width:' + pct + '%"></span></div>' +
+      '<div class="quest-steps">' +
+        questStepHTML('🔊', t('questListen'), Math.min(q.listen, 3) + '/3', q.listen >= 3, 'pron') +
+        questStepHTML('🔖', t('questSave'), q.save >= 1 ? '1/1' : '0/1', q.save >= 1, 'vocab') +
+        questStepHTML('🎮', t('questQuiz'), q.quiz >= 1 ? '1/1' : '0/1', q.quiz >= 1, 'quiz') +
+      '</div>' +
+      '<div class="quest-actions">' +
+        '<button class="quest-act quest-act-tone" type="button" data-open-vibelab="1">' + esc(t('questToneBtn')) + '</button>' +
+        '<button class="quest-act quest-act-srs" type="button" data-open-srs="1">' + esc(t('questSrsBtn')) +
+          '<span class="quest-srs-badge' + (dueN ? ' is-on' : '') + '" id="questSrsBadge">' + esc(dueTxt) + '</span></button>' +
+      '</div>' +
+      '<div class="quest-week" id="questWeek" role="group" aria-label="' + esc(t('questWeekAria')) + '">' + daysHTML + '</div>' +
+      (complete ? '<p class="quest-done" id="questDoneMsg">🎉 ' + esc(t('questDoneMsg').replace(/^🎉\s*/, '')) + '</p>' : '');
+  }
+
+  /* ───────── 🔁 Review Notebook — spaced repetition (1 · 3 · 7 · 14 days) ───────── */
+  function readSrs() {
+    var raw = null;
+    try { raw = JSON.parse(store.get(LS_SRS) || 'null'); } catch (e) { raw = null; }
+    var out = { items: {}, day: { date: todayStr(), count: 0 } };
+    if (raw && raw.items && typeof raw.items === 'object') out.items = raw.items;
+    if (raw && raw.day && raw.day.date === todayStr()) out.day = { date: raw.day.date, count: Math.max(0, Number(raw.day.count) || 0) };
+    return out;
+  }
+  function srsLoad() { srsState = readSrs(); return srsState; }
+  function srsPersist() { store.set(LS_SRS, JSON.stringify(srsState)); }
+  function srsHas(id) {
+    if (!srsState) srsLoad();
+    return !!(srsState.items && srsState.items[id]);
+  }
+  function srsDueList() {
+    if (!srsState) srsLoad();
+    var today = todayStr();
+    var out = [];
+    Object.keys(srsState.items).forEach(function (id) {
+      var it = srsState.items[id];
+      if (it && it.due && it.due <= today) {
+        var o = {};
+        for (var k in it) o[k] = it[k];
+        o.id = id;
+        out.push(o);
+      }
+    });
+    out.sort(function (a, b) {
+      if (a.due !== b.due) return a.due < b.due ? -1 : 1;
+      return (Number(a.added) || 0) - (Number(b.added) || 0);
+    });
+    return out;
+  }
+  function srsSrcLabel(src) {
+    var map = { pron: 'srcPron', vocab: 'srcVocab', survival: 'srcSurvival', patterns: 'srcPatterns', vibe: 'srcVibe', rizz: 'srcRizz', regional: 'srcRegional', textbook: 'srcTextbook', quiz: 'srcQuiz' };
+    return t(map[src] || 'srcQuiz');
+  }
+  /* resolve a card / example / vibe set into a Review Notebook snapshot ({id, ko: front, rom, meaning, src}) */
+  function srsSnapshot(key) {
+    var p = String(key || '').split(':');
+    var kind = p[0];
+    if (kind === 's') {
+      var sit = null; survival().items.forEach(function (x) { if (x.id === p[1]) sit = x; });
+      if (!sit) return null;
+      return { id: key, ko: sit.en, rom: '', meaning: sit.tip, src: 'survival' };
+    }
+    if (kind === 'p') {
+      var pit = patById(p[1]);
+      var pex = pit && pit.ex ? (pit.ex[Number(p[2]) || 0] || pit.ex[0]) : null;
+      if (!pex) return null;
+      return { id: key, ko: pex.h, rom: '', meaning: pex.n, src: 'patterns' };
+    }
+    if (kind === 'v') {
+      var vit = vocById(p[1]);
+      if (!vit) return null;
+      return { id: key, ko: vit.w, rom: vit.say, meaning: vocMeaning(vit), src: 'vocab' };
+    }
+    if (kind === 'vb') {
+      var vbit = vbById(p[1]);
+      if (!vbit) return null;
+      var lv = vbit.levels[1] || vbit.levels[0];
+      return { id: key, ko: lv.t, rom: '', meaning: lv.note, src: 'vibe' };
+    }
+    if (kind === 'rg') {
+      var rit = null; regionalData().items.forEach(function (x) { if (x.id === p[1]) rit = x; });
+      if (!rit) return null;
+      return { id: key, ko: rit.other, rom: '', meaning: rit.us + ' — ' + rit.note, src: 'regional' };
+    }
+    if (kind === 'tb') {
+      var tit = null; textbookData().items.forEach(function (x) { if (x.id === p[1]) tit = x; });
+      if (!tit) return null;
+      return { id: key, ko: tit.real, rom: '', meaning: tit.textbook + ' (textbook) — ' + tit.note, src: 'textbook' };
+    }
+    if (kind === 'rz') {
+      var zit = rzById(p[1]);
+      if (!zit) return null;
+      return { id: key, ko: zit.line, rom: '', meaning: zit.use, src: 'rizz' };
+    }
+    if (kind === 'pr') {
+      var prit = pronById(p[1]);
+      if (!prit) return null;
+      return { id: key, ko: prit.head, rom: prit.say, meaning: prit.tip + ' (' + prit.ipa + ')', src: 'pron' };
+    }
+    return null;
+  }
+  function srsDisplay(item) {
+    if (!item) return item;
+    var fresh = srsSnapshot(item.id);
+    if (fresh && fresh.ko) return fresh;
+    return item;
+  }
+  function refreshSrsButtons() {
+    $$('[data-srs-add]').forEach(function (b) {
+      var on = srsHas(b.getAttribute('data-srs-add'));
+      b.classList.toggle('is-added', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.textContent = on ? t('srsAdded') : t('srsAdd');
+    });
+  }
+  function srsAdd(snap, opts) {
+    opts = opts || {};
+    if (!snap || !snap.id || !snap.ko) return false;
+    var s = srsLoad();
+    var today = todayStr();
+    var cur = s.items[snap.id];
+    if (cur) {
+      if (opts.wrong) {
+        cur.box = 0;
+        cur.due = ymdShift(today, SRS_DAYS[0]);
+        cur.wrong = (Number(cur.wrong) || 0) + 1;
+        cur.ko = snap.ko; cur.rom = snap.rom || ''; cur.meaning = snap.meaning || ''; cur.src = snap.src || cur.src;
+        srsPersist();
+        refreshSrsButtons();
+        renderQuest();
+        if (opts.toast !== false) showToast(opts.toast || t('srsToast'));
+        questStep('save');
+        return true;
+      }
+      if (opts.toast !== false) showToast(t('srsAlready'));
+      return false;
+    }
+    s.items[snap.id] = {
+      ko: snap.ko, rom: snap.rom || '', meaning: snap.meaning || '', src: snap.src || 'quiz',
+      box: 0, due: ymdShift(today, SRS_DAYS[0]),
+      wrong: opts.wrong ? 1 : 0, right: 0, seen: 0, added: Date.now()
+    };
+    srsPersist();
+    refreshSrsButtons();
+    renderQuest();
+    if (opts.toast !== false) showToast(opts.toast || t('srsToast'));
+    questStep('save');
+    return true;
+  }
+  function srsAddFromKey(key) {
+    var snap = srsSnapshot(key);
+    if (!snap) return;
+    srsAdd(snap, {});
+  }
+  function openSrs() {
+    if (!$('#proModal').hidden) closeModal('proModal');
+    if (!$('#vibeLabModal').hidden) closeModal('vibeLabModal');
+    stopLoop(true);
+    var s = srsLoad();
+    var due = srsDueList();
+    var pro = isPro();
+    var left = pro ? due.length : Math.max(0, SRS_FREE_PER_DAY - (s.day.count || 0));
+    srsSession = {
+      queue: due.slice(0, left), idx: 0, revealed: false, rated: null, nextDays: 0,
+      reviewed: 0, correct: 0, totalDue: due.length, limited: !pro && due.length > left,
+      limitHit: due.length > 0 && left === 0, done: false
+    };
+    $('#srsModal').hidden = false;
+    document.body.classList.add('modal-open');
+    renderSrs();
+    var c = $('#srsModal .sheet-close');
+    if (c) { try { c.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  function srsRate(ok) {
+    if (!srsSession || srsSession.rated !== null) return;
+    var cur = srsSession.queue[srsSession.idx];
+    if (!cur) return;
+    var s = srsLoad();
+    var it = s.items[cur.id];
+    if (!it) return;
+    var today = todayStr();
+    it.seen = (Number(it.seen) || 0) + 1;
+    if (ok) {
+      it.right = (Number(it.right) || 0) + 1;
+      it.box = Math.min((Number(it.box) || 0) + 1, SRS_DAYS.length - 1);
+      it.due = ymdShift(today, SRS_DAYS[it.box]);
+    } else {
+      it.wrong = (Number(it.wrong) || 0) + 1;
+      it.box = 0;
+      it.due = ymdShift(today, SRS_DAYS[0]);
+    }
+    s.day = { date: today, count: (s.day.count || 0) + 1 };
+    srsPersist();
+    srsSession.rated = ok ? 'good' : 'bad';
+    srsSession.nextDays = SRS_DAYS[it.box];
+    srsSession.reviewed += 1;
+    if (ok) srsSession.correct += 1;
+    renderSrs();
+    refreshSrsButtons();
+    renderQuest();
+    questStep('save');
+  }
+  function srsNext() {
+    if (!srsSession || srsSession.rated === null) return;
+    if (srsSession.idx + 1 < srsSession.queue.length) {
+      srsSession.idx += 1; srsSession.revealed = false; srsSession.rated = null;
+      renderSrs();
+      return;
+    }
+    srsSession.done = true;
+    renderSrs();
+  }
+  function renderSrs() {
+    var host = $('#srsStage');
+    if (!host || !srsSession) return;
+    var ss = srsSession;
+    if (ss.queue.length === 0 && !ss.done) {
+      if (ss.limitHit) {
+        host.innerHTML = '<div class="srs-empty">' +
+          '<div class="srs-empty-ico" aria-hidden="true">🧊</div>' +
+          '<h3>' + esc(fmt(t('srsDue'), { n: ss.totalDue })) + '</h3>' +
+          '<p>' + esc(fmt(t('srsLimit'), { n: SRS_FREE_PER_DAY })) + '</p>' +
+          '<button class="btn-primary" type="button" data-pro-open="srs"><span aria-hidden="true">👑</span> MalPop Pro</button>' +
+          '<button class="btn-secondary" type="button" data-close="srsModal">' + esc(t('srsClose')) + '</button>' +
+        '</div>';
+      } else {
+        host.innerHTML = '<div class="srs-empty">' +
+          '<div class="srs-empty-ico" aria-hidden="true">🔁</div>' +
+          '<h3>' + esc(t('srsEmptyTitle')) + '</h3>' +
+          '<p>' + esc(t('srsEmptyBody')) + '</p>' +
+          '<button class="btn-secondary" type="button" data-close="srsModal">' + esc(t('srsClose')) + '</button>' +
+        '</div>';
+      }
+      return;
+    }
+    if (ss.done) {
+      var extra = ss.totalDue > ss.queue.length && !isPro()
+        ? '<p class="srs-limit-note">' + esc(fmt(t('srsLimit'), { n: ss.reviewed })) + '</p>' +
+          '<button class="btn-primary" type="button" data-pro-open="srs"><span aria-hidden="true">👑</span> MalPop Pro</button>'
+        : '<button class="btn-secondary" type="button" data-srs-reopen="1">' + esc(t('srsMore')) + '</button>';
+      host.innerHTML = '<div class="srs-done">' +
+        '<div class="srs-done-emoji" aria-hidden="true">🎉</div>' +
+        '<h3>' + esc(t('srsDoneTitle')) + '</h3>' +
+        '<p>' + esc(fmt(t('srsDoneBody'), { n: ss.reviewed })) + '</p>' +
+        '<div class="srs-done-actions">' + extra + '</div>' +
+        '<button class="btn-ink" type="button" data-close="srsModal">' + esc(t('srsClose')) + '</button>' +
+      '</div>';
+      return;
+    }
+    var cur = ss.queue[ss.idx];
+    var d = srsDisplay(cur);
+    var front = esc(d.ko || '');
+    var totalNote = fmt(t('srsTotal'), { n: Object.keys(srsState.items).length });
+    var top = '<div class="srs-top">' +
+        '<span class="srs-prog" id="srsProgress">' + esc(fmt(t('srsProgress'), { i: ss.idx + 1, n: ss.queue.length })) + '</span>' +
+        '<span class="srs-total">' + esc(totalNote) + '</span>' +
+      '</div>' +
+      '<div class="srs-card">' +
+        '<div class="srs-card-top">' +
+          '<span class="chip srs-src">' + esc(srsSrcLabel(d.src)) + '</span>' +
+          '<span class="chip pat-num">' + esc(fmt(t('srsStep'), { b: Math.min((Number(cur.box) || 0) + 1, SRS_DAYS.length), d: SRS_DAYS[Math.min((Number(cur.box) || 0) + 1, SRS_DAYS.length - 1)] })) + '</span>' +
+        '</div>' +
+        '<h3 class="srs-ko notranslate" lang="en" translate="no">' + front + '</h3>' +
+        '<div class="srs-listen">' +
+          '<button class="act act-primary" type="button" data-speak="' + front + '" data-rate="1">' + esc(t('listen')) + '</button>' +
+          '<button class="act act-soft" type="button" data-speak="' + front + '" data-rate="0.8">' + esc(t('slow')) + '</button>' +
+        '</div>';
+    if (!ss.revealed) {
+      top += '<p class="srs-hint">' + esc(t('srsFront')) + '</p>' +
+        '<button class="btn-primary big" type="button" data-srs-show="1">' + esc(t('srsShow')) + '</button>';
+    } else {
+      top += (d.rom ? '<p class="srs-rom phonetic notranslate" translate="no">' + esc(d.rom) + '</p>' : '') +
+        '<p class="srs-mean notranslate" translate="no">' + esc(d.meaning || '') + '</p>';
+      if (ss.rated === null) {
+        top += '<div class="srs-rate">' +
+          '<button class="btn-primary" type="button" data-srs-good="1">' + esc(t('srsGood')) + '</button>' +
+          '<button class="btn-secondary" type="button" data-srs-bad="1">' + esc(t('srsForgot')) + '</button>' +
+        '</div>';
+      } else {
+        top += '<p class="srs-fb ' + (ss.rated === 'good' ? 'is-good' : 'is-bad') + '" id="srsFb">' +
+          esc(ss.rated === 'good' ? fmt(t('srsNext'), { n: ss.nextDays }) : t('srsWrongNote')) + '</p>' +
+          '<button class="btn-primary big" type="button" data-srs-next="1">' + esc(t('tqNext')) + '</button>';
+      }
+    }
+    top += '</div>';
+    host.innerHTML = top;
+  }
+
+  /* ───────── 🌡️ Vibe Lab Quiz — active quiz on the 50 Vibe sets ───────── */
+  function toneSets() { return vibeData().items; }
+  function toneById(id) { return vbById(id); }
+  function ensureTone(cb) { if (cb) cb(); }
+  function toneLvName(lv) { return t(lv === 0 ? 'vibeLvCasual' : lv === 1 ? 'vibeLvPolite' : 'vibeLvFormal'); }
+  function toneLvSub(lv) { return t(lv === 0 ? 'vibeLvCasualSub' : lv === 1 ? 'vibeLvPoliteSub' : 'vibeLvFormalSub'); }
+  function toneCatLabel(cid) { var c = vibeCat(cid); return (c ? c.icon : '🌡️') + ' ' + (c ? pickL(c, 'name') : cid); }
+  function tqHash(str) {
+    var h = 2166136261;
+    for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+  function tqRng(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      var t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function tqShuffle(arr, rng) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(rng() * (i + 1));
+      var x = a[i]; a[i] = a[j]; a[j] = x;
+    }
+    return a;
+  }
+  function readTqDay() {
+    var d = null;
+    try { d = JSON.parse(store.get(LS_TQ) || 'null'); } catch (e) { d = null; }
+    if (d && d.date === todayStr()) {
+      return { date: d.date, count: Math.max(0, Number(d.count) || 0), correct: Math.max(0, Number(d.correct) || 0), best: Math.max(0, Number(d.best) || 0) };
+    }
+    return { date: todayStr(), count: 0, correct: 0, best: 0 };
+  }
+  function writeTqDay(d) { store.set(LS_TQ, JSON.stringify(d)); }
+  function tqBuildQueue(practice) {
+    var sets = toneSets();
+    if (!sets.length) return [];
+    var seedStr = todayStr() + (practice ? ':p' + Date.now() + Math.floor(Math.random() * 1e6) : '');
+    var rng = tqRng(tqHash(seedStr));
+    var idxs = [];
+    for (var i = 0; i < sets.length; i++) idxs.push(i);
+    idxs = tqShuffle(idxs, rng);
+    var out = [];
+    for (var k = 0; k < TQ_DAILY; k++) {
+      var set = sets[idxs[k % idxs.length]];
+      var mode = (k % 2 === 0) ? 'temp' : 'say';
+      var target = Math.floor(rng() * 3) % 3;
+      var opts = mode === 'say' ? tqShuffle([0, 1, 2], rng) : [0, 1, 2];
+      out.push({ set: set, mode: mode, target: target, opts: opts, key: set.id + ':' + target });
+    }
+    return out;
+  }
+  function tqOptionLevel(q, i) { return q.mode === 'say' ? q.opts[i] : i; }
+  function tqIsCorrect(q, i) { return tqOptionLevel(q, i) === q.target; }
+  function tqSnapshot(q) {
+    var part = (q.set.levels || [])[q.target] || {};
+    return { id: 'vb:' + q.set.id + ':' + TONE_LEVELS[q.target], ko: part.t || '', rom: '', meaning: part.note || '', src: 'vibe' };
+  }
+  function openVibeLab() {
+    ensureTone(function () { tqStart(false); });
+  }
+  function tqStart(practice) {
+    if (!$('#srsModal').hidden) closeModal('srsModal');
+    if (!$('#proModal').hidden) closeModal('proModal');
+    stopLoop(true);
+    var day = readTqDay();
+    var pro = isPro();
+    if (!pro && !practice && day.count >= TQ_DAILY) {
+      tqState = { gated: true, practice: false, day: day };
+    } else {
+      var isPractice = !!practice || (pro && day.count >= TQ_DAILY);
+      var queue = tqBuildQueue(isPractice);
+      var startIdx = (!isPractice && day.count < TQ_DAILY) ? Math.min(day.count, Math.max(0, queue.length - 1)) : 0;
+      tqState = {
+        gated: false, practice: isPractice, queue: queue, idx: startIdx, picked: -1, answered: false,
+        correct: (!isPractice ? day.correct : 0), saved: {}, done: false, day: day
+      };
+    }
+    $('#vibeLabModal').hidden = false;
+    document.body.classList.add('modal-open');
+    renderTq();
+    var c = $('#vibeLabModal .sheet-close');
+    if (c) { try { c.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  function tqPick(i) {
+    if (!tqState || tqState.gated || tqState.done || tqState.answered) return;
+    var q = tqState.queue[tqState.idx];
+    if (!q || i < 0 || i > 2) return;
+    var ok = tqIsCorrect(q, i);
+    tqState.picked = i;
+    tqState.answered = true;
+    if (ok) tqState.correct += 1;
+    if (!tqState.practice) {
+      var day = readTqDay();
+      day.count += 1;
+      if (ok) day.correct += 1;
+      writeTqDay(day);
+      tqState.day = day;
+    }
+    if (!ok) srsAdd(tqSnapshot(q), { wrong: true, toast: t('tqWrongAdded') });
+    renderTq();
+  }
+  function tqSaveSet() {
+    if (!tqState || tqState.gated || tqState.done) return;
+    var q = tqState.queue[tqState.idx];
+    if (!q) return;
+    srsAdd(tqSnapshot(q), { toast: t('tqSaveToast') });
+    tqState.saved[q.key] = true;
+    renderTq();
+  }
+  function tqNext() {
+    if (!tqState || tqState.gated || tqState.done || !tqState.answered) return;
+    if (tqState.idx + 1 < tqState.queue.length) {
+      tqState.idx += 1; tqState.picked = -1; tqState.answered = false;
+      renderTq();
+      return;
+    }
+    tqState.done = true;
+    if (!tqState.practice) {
+      var day = readTqDay();
+      day.best = Math.max(day.best, tqState.correct);
+      writeTqDay(day);
+      tqState.day = day;
+    }
+    if (tqState.correct >= tqState.queue.length) launchConfetti();
+    questStep('quiz');
+    renderTq();
+  }
+  function tqPracticeMore() {
+    if (!isPro()) { openPro('tonequiz'); return; }
+    tqStart(true);
+  }
+  function tqLevelBadge(lv) {
+    return '<span class="tq-lv lv' + lv + '"><span aria-hidden="true">' + TONE_ICONS[lv] + '</span> ' + esc(toneLvName(lv)) +
+      ' · <span class="notranslate" lang="en" translate="no">' + TONE_KO[lv] + '</span></span>';
+  }
+  function tqCompareRow(q, lv) {
+    var cur = (q.set.levels || [])[lv] || {};
+    var sent = esc(cur.t || '');
+    var on = lv === q.target;
+    return '<div class="tq-cmp-row lv' + lv + (on ? ' is-target' : '') + '">' +
+      '<div class="tq-cmp-head">' + tqLevelBadge(lv) +
+        '<span class="tq-mini-acts">' +
+          '<button class="tone-mini-play" type="button" data-speak="' + sent + '" data-rate="1" aria-label="' + esc(t('listen') + ': ' + sent) + '">▶ 1.0x</button>' +
+          '<button class="tone-mini-play" type="button" data-speak="' + sent + '" data-rate="0.8" aria-label="' + esc(t('slow') + ': ' + sent) + '">🐢 0.8x</button>' +
+        '</span>' +
+      '</div>' +
+      '<p class="tq-cmp-ko notranslate" lang="en" translate="no">' + sent + '</p>' +
+      '<p class="tq-cmp-en notranslate" lang="en" translate="no">' + esc(cur.note || '') + '</p>' +
+    '</div>';
+  }
+  function renderTq() {
+    var host = $('#tqStage');
+    if (!host || !tqState) return;
+    var st = tqState;
+    if (st.gated) {
+      host.innerHTML = '<div class="tq-gate">' +
+        '<div class="tq-done-emoji" aria-hidden="true">🌡️</div>' +
+        '<h3>' + esc(t('tqLimitTitle')) + '</h3>' +
+        '<p>' + esc(t('tqLimitBody')) + '</p>' +
+        '<button class="btn-primary" type="button" data-pro-open="tonequiz"><span aria-hidden="true">👑</span> MalPop Pro</button>' +
+        '<button class="btn-secondary" type="button" data-close="vibeLabModal">' + esc(t('tqClose')) + '</button>' +
+      '</div>';
+      return;
+    }
+    if (st.done) {
+      var total = st.queue.length;
+      var pracLabel = t('tqPractice').replace(/\s*[（(]Pro[)）]\s*/, '');
+      host.innerHTML = '<div class="tq-done">' +
+        '<div class="tq-done-emoji" aria-hidden="true">🎉</div>' +
+        '<h3>' + esc(t('tqDoneTitle')) + '</h3>' +
+        '<p class="tq-score">' + esc(fmt(t('tqDoneScore'), { s: st.correct, n: total })) + '</p>' +
+        '<p class="tq-best">' + esc(fmt(t('tqDoneBest'), { n: st.practice ? st.correct : (st.day.best || st.correct) })) + '</p>' +
+        '<div class="tq-done-actions">' +
+          '<button class="btn-primary" type="button" data-tq-practice="1">' + esc(pracLabel) + '</button>' +
+          '<button class="btn-secondary" type="button" data-close="vibeLabModal">' + esc(t('tqClose')) + '</button>' +
+        '</div>' +
+      '</div>';
+      return;
+    }
+    var q = st.queue[st.idx];
+    if (!q) return;
+    var set = q.set;
+    var num = '#' + String(parseInt(String(set.id).split('-')[1], 10) || 0).padStart(3, '0');
+    var sitEn = esc(set.scene || '');
+    var html = '<div class="tq-top">' +
+        '<span class="tq-prog" id="tqProgress">' + esc(fmt(t('tqProgress'), { i: st.idx + 1, n: st.queue.length })) + '</span>' +
+        '<span class="tq-daily">' + esc(st.practice ? '👑 Pro' : fmt(t('tqDaily'), { n: st.day.count })) + '</span>' +
+      '</div>' +
+      '<div class="tq-sit">' +
+        '<div class="tq-chips"><span class="chip pat-num">' + esc(num) + '</span><span class="chip sit-chip">' + esc(toneCatLabel(set.cat)) + '</span></div>' +
+        '<p class="tq-sit-en tq-sit-main notranslate" lang="en" translate="no">' + sitEn + '</p>' +
+      '</div>';
+    var optsHTML = '';
+    if (q.mode === 'temp') {
+      var sent = (set.levels || [])[q.target] || {};
+      var sentT = esc(sent.t || '');
+      html += '<div class="tq-q">' +
+        '<p class="tq-q-ask">' + esc(t('tqQTemp')) + '</p>' +
+        '<p class="tq-q-ko notranslate" lang="en" translate="no">' + sentT + '</p>' +
+        '<div class="tq-q-listen">' +
+          '<button class="act act-primary" type="button" data-speak="' + sentT + '" data-rate="1">' + esc(t('listen')) + '</button>' +
+          '<button class="act act-soft" type="button" data-speak="' + sentT + '" data-rate="0.8" aria-label="' + esc(t('slow')) + '">🐢 0.8x</button>' +
+        '</div>' +
+      '</div>';
+      for (var i = 0; i < 3; i++) {
+        var cls = 'tq-opt lv' + i;
+        var mark = '';
+        if (st.answered) {
+          if (i === q.target) { cls += ' is-correct'; mark = '✓'; }
+          else if (i === st.picked) { cls += ' is-wrong'; mark = '✕'; }
+          else cls += ' is-dim';
+        }
+        optsHTML += '<button class="' + cls + '" type="button" data-tq-pick="' + i + '"' + (st.answered ? ' disabled' : '') + '>' +
+          '<span class="tq-opt-ico" aria-hidden="true">' + TONE_ICONS[i] + '</span>' +
+          '<span class="tq-opt-txt"><b>' + esc(toneLvName(i)) + '</b><small>' + esc(toneLvSub(i)) + '</small></span>' +
+          '<span class="tq-opt-mark" aria-hidden="true">' + mark + '</span>' +
+        '</button>';
+      }
+    } else {
+      html += '<div class="tq-q">' +
+        '<p class="tq-q-ask">' + esc(t('tqQPick')) + '</p>' +
+        '<p class="tq-q-target">' + tqLevelBadge(q.target) + '</p>' +
+      '</div>';
+      for (var j = 0; j < 3; j++) {
+        var lv = q.opts[j];
+        var part = (set.levels || [])[lv] || {};
+        var ocls = 'tq-opt tq-opt-say lv' + lv;
+        var omark = '';
+        if (st.answered) {
+          if (lv === q.target) { ocls += ' is-correct'; omark = '✓'; }
+          else if (j === st.picked) { ocls += ' is-wrong'; omark = '✕'; }
+          else ocls += ' is-dim';
+        }
+        optsHTML += '<button class="' + ocls + '" type="button" data-tq-pick="' + j + '"' + (st.answered ? ' disabled' : '') + '>' +
+          '<span class="tq-opt-ko notranslate" lang="en" translate="no">' + esc(part.t || '') + '</span>' +
+          '<span class="tq-opt-mark" aria-hidden="true">' + omark + '</span>' +
+        '</button>';
+      }
+    }
+    html += '<div class="tq-opts" role="group" aria-label="' + esc(t('tqTitle')) + '">' + optsHTML + '</div>';
+    if (st.answered) {
+      var wasOk = st.picked >= 0 && tqIsCorrect(q, st.picked);
+      var targetPart = (set.levels || [])[q.target] || {};
+      var savedOn = !!st.saved[q.key] || srsHas(tqSnapshot(q).id);
+      html += '<div class="tq-fb ' + (wasOk ? 'is-good' : 'is-bad') + '" id="tqFb" aria-live="polite">' +
+        '<p class="tq-fb-head">' + esc(wasOk ? ('✅ ' + t('tqCorrect')) : ('💡 ' + t('tqWrong'))) + '</p>' +
+        (wasOk ? '' : '<p class="tq-fb-answer"><b>' + esc(toneLvName(q.target)) + ' · ' + esc(TONE_KO[q.target]) + '</b> — <span class="notranslate" lang="en" translate="no">' + esc(targetPart.t || '') + '</span></p>') +
+        '<div class="tq-why">' +
+          '<span class="tq-why-tag">' + esc(t('tqWhy')) + '</span>' +
+          '<p class="tq-why-line">' + esc(toneLvName(q.target)) + ' (' + esc(TONE_KO[q.target]) + ') — ' + esc(toneLvSub(q.target)) + '</p>' +
+          '<p class="tq-why-note notranslate" lang="en" translate="no">' + esc(targetPart.note || '') + '</p>' +
+        '</div>' +
+      '</div>' +
+      '<div class="tq-cmp">' + [0, 1, 2].map(function (lv) { return tqCompareRow(q, lv); }).join('') + '</div>' +
+      '<div class="tq-actions">' +
+        '<button class="act act-srs tq-save' + (savedOn ? ' is-added' : '') + '" type="button" data-tq-save="1" aria-pressed="' + (savedOn ? 'true' : 'false') + '">' + esc(savedOn ? t('tqSavedSet') : t('tqSaveSet')) + '</button>' +
+        '<button class="btn-primary tq-next" type="button" data-tq-next="1">' + esc(st.idx + 1 >= st.queue.length ? t('tqSeeResult') : t('tqNext')) + '</button>' +
+      '</div>';
+    }
+    host.innerHTML = html;
+  }
+
+  /* ── "+ Review" button markup reused on cards ── */
+  function srsBtnHTML(id, cls) {
+    var on = srsHas(id);
+    return '<button class="' + (cls || 'act act-srs') + ' srs-add' + (on ? ' is-added' : '') + '" type="button" data-srs-add="' + esc(id) + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + esc(t('srsAddAria')) + '">' + esc(on ? t('srsAdded') : t('srsAdd')) + '</button>';
+  }
+
+  /* ═══════════════ QUIZ ═══════════════ */
+  var LEVELS = [
+    { id: 'lv1', n: 1, icon: '📚', tint: 'sky', nameKey: 'quizLv1Name', descKey: 'quizLv1Desc', kind: 'vocab' },
+    { id: 'lv2', n: 2, icon: '☕', tint: 'coral', nameKey: 'quizLv2Name', descKey: 'quizLv2Desc', kind: 'cafe' },
+    { id: 'lv3', n: 3, icon: '🧳', tint: 'sand', nameKey: 'quizLv3Name', descKey: 'quizLv3Desc', kind: 'travel' },
+    { id: 'lv4', n: 4, icon: '🌍', tint: 'pink', nameKey: 'quizLv4Name', descKey: 'quizLv4Desc', kind: 'regional' },
+    { id: 'lv5', n: 5, icon: '📖', tint: 'violet', nameKey: 'quizLv5Name', descKey: 'quizLv5Desc', kind: 'textbook' }
+  ];
+  var QN = 8;
+
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+    }
+    return a;
+  }
+  function sample(arr, n) { return shuffle(arr).slice(0, n); }
+  function loadQuizBest() {
+    try { return JSON.parse(store.get(LS.quiz) || '{}') || {}; } catch (e) { return {}; }
+  }
+  function saveQuizBest(id, score, total) {
+    var b = loadQuizBest();
+    if (!b[id] || score > b[id].s) b[id] = { s: score, n: total };
+    store.set(LS.quiz, JSON.stringify(b));
+  }
+
+  function phraseQuiz(pool) {
+    var qs = [];
+    var picks = sample(pool, QN);
+    picks.forEach(function (it) {
+      var cat = survCat(it.cat);
+      var others = sample(pool.filter(function (x) { return x.id !== it.id && x.en !== it.en; }), 3);
+      var opts = shuffle([it.en].concat(others.map(function (x) { return x.en; })));
+      qs.push({
+        big: '', bigSub: '', bigLang: '',
+        prompt: t('quizPromptPhrase'),
+        promptSub: (cat ? cat.icon + ' ' + pickL(cat, 'name') : '') + ' · ' + it.tip,
+        options: opts.map(function (o) { return { main: o, sub: '', lang: 'en' }; }),
+        correct: opts.indexOf(it.en),
+        explain: it.en + ' — ' + it.tip,
+        snap: { id: 's:' + it.id, ko: it.en, rom: '', meaning: it.tip, src: 'survival' }
+      });
+    });
+    return qs;
+  }
+
+  function buildQuiz(level) {
+    var kind = level.kind;
+    var qs = [];
+    if (kind === 'vocab') {
+      var all = vocabData().items;
+      var picks = sample(all, QN);
+      picks.forEach(function (it, i) {
+        if (i % 2 === 0) {
+          var others = sample(all.filter(function (x) { return x.id !== it.id && vocMeaning(x) !== vocMeaning(it); }), 3);
+          var mOpts = shuffle([vocMeaning(it)].concat(others.map(vocMeaning)));
+          qs.push({
+            big: it.w, bigSub: it.say, bigLang: 'en',
+            prompt: t('quizPromptMeaning'), promptSub: it.tip,
+            options: mOpts.map(function (o) { return { main: o, sub: '' }; }),
+            correct: mOpts.indexOf(vocMeaning(it)),
+            explain: it.w + ' (' + it.say + ') = ' + vocMeaning(it),
+            snap: { id: 'v:' + it.id, ko: it.w, rom: it.say, meaning: vocMeaning(it), src: 'vocab' }
+          });
+        } else {
+          var wOthers = sample(all.filter(function (x) { return x.id !== it.id && x.w !== it.w; }), 3);
+          var wOpts = shuffle([it.w].concat(wOthers.map(function (x) { return x.w; })));
+          qs.push({
+            big: '', bigSub: '', bigLang: '',
+            prompt: fmt('quizPromptWord', { m: vocMeaning(it) }), promptSub: '',
+            options: wOpts.map(function (o) { return { main: o, sub: '', lang: 'en' }; }),
+            correct: wOpts.indexOf(it.w),
+            explain: it.w + ' (' + it.say + ') = ' + vocMeaning(it),
+            snap: { id: 'v:' + it.id, ko: it.w, rom: it.say, meaning: vocMeaning(it), src: 'vocab' }
+          });
+        }
+      });
+      return qs;
+    }
+    if (kind === 'cafe' || kind === 'travel') {
+      var catIds = kind === 'cafe' ? ['cafe', 'restaurant', 'shopping'] : ['airport', 'immigration', 'hotel', 'taxi', 'emergency'];
+      var pool = survival().items.filter(function (x) { return catIds.indexOf(x.cat) !== -1; });
+      return phraseQuiz(pool);
+    }
+    if (kind === 'regional') {
+      var rItems = regionalData().items;
+      var rPicks = sample(rItems, QN);
+      rPicks.forEach(function (it) {
+        var reg = regionalRegion(it.region);
+        var same = rItems.filter(function (x) { return x.region === it.region && x.id !== it.id && x.other !== it.other; });
+        var others = sample(same, 3);
+        var rOpts = shuffle([it.other].concat(others.map(function (x) { return x.other; })));
+        qs.push({
+          big: it.us, bigSub: it.scene, bigLang: 'en',
+          prompt: fmt('quizPromptRegional', { r: reg ? pickL(reg, 'name') : it.region }), promptSub: '',
+          options: rOpts.map(function (o) { return { main: o, sub: '', lang: 'en' }; }),
+          correct: rOpts.indexOf(it.other),
+          explain: it.other + ' — ' + it.note,
+          snap: { id: 'rg:' + it.id, ko: it.other, rom: '', meaning: it.us + ' — ' + it.note, src: 'regional' }
+        });
+      });
+      return qs;
+    }
+    if (kind === 'textbook') {
+      var aItems = textbookData().items;
+      var aPicks = sample(aItems, QN);
+      aPicks.forEach(function (it) {
+        var others = sample(aItems.filter(function (x) { return x.id !== it.id && x.real !== it.real; }), 3);
+        var tOpts = shuffle([it.real].concat(others.map(function (x) { return x.real; })));
+        qs.push({
+          big: it.textbook, bigSub: it.scene, bigLang: 'en',
+          prompt: t('quizPromptTextbook'), promptSub: '',
+          options: tOpts.map(function (o) { return { main: o, sub: '', lang: 'en' }; }),
+          correct: tOpts.indexOf(it.real),
+          explain: it.real + ' — ' + it.note,
+          snap: { id: 'tb:' + it.id, ko: it.real, rom: '', meaning: it.textbook + ' (textbook) — ' + it.note, src: 'textbook' }
+        });
+      });
+      return qs;
+    }
+    return qs;
+  }
+
+  function renderQuiz() {
+    if (!$('#panel-quiz')) return;
+    var view = state.quiz.view;
+    var lvBox = $('#quizLevels'), playBox = $('#quizPlay'), resBox = $('#quizResult');
+    if (lvBox) lvBox.hidden = view !== 'levels';
+    if (playBox) playBox.hidden = view !== 'play';
+    if (resBox) resBox.hidden = view !== 'result';
+    if (view === 'levels') renderQuizLevels();
+    else if (view === 'play') renderQuizQuestion();
+    else renderQuizResult();
+  }
+  function renderQuizLevels() {
+    var box = $('#quizLevels');
+    if (!box) return;
+    var best = loadQuizBest();
+    var html = '<div class="panel-head"><h2>' + esc(t('quizTitle')) + '</h2><p>' + esc(t('quizSub')) + '</p></div><div class="quiz-levels">';
+    LEVELS.forEach(function (lv) {
+      var b = best[lv.id];
+      html += '<button class="quiz-lv ql-' + lv.tint + '" type="button" data-quiz-start="' + lv.id + '">' +
+        '<span class="ql-ico">' + lv.icon + '</span>' +
+        '<span class="ql-main">' +
+          '<span class="ql-top"><span class="ql-badge">' + esc(fmt('quizLvBadge', { n: lv.n })) + '</span>' +
+          '<span class="ql-best' + (b ? ' is-done' : '') + '">' + (b ? esc(fmt('quizBest', { s: b.s, n: b.n })) : esc(t('quizNoBest'))) + '</span></span>' +
+          '<b class="ql-name">' + esc(t(lv.nameKey)) + '</b>' +
+          '<small class="ql-desc">' + esc(t(lv.descKey)) + '</small>' +
+        '</span>' +
+        '<span class="ql-go" aria-hidden="true">›</span>' +
+      '</button>';
+    });
+    html += '</div>';
+    box.innerHTML = html;
+  }
+
+  function startQuiz(levelId) {
+    var lv = null;
+    LEVELS.forEach(function (x) { if (x.id === levelId) lv = x; });
+    if (!lv) return;
+    state.quiz.view = 'play';
+    state.quiz.level = lv.id;
+    state.quiz.qs = buildQuiz(lv);
+    state.quiz.idx = 0;
+    state.quiz.score = 0;
+    state.quiz.answered = false;
+    state.quiz.chosen = -1;
+    renderQuiz();
+  }
+
+  function renderQuizQuestion() {
+    var box = $('#quizPlay');
+    if (!box) return;
+    var lv = null;
+    LEVELS.forEach(function (x) { if (x.id === state.quiz.level) lv = x; });
+    var q = state.quiz.qs[state.quiz.idx];
+    if (!lv || !q) { state.quiz.view = 'levels'; renderQuiz(); return; }
+    var total = state.quiz.qs.length;
+    var pct = Math.round((state.quiz.idx / total) * 100);
+    var keys = ['A', 'B', 'C', 'D'];
+    var html = '<div class="qz-top">' +
+      '<button class="qz-back" type="button" data-quiz-back aria-label="Back">←</button>' +
+      '<span class="qz-badge ql-' + lv.tint + '">' + lv.icon + ' ' + esc(fmt('quizLvBadge', { n: lv.n })) + ' · ' + esc(t(lv.nameKey)) + '</span>' +
+      '<span class="qz-score">' + esc(fmt('quizScore', { s: state.quiz.score })) + '</span>' +
+    '</div>' +
+    '<div class="qz-progress"><span style="width:' + pct + '%"></span></div>' +
+    '<div class="qz-meta"><span>' + esc(fmt('quizQof', { i: state.quiz.idx + 1, n: total })) + '</span></div>' +
+    '<section class="qz-card">' +
+      (q.big ? '<div class="qz-big notranslate" lang="en" translate="no">' + esc(q.big) + '</div>' : '') +
+      (q.bigSub ? (q.bigLang === 'en'
+          ? '<div class="qz-bigsub notranslate" lang="en" translate="no">' + esc(q.bigSub) + '</div>'
+          : '<div class="qz-bigsub" lang="' + esc(state.lang) + '">' + esc(q.bigSub) + '</div>') : '') +
+      '<p class="qz-prompt">' + esc(q.prompt) + '</p>' +
+      (q.promptSub ? '<p class="qz-promptsub">' + esc(q.promptSub) + '</p>' : '') +
+      '<div class="qz-opts">' +
+        q.options.map(function (o, i) {
+          var cls = 'qz-opt';
+          if (state.quiz.answered) {
+            if (i === q.correct) cls += ' is-correct';
+            else if (i === state.quiz.chosen) cls += ' is-wrong';
+            else cls += ' is-dim';
+          }
+          return '<button class="' + cls + '" type="button" data-qz-opt="' + i + '"' + (state.quiz.answered ? ' disabled' : '') + '>' +
+            '<span class="qz-key">' + keys[i] + '</span>' +
+            '<span class="qz-opt-main' + (o.lang ? ' notranslate" lang="en" translate="no' : '') + '">' + esc(o.main) + '</span>' +
+            (o.sub ? '<span class="qz-opt-sub">' + esc(o.sub) + '</span>' : '') +
+          '</button>';
+        }).join('') +
+      '</div>' +
+    '</section>';
+    if (state.quiz.answered) {
+      var ok = state.quiz.chosen === q.correct;
+      html += '<div class="qz-feedback ' + (ok ? 'is-ok' : 'is-no') + '">' +
+        '<b>' + esc(ok ? t('quizCorrect') : t('quizWrong')) + '</b>' +
+        '<p class="notranslate" lang="en" translate="no">' + esc(q.explain) + '</p>' +
+        '<button class="btn-primary qz-next" type="button" data-quiz-next>' + esc(state.quiz.idx + 1 >= total ? t('quizSeeResult') : t('quizNext')) + '</button>' +
+      '</div>';
+    } else {
+      html += '<div class="qz-feedback qz-feedback-empty" aria-hidden="true"></div>';
+    }
+    box.innerHTML = html;
+  }
+
+  function quizRank(ratio) {
+    if (ratio >= 1) return { emoji: '🏆', text: t('quizRankPerfect') };
+    if (ratio >= 0.75) return { emoji: '🌟', text: t('quizRankGreat') };
+    if (ratio >= 0.5) return { emoji: '🧳', text: t('quizRankGood') };
+    return { emoji: '🌱', text: t('quizRankLow') };
+  }
+  function quizMsg(ratio) {
+    if (ratio >= 1) return t('quizResultPerfect');
+    if (ratio >= 0.75) return t('quizResultGreat');
+    if (ratio >= 0.5) return t('quizResultGood');
+    return t('quizResultTry');
+  }
+
+  function renderQuizResult() {
+    var box = $('#quizResult');
+    if (!box) return;
+    var lv = null;
+    LEVELS.forEach(function (x) { if (x.id === state.quiz.level) lv = x; });
+    if (!lv) return;
+    var total = state.quiz.qs.length;
+    var score = state.quiz.score;
+    var ratio = total ? score / total : 0;
+    var rank = quizRank(ratio);
+    var idx = LEVELS.indexOf(lv);
+    var next = idx < LEVELS.length - 1 ? LEVELS[idx + 1] : null;
+    var dots = '';
+    for (var i = 0; i < total; i++) dots += '<span class="qz-dot' + (i < score ? ' is-on' : '') + '"></span>';
+    box.innerHTML = '<div class="panel-head"><h2>' + esc(t('quizResultTitle')) + '</h2></div>' +
+      '<section class="qz-rescard ql-' + lv.tint + '">' +
+        '<div class="qz-res-emoji">' + rank.emoji + '</div>' +
+        '<div class="qz-res-rank">' + esc(rank.text) + '</div>' +
+        '<div class="qz-res-level">' + lv.icon + ' ' + esc(fmt('quizLvBadge', { n: lv.n })) + ' · ' + esc(t(lv.nameKey)) + '</div>' +
+        '<div class="qz-res-score">' + esc(fmt('quizResultScore', { s: score, n: total })) + '</div>' +
+        '<div class="qz-dots">' + dots + '</div>' +
+        '<p class="qz-res-msg">' + esc(quizMsg(ratio)) + '</p>' +
+      '</section>' +
+      '<div class="qz-res-acts">' +
+        '<button class="btn-primary big" type="button" data-quiz-share>📤 ' + esc(t('quizShare')) + '</button>' +
+        '<button class="btn-ghost big" type="button" data-quiz-start="' + lv.id + '">🔄 ' + esc(t('quizPlayAgain')) + '</button>' +
+        (next ? '<button class="btn-ghost big" type="button" data-quiz-start="' + next.id + '">' + esc(t('quizNextLevel')) + '</button>' : '') +
+        '<button class="btn-ghost big" type="button" data-quiz-back>' + esc(t('quizAllLevels')) + '</button>' +
+      '</div>';
+  }
+
+  function shareResult() {
+    var lv = null;
+    LEVELS.forEach(function (x) { if (x.id === state.quiz.level) lv = x; });
+    if (!lv) return;
+    var total = state.quiz.qs.length;
+    var score = state.quiz.score;
+    var ratio = total ? score / total : 0;
+    var rank = quizRank(ratio);
+    var text = '🇺🇸 ' + t('quizShareTitle') + '\n' +
+      fmt('quizShareLine', { lv: fmt('quizLvBadge', { n: lv.n }), name: t(lv.nameKey), s: score, n: total }) + '\n' +
+      rank.emoji + ' ' + rank.text;
+    function copied() { showToast(t('quizShareCopied')); }
+    try {
+      if (navigator.share) {
+        navigator.share({ title: t('quizShareTitle'), text: text }).catch(function () {});
+        return;
+      }
+    } catch (e) {}
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(copied, function () { fallbackCopy(text); });
+        return;
+      }
+    } catch (e) {}
+    fallbackCopy(text);
+  }
+  function fallbackCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.top = '-1000px';
+      document.body.appendChild(ta); ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast(t('quizShareCopied'));
+    } catch (e) {}
+  }
+
+  /* ═══════════════ 🔍 GLOBAL INSTANT SEARCH (all tabs at once) ═══════════════ */
+  var GS_ORDER = ['pron', 'vocab', 'vibe', 'rizz', 'patterns', 'survival', 'regional', 'textbook'];
+  var GS_BADGE = { pron: 'gsPron', vocab: 'gsVocab', vibe: 'gsVibe', rizz: 'gsRizz', patterns: 'gsPatterns', survival: 'gsSurvival', regional: 'gsRegional', textbook: 'gsTextbook' };
+  var GS_TAB = { pron: 'pron', vocab: 'vocab', vibe: 'vibe', rizz: 'vibe', patterns: 'patterns', survival: 'survival', regional: 'regional', textbook: 'textbook' };
+  var gsCache = null;
+  function gsL(obj, base) {
+    if (!obj) return '';
+    var out = [];
+    for (var i = 0; i < LANGS.length; i++) { var v = obj[base + '_' + LANGS[i]]; if (v) out.push(v); }
+    return out.join(' ');
+  }
+  function gsIndex() {
+    if (gsCache) return gsCache;
+    var idx = [];
+    function add(key, id, main, py, meaning, speak, lang, extra) {
+      idx.push({ key: key, id: id, main: main || '', pinyin: py || '', meaning: meaning || '', speak: speak || main || '', lang: lang || 'en-US',
+                 hay: norm([main || '', py || '', meaning || '', extra || ''].join(' ')) });
+    }
+    pronData().items.forEach(function (it) {
+      var g = pronGroup(it.g);
+      add('pron', it.id, it.head, it.say, it.tip, it.head.split(' · ')[0], 'en-US', it.ipa + ' ' + it.tip + ' ' + it.ex.join(' ') + ' ' + (g ? gsL(g, 'name') : ''));
+    });
+    vocabData().items.forEach(function (it) {
+      var c = vocCat(it.cat);
+      add('vocab', it.id, it.w, it.say, vocMeaning(it), it.w, 'en-US',
+          gsL(it, 'm') + ' ' + it.ex + ' ' + it.tip + ' ' + it.pos + ' ' + (c ? gsL(c, 'name') : ''));
+    });
+    vibeData().items.forEach(function (it) {
+      var c = vibeCat(it.cat), L = it.levels[1] || it.levels[0];
+      var extra = it.scene + ' ' + (c ? gsL(c, 'name') : '') + ' ' + it.levels.map(function (x) { return x.t + ' ' + x.note; }).join(' ');
+      add('vibe', it.id, L.t, '', L.note, L.t, 'en-US', extra);
+    });
+    rizzData().items.forEach(function (it) {
+      var g = rizzGroup(it.group);
+      add('rizz', it.id, it.line, '', it.use, it.line, 'en-US', it.use + ' ' + (g ? gsL(g, 'name') : ''));
+    });
+    patternsData().items.forEach(function (it) {
+      var lv = patLevel(it.level), e0 = (it.ex && it.ex[0]) || { h: it.formula, n: it.nuance };
+      var extra = it.formula + ' ' + it.slot + ' ' + it.nuance + ' ' + (lv ? gsL(lv, 'name') : '') + ' ' +
+        (it.ex || []).map(function (e) { return e.h + ' ' + e.n; }).join(' ');
+      add('patterns', it.id, e0.h, '', e0.n, e0.h, 'en-US', extra);
+    });
+    survival().items.forEach(function (it) {
+      var c = survCat(it.cat);
+      add('survival', it.id, it.en, '', it.tip, it.en, 'en-US', it.tip + ' ' + (c ? gsL(c, 'name') : ''));
+    });
+    regionalData().items.forEach(function (it) {
+      var r = regionalRegion(it.region);
+      add('regional', it.id, it.us, '', it.other, it.us, 'en-US',
+          it.other + ' ' + it.scene + ' ' + it.note + ' ' + (r ? gsL(r, 'name') : ''));
+    });
+    textbookData().items.forEach(function (it) {
+      add('textbook', it.id, it.real, '', it.textbook, it.real, 'en-US', it.textbook + ' ' + it.scene + ' ' + it.note);
+    });
+    gsCache = idx;
+    return idx;
+  }
+  function gsRender() {
+    var box = $('#gsResults'), meta = $('#gsMeta');
+    if (!box) return;
+    var q = norm(state.gsQuery);
+    if (!q) {
+      box.innerHTML = '<p class="gs-empty">' + esc(t('gsearchStart')) + '</p>';
+      if (meta) meta.textContent = '';
+      return;
+    }
+    var idx = gsIndex(), hits = [];
+    for (var i = 0; i < idx.length; i++) if (idx[i].hay.indexOf(q) !== -1) hits.push(idx[i]);
+    if (meta) meta.textContent = hits.length ? fmt('gsearchHint', { n: hits.length }) : '';
+    if (!hits.length) { box.innerHTML = '<p class="gs-empty">' + esc(t('gsearchEmpty')) + '</p>'; return; }
+    box.innerHTML = GS_ORDER.map(function (key) {
+      var items = hits.filter(function (h) { return h.key === key; });
+      if (!items.length) return '';
+      var show = items.slice(0, 10);
+      return '<section class="gs-group" data-gs-group="' + esc(key) + '">' +
+        '<div class="gs-ghead"><span class="gs-badge gs-' + esc(key) + '">' + esc(t(GS_BADGE[key])) + '</span><span class="gs-gcount">' + items.length + '</span></div>' +
+        show.map(function (h) {
+          return '<div class="gs-item" data-id="' + esc(h.id) + '" data-gs-key="' + esc(h.key) + '">' +
+            '<div class="gs-main">' +
+              '<div class="gs-zh notranslate" lang="en" translate="no">' + esc(h.main) + '</div>' +
+              (h.pinyin ? '<div class="gs-py notranslate" translate="no">' + esc(h.pinyin) + '</div>' : '') +
+              '<div class="gs-mean notranslate" translate="no">' + esc(h.meaning) + '</div>' +
+            '</div>' +
+            '<div class="gs-acts">' +
+              '<button class="gs-act" type="button" data-speak="' + esc(h.speak) + '" data-lang="' + esc(h.lang) + '" data-rate="1" data-pulse="1" aria-label="' + esc(t('listen')) + '">🔊</button>' +
+              '<button class="gs-act gs-slow" type="button" data-speak="' + esc(h.speak) + '" data-lang="' + esc(h.lang) + '" data-rate="0.8" data-pulse="1" aria-label="' + esc(t('slow')) + '">🐢</button>' +
+              '<button class="gs-go" type="button" data-gsearch-go="' + esc(h.key) + '">' + esc(t('gsearchGo')) + ' ›</button>' +
+            '</div>' +
+          '</div>';
+        }).join('') +
+        (items.length > show.length ? '<p class="gs-more">+' + (items.length - show.length) + ' …</p>' : '') +
+      '</section>';
+    }).join('');
+  }
+  function openGSearch() {
+    var m = $('#gSearchModal');
+    if (!m) return;
+    m.hidden = false;
+    document.body.classList.add('modal-open');
+    gsRender();
+    var inp = $('#gSearchInput');
+    if (inp) { try { inp.focus(); } catch (e) {} }
+  }
+  function closeGSearch() {
+    var m = $('#gSearchModal');
+    if (!m || m.hidden) return;
+    m.hidden = true;
+    if ($('#proModal').hidden && ($('#srsModal') ? $('#srsModal').hidden : true) && ($('#vibeLabModal') ? $('#vibeLabModal').hidden : true)) document.body.classList.remove('modal-open');
+  }
+  function gsJump(key) {
+    closeGSearch();
+    if (key === 'rizz') state.vibeMode = 'rizz';
+    if (key === 'vocab') { state.vocCat = 'all'; state.vocQuery = ''; state.vocPage = 1; }
+    else if (key === 'survival') { state.survCat = 'all'; state.survQuery = ''; state.survPage = 1; }
+    else if (key === 'patterns') { state.patLevel = 'all'; state.patQuery = ''; }
+    else if (key === 'regional') { state.dialRegion = 'all'; state.dialOpen = null; }
+    else if (key === 'pron') { state.prFilter = 'all'; }
+    else if (key === 'vibe' || key === 'rizz') { state.vibeCat = 'all'; state.vibePage = 1; state.rizzGroup = 'all'; state.rizzPage = 1; }
+    selectTab(GS_TAB[key] || key);
+    window.scrollTo(0, 0);
+  }
+
+  /* ═══════════════ Modals, Pro & toast ═══════════════ */
+  var proReason = null;
+  var REASON_KEY = { survival: 'proNoteSurvival', regional: 'proNoteRegional', textbook: 'proNoteTextbook', patterns: 'proNotePatterns', vocab: 'proNoteVocab', vibe: 'proNoteVibe', rizz: 'proNoteRizz', generic: 'proNoteGeneric', srs: 'proNoteSrs', tonequiz: 'proNoteToneQuiz' };
+  function syncModalOpen() {
+    var any = false;
+    ['#proModal', '#gSearchModal', '#srsModal', '#vibeLabModal'].forEach(function (sel) {
+      var m = $(sel);
+      if (m && !m.hidden) any = true;
+    });
+    document.body.classList.toggle('modal-open', any);
+  }
+  function closeModal(id) {
+    var m = document.getElementById(id);
+    if (!m || m.hidden) return;
+    m.hidden = true;
+    syncModalOpen();
+  }
+  function updateProView() {
+    var note = $('#proNote');
+    if (note) note.textContent = t(REASON_KEY[proReason] || 'proNoteGeneric');
+    updateProPill();
+  }
+  function openPro(reason) {
+    proReason = reason || null;
+    $('#proModal').hidden = false;
+    document.body.classList.add('modal-open');
+    updateProView();
+    var c = $('#proModal .sheet-close');
+    if (c) { try { c.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  function closePro() { closeModal('proModal'); }
+
+  var toastTimer = null;
+  function showToast(msg) {
+    var el = $('#toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(function () { el.classList.remove('show'); }, 2400);
+  }
+  function launchConfetti() {
+    try {
+      var layer = document.createElement('div');
+      layer.className = 'confetti-layer';
+      layer.setAttribute('aria-hidden', 'true');
+      var em = ['🎉', '✨', '🔥', '⭐', '🎊'];
+      var h = '';
+      for (var i = 0; i < 18; i++) {
+        h += '<span style="left:' + (Math.random() * 100).toFixed(1) + '%;animation-delay:' + (Math.random() * 0.35).toFixed(2) + 's">' + em[i % em.length] + '</span>';
+      }
+      layer.innerHTML = h;
+      document.body.appendChild(layer);
+      window.setTimeout(function () { if (layer.parentNode) layer.parentNode.removeChild(layer); }, 1700);
+    } catch (e) {}
+  }
+
+  /* ═══════════════ 🖼️ 9:16 TRAVEL EMERGENCY WALLPAPER (client-side canvas 1080×1920) ═══════════════ */
+  var EW_PHRASES = {
+    peanut: 'I have a severe peanut allergy.',
+    pork: "I don't eat pork.",
+    shellfish: 'I have a shellfish allergy.',
+    mild: 'Please make it mild, not spicy.',
+    veg: 'I am vegetarian.'
+  };
+  var EW_FONT = '"Pretendard", "Noto Sans CJK KR", "Noto Sans", "Helvetica Neue", Arial, sans-serif';
+  var ewCanvasEl = null, ewLogoImg = null;
+  function ewLoadLogo(cb) {
+    if (ewLogoImg && ewLogoImg.complete && ewLogoImg.naturalWidth) { cb(); return; }
+    var img = new Image();
+    img.onload = function () { ewLogoImg = img; cb(); };
+    img.onerror = function () { ewLogoImg = null; cb(); };
+    img.src = 'assets/malpop-3d-handflag-english-256.webp';
+  }
+  function ewRR(g, x, y, w, h, r) {
+    g.beginPath();
+    g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+    g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+  }
+  function ewFit(g, text, weight, size, maxW) {
+    var s = size;
+    while (s > 22) { g.font = weight + ' ' + s + 'px ' + EW_FONT; if (g.measureText(text).width <= maxW) break; s -= 2; }
+    return s;
+  }
+  function ewDraw() {
+    var c = ewCanvasEl || (ewCanvasEl = document.createElement('canvas'));
+    c.width = 1080; c.height = 1920; c.style.display = 'none';
+    if (!c.parentNode) document.body.appendChild(c);
+    var g = c.getContext('2d');
+    var W = 1080, H = 1920, PAD = 64, TOP = Math.round(H * 0.28); /* top 28% left empty for the lock-screen clock */
+    g.fillStyle = '#FBF5EA'; g.fillRect(0, 0, W, H);
+    g.fillStyle = 'rgba(255,94,26,0.10)';
+    g.beginPath(); g.arc(W - 20, 0, 230, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.arc(10, H, 260, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#FF5E1A'; g.fillRect(0, TOP, 14, H - TOP);
+    g.textBaseline = 'top'; g.textAlign = 'left';
+    var y = TOP + 22;
+    g.fillStyle = '#A6380B'; g.font = '800 32px ' + EW_FONT; g.fillText('TRAVEL EMERGENCY', PAD, y); y += 44;
+    g.fillStyle = '#15243F'; g.font = '800 68px ' + EW_FONT; g.fillText('Emergency numbers', PAD, y); y += 86;
+    var nums = [['911', 'US · Police · Fire · Ambulance'], ['999', 'UK · Emergency (Police · Fire · Ambulance)'], ['112', 'Europe & UK · Emergency']];
+    nums.forEach(function (n) {
+      ewRR(g, PAD, y, W - 2 * PAD, 104, 26); g.fillStyle = '#FFFFFF'; g.fill();
+      g.lineWidth = 3; g.strokeStyle = '#EFE5D3'; g.stroke();
+      g.fillStyle = '#FF5E1A'; g.font = '800 78px ' + EW_FONT; g.fillText(n[0], PAD + 26, y + 9);
+      var lx = PAD + 272, maxW = W - PAD - 24 - lx;
+      g.fillStyle = '#15243F'; g.font = '800 34px ' + EW_FONT;
+      var words = n[1].split(' '), line1 = '', line2 = '';
+      words.forEach(function (w) {
+        var cand = line1 ? line1 + ' ' + w : w;
+        if (g.measureText(cand).width <= maxW || !line1) line1 = cand; else line2 = line2 ? line2 + ' ' + w : w;
+      });
+      if (line2) { g.fillText(line1, lx, y + 12); g.fillText(line2, lx, y + 54); }
+      else g.fillText(line1, lx, y + 32);
+      y += 116;
+    });
+    /* selected food / allergy phrases — big English text the learner can simply show */
+    var picks = [];
+    $$('[data-ew]').forEach(function (b) { if (b.checked && EW_PHRASES[b.getAttribute('data-ew')]) picks.push(EW_PHRASES[b.getAttribute('data-ew')]); });
+    if (picks.length) {
+      y += 12;
+      g.fillStyle = '#A6380B'; g.font = '800 32px ' + EW_FONT; g.fillText('I NEED HELP WITH FOOD', PAD, y); y += 46;
+      picks.forEach(function (ph) {
+        ewRR(g, PAD, y, W - 2 * PAD, 84, 22); g.fillStyle = '#FFFFFF'; g.fill();
+        g.lineWidth = 3; g.strokeStyle = '#FFCBB4'; g.stroke();
+        g.fillStyle = '#FF5E1A'; g.beginPath(); g.arc(PAD + 40, y + 42, 10, 0, Math.PI * 2); g.fill();
+        var fs = ewFit(g, ph, '800', 44, W - 2 * PAD - 96);
+        g.fillStyle = '#15243F'; g.font = '800 ' + fs + 'px ' + EW_FONT; g.fillText(ph, PAD + 70, y + (84 - fs) / 2 - 1);
+        y += 96;
+      });
+    }
+    var placeEl = document.getElementById('ewPlace');
+    var place = placeEl ? String(placeEl.value || '').trim().slice(0, 60) : '';
+    if (place) {
+      y += 8;
+      ewRR(g, PAD, y, W - 2 * PAD, 112, 24); g.fillStyle = '#FFE9DE'; g.fill();
+      g.lineWidth = 3; g.strokeStyle = '#FFCBB4'; g.stroke();
+      g.fillStyle = '#A6380B'; g.font = '800 30px ' + EW_FONT; g.fillText('Please take me here:', PAD + 28, y + 14);
+      var ps = ewFit(g, place, '800', 46, W - 2 * PAD - 56);
+      g.fillStyle = '#15243F'; g.font = '800 ' + ps + 'px ' + EW_FONT; g.fillText(place, PAD + 28, y + 54);
+      y += 122;
+    }
+    /* bottom watermark: 3D US-flag Malpopi + MalPop English + en.malpop.com + share line */
+    var by = H - 206;
+    if (ewLogoImg) {
+      try {
+        g.save(); ewRR(g, PAD, by, 136, 136, 30); g.clip();
+        g.drawImage(ewLogoImg, PAD, by, 136, 136); g.restore();
+      } catch (e) {}
+    }
+    var tx = PAD + 156;
+    g.font = '800 44px ' + EW_FONT;
+    var ww = g.measureText('Mal').width;
+    g.fillStyle = '#15243F'; g.fillText('Mal', tx, by + 8);
+    g.fillStyle = '#FF5E1A'; g.fillText('Pop', tx + ww, by + 8);
+    g.fillStyle = '#15243F'; g.font = '800 34px ' + EW_FONT; g.fillText('en.malpop.com', tx, by + 64);
+    g.fillStyle = '#5C6577'; g.font = '600 26px ' + EW_FONT; g.fillText('Share with your travel buddy · en.malpop.com', PAD, by + 152);
+  }
+  function ewShowPreview() {
+    var c = ewCanvasEl;
+    if (!c) return '';
+    var url = c.toDataURL('image/png');
+    var img = $('#ewImg'); if (img) img.src = url;
+    var pv = $('#ewPreview'); if (pv) pv.hidden = false;
+    var dl = $('#ewDownload'); if (dl) dl.href = url;
+    return url;
+  }
+  function ewDownload(url) {
+    try {
+      var a = document.createElement('a');
+      a.href = url; a.download = 'malpop-english-emergency-wallpaper.png';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    } catch (e) {}
+  }
+  function ewGenerate(autoDownload) {
+    ewLoadLogo(function () {
+      ewDraw();
+      var url = ewShowPreview();
+      if (autoDownload) { ewDownload(url); showToast(t('ewSavedToast')); }
+    });
+  }
+  function ewShare() {
+    ewLoadLogo(function () {
+      ewDraw();
+      var c = ewCanvasEl;
+      function fallback() { var url = ewShowPreview(); ewDownload(url); showToast(t('ewSavedToast')); }
+      try {
+        if (c.toBlob) {
+          c.toBlob(function (blob) {
+            if (!blob) { fallback(); return; }
+            try {
+              var file = new File([blob], 'malpop-english-emergency-wallpaper.png', { type: 'image/png' });
+              if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+                navigator.share({ files: [file], title: t('ewShareTitle'), text: 'MalPop English · ' + t('ewShareTitle') + ' · en.malpop.com' }).catch(function () {});
+              } else fallback();
+            } catch (e) { fallback(); }
+          }, 'image/png');
+        } else fallback();
+      } catch (e) { fallback(); }
+    });
+  }
+
+  /* ═══════════════ Events ═══════════════ */
+  function prSelect(id) {
+    state.prSel = id;
+    renderPron();
+    var it = pronById(id);
+    if (it) speak(it.head.split(' · ')[0], 1, 'en-US');
+  }
+
+  function onDocClick(e) {
+    var tgt = e.target;
+    if (!tgt || !tgt.closest) return;
+
+    // language switch
+    var lb = tgt.closest('#langSwitch .lang-btn');
+    if (lb) { setLang(lb.getAttribute('data-lang')); return; }
+
+    // tabs
+    var tb = tgt.closest('.mode-tab');
+    if (tb) { selectTab(tb.getAttribute('data-tab')); return; }
+
+    // global search button + sheet
+    if (tgt.closest('#gSearchBtn')) { openGSearch(); return; }
+    if (tgt.closest('#gSearchClose') || tgt.closest('#gSearchBackdrop')) { closeGSearch(); return; }
+    var ggo = tgt.closest('[data-gsearch-go]');
+    if (ggo) { gsJump(ggo.getAttribute('data-gsearch-go')); return; }
+
+    // modal generic close ([data-close="id"])
+    var dc = tgt.closest('[data-close]');
+    if (dc) { closeModal(dc.getAttribute('data-close')); return; }
+
+    // pro modal
+    if (tgt.closest('#proTopBtn')) { openPro('generic'); return; }
+    if (tgt.closest('#proCloseBtn') || tgt.closest('#proBackdrop')) { closePro(); return; }
+    if (tgt.closest('#proCtaBtn')) { showToast(t('soonToast')); return; }
+    if (tgt.closest('#qaToggleBtn')) {
+      var on = !isPro();
+      setPro(on);
+      showToast(on ? t('proUnlockedToast') : t('proLockedToast'));
+      return;
+    }
+    var po = tgt.closest('[data-pro-open]');
+    if (po) { openPro(po.getAttribute('data-pro-open')); return; }
+
+    // 🖼️ 9:16 emergency wallpaper
+    if (tgt.closest('#ewGenerate')) { ewGenerate(true); return; }
+    if (tgt.closest('#ewShare')) { ewShare(); return; }
+    if (tgt.closest('#ewDownload')) { if (!ewCanvasEl || $('#ewDownload').getAttribute('href') === '#') { ewGenerate(false); return false; } return; }
+
+    // 🔥 quest actions
+    var qg = tgt.closest('[data-quest-go]');
+    if (qg) { selectTab(qg.getAttribute('data-quest-go')); window.scrollTo(0, 0); return; }
+    if (tgt.closest('[data-open-srs]')) { openSrs(); return; }
+    if (tgt.closest('[data-open-vibelab]')) { openVibeLab(); return; }
+
+    // 🔁 SRS controls
+    if (tgt.closest('[data-srs-show]')) { if (srsSession) { srsSession.revealed = true; renderSrs(); } return; }
+    if (tgt.closest('[data-srs-good]')) { srsRate(true); return; }
+    if (tgt.closest('[data-srs-bad]')) { srsRate(false); return; }
+    if (tgt.closest('[data-srs-next]')) { srsNext(); return; }
+    if (tgt.closest('[data-srs-reopen]')) { openSrs(); return; }
+    var srsb = tgt.closest('[data-srs-add]');
+    if (srsb) { srsAddFromKey(srsb.getAttribute('data-srs-add')); return; }
+
+    // 🌡️ Vibe Lab controls
+    var tqp = tgt.closest('[data-tq-pick]');
+    if (tqp) { tqPick(parseInt(tqp.getAttribute('data-tq-pick'), 10)); return; }
+    if (tgt.closest('[data-tq-next]')) { tqNext(); return; }
+    if (tgt.closest('[data-tq-save]')) { tqSaveSet(); return; }
+    if (tgt.closest('[data-tq-practice]')) { tqPracticeMore(); return; }
+
+    // 🔁 3x loop buttons
+    var lb3 = tgt.closest('[data-loop3]');
+    if (lb3) { speakLoop3(lb3.getAttribute('data-loop3'), lb3); return; }
+
+    // static speak buttons (data-speak)
+    var sb = tgt.closest('[data-speak]');
+    if (sb) {
+      var text = sb.getAttribute('data-speak');
+      var rate = parseFloat(sb.getAttribute('data-rate') || '1');
+      var slang = sb.getAttribute('data-lang') || 'en-US';
+      speak(text, rate, slang);
+      if (sb.getAttribute('data-pulse')) pulse(sb);
+      return;
+    }
+
+    // Pron filter pills & tiles
+    var pp = tgt.closest('[data-pr-filter]');
+    if (pp) { state.prFilter = pp.getAttribute('data-pr-filter'); renderPron(); return; }
+    var pt = tgt.closest('[data-pr]');
+    if (pt) { prSelect(pt.getAttribute('data-pr')); pulse($('.pr-tile.is-sel')); return; }
+
+    // Survival category pills
+    var sp = tgt.closest('[data-surv-cat]');
+    if (sp) { state.survCat = sp.getAttribute('data-surv-cat'); state.survPage = 1; renderSurv(); return; }
+    if (tgt.closest('#survMore')) { state.survPage++; renderSurv(); return; }
+    if (tgt.closest('#survSearchClear')) {
+      state.survQuery = ''; state.survPage = 1;
+      var inp = $('#survSearch'); if (inp) { inp.value = ''; inp.focus(); }
+      renderSurv();
+      return;
+    }
+    var star = tgt.closest('[data-star]');
+    if (star) {
+      var sid = star.getAttribute('data-star');
+      if (state.saved[sid]) { delete state.saved[sid]; showToast(t('survSavedOff')); }
+      else { state.saved[sid] = true; questStep('save'); showToast(t('survSavedOn')); }
+      saveSaved();
+      renderSurv();
+      return;
+    }
+    var lcard = tgt.closest('.surv-card.is-locked');
+    if (lcard && !tgt.closest('button')) { openPro('survival'); return; }
+
+    // Vocab pills / search clear / show more / bookmark / locked card
+    var vcp = tgt.closest('[data-voc-cat]');
+    if (vcp) { state.vocCat = vcp.getAttribute('data-voc-cat'); state.vocPage = 1; renderVocab(); return; }
+    if (tgt.closest('#vocMore')) { state.vocPage++; renderVocab(); return; }
+    if (tgt.closest('#vocSearchClear')) {
+      state.vocQuery = ''; state.vocPage = 1;
+      var vinp = $('#vocSearch'); if (vinp) { vinp.value = ''; vinp.focus(); }
+      renderVocab();
+      var vclr = $('#vocSearchClear'); if (vclr) vclr.hidden = true;
+      return;
+    }
+    var vsb = tgt.closest('[data-voc-star]');
+    if (vsb) {
+      var vsid = vsb.getAttribute('data-voc-star');
+      if (state.vocSaved[vsid]) { delete state.vocSaved[vsid]; showToast(t('survSavedOff')); }
+      else { state.vocSaved[vsid] = true; questStep('save'); showToast(t('survSavedOn')); }
+      saveVocSaved();
+      renderVocab();
+      return;
+    }
+    var vlock = tgt.closest('.voc-card.is-locked');
+    if (vlock && !tgt.closest('button')) { openPro('vocab'); return; }
+
+    // Vibe / Rizz mode switch and filters
+    var vmode = tgt.closest('[data-vibe-mode]');
+    if (vmode) { state.vibeMode = vmode.getAttribute('data-vibe-mode'); renderVibe(); return; }
+    var vbc = tgt.closest('[data-vb-cat]');
+    if (vbc) { state.vibeCat = vbc.getAttribute('data-vb-cat'); state.vibePage = 1; renderVibeSlider(); return; }
+    if (tgt.closest('#vibeMore')) { state.vibePage++; renderVibeSlider(); return; }
+    var rgr = tgt.closest('[data-rizz-group]');
+    if (rgr) { state.rizzGroup = rgr.getAttribute('data-rizz-group'); state.rizzPage = 1; renderRizz(); return; }
+    if (tgt.closest('#rizzMore')) { state.rizzPage++; renderRizz(); return; }
+    var vset = tgt.closest('[data-vb-set]');
+    if (vset) {
+      var vsetId = vset.getAttribute('data-vb-set');
+      var vsetLv = parseInt(vset.getAttribute('data-vb-lv'), 10);
+      if (vsetLv === 0 || vsetLv === 1 || vsetLv === 2) { state.vibeSel[vsetId] = vsetLv; updateVibeCard(vsetId); }
+      return;
+    }
+    var vbs = tgt.closest('[data-vb-star]');
+    if (vbs) {
+      var vbid = vbs.getAttribute('data-vb-star');
+      if (state.vbSaved[vbid]) { delete state.vbSaved[vbid]; showToast(t('survSavedOff')); }
+      else { state.vbSaved[vbid] = true; questStep('save'); showToast(t('survSavedOn')); }
+      saveVbSaved();
+      renderVibe();
+      return;
+    }
+    var vbl = tgt.closest('.vb-card.is-locked');
+    if (vbl && !tgt.closest('button') && !tgt.closest('input')) { openPro('vibe'); return; }
+    var rzl = tgt.closest('.rz-card.is-locked');
+    if (rzl && !tgt.closest('button')) { openPro('rizz'); return; }
+
+    // Patterns level pills
+    var pl = tgt.closest('[data-pat-level]');
+    if (pl) { state.patLevel = pl.getAttribute('data-pat-level'); renderPatterns(); return; }
+    if (tgt.closest('#patSearchClear')) {
+      state.patQuery = '';
+      var pinp = $('#patSearch'); if (pinp) { pinp.value = ''; pinp.focus(); }
+      renderPatterns();
+      return;
+    }
+    var lpcard = tgt.closest('.pat-card.is-locked');
+    if (lpcard && !tgt.closest('button')) { openPro('patterns'); return; }
+
+    // Pro lock rows
+    var lr = tgt.closest('[data-pro]');
+    if (lr) { openPro(lr.getAttribute('data-pro')); return; }
+
+    // Regional pills & accordion
+    var dp = tgt.closest('[data-dial-region]');
+    if (dp) { state.dialRegion = dp.getAttribute('data-dial-region'); state.dialOpen = null; renderRegional(); return; }
+    var dt = tgt.closest('[data-dial-toggle]');
+    if (dt) {
+      var did = dt.getAttribute('data-dial-toggle');
+      state.dialOpen = (state.dialOpen === did) ? null : did;
+      renderRegional();
+      return;
+    }
+
+    // Quiz
+    if (tgt.closest('[data-quiz-back]')) { state.quiz.view = 'levels'; state.quiz.level = null; renderQuiz(); return; }
+    var qs = tgt.closest('[data-quiz-start]');
+    if (qs) { startQuiz(qs.getAttribute('data-quiz-start')); return; }
+    var qo = tgt.closest('[data-qz-opt]');
+    if (qo) {
+      if (state.quiz.answered) return;
+      var i = parseInt(qo.getAttribute('data-qz-opt'), 10);
+      state.quiz.chosen = i;
+      state.quiz.answered = true;
+      var curq = state.quiz.qs[state.quiz.idx];
+      if (i === curq.correct) state.quiz.score++;
+      else if (curq.snap) srsAdd(curq.snap, { wrong: true, toast: t('tqWrongAdded') });
+      renderQuizQuestion();
+      return;
+    }
+    if (tgt.closest('[data-quiz-next]')) {
+      state.quiz.idx++;
+      state.quiz.answered = false;
+      state.quiz.chosen = -1;
+      if (state.quiz.idx >= state.quiz.qs.length) {
+        var lv = null;
+        LEVELS.forEach(function (x) { if (x.id === state.quiz.level) lv = x; });
+        if (lv) saveQuizBest(lv.id, state.quiz.score, state.quiz.qs.length);
+        state.quiz.view = 'result';
+        questStep('quiz');
+      }
+      renderQuiz();
+      return;
+    }
+    if (tgt.closest('[data-quiz-share]')) { shareResult(); return; }
+  }
+
+  function onDocInput(e) {
+    var tgt = e.target;
+    if (!tgt) return;
+    if (tgt.id === 'survSearch') { state.survQuery = tgt.value || ''; state.survPage = 1; renderSurv(); }
+    else if (tgt.id === 'patSearch') { state.patQuery = tgt.value || ''; renderPatterns(); }
+    else if (tgt.id === 'vocSearch') { state.vocQuery = tgt.value || ''; state.vocPage = 1; renderVocab(); }
+    else if (tgt.id === 'gSearchInput') { state.gsQuery = tgt.value || ''; gsRender(); }
+    if (tgt.getAttribute && tgt.getAttribute('data-vb-range')) {
+      var rid = tgt.getAttribute('data-vb-range');
+      var lv = parseInt(tgt.value, 10);
+      if (lv === 0 || lv === 1 || lv === 2) { state.vibeSel[rid] = lv; updateVibeCard(rid); }
+    }
+  }
+  function onDocKey(e) {
+    if (e.key === 'Escape') {
+      if (loop.active) stopLoop();
+      closeGSearch(); closePro();
+      if ($('#srsModal') && !$('#srsModal').hidden) closeModal('srsModal');
+      if ($('#vibeLabModal') && !$('#vibeLabModal').hidden) closeModal('vibeLabModal');
+    }
+  }
+  function onPhon() {
+    var cb = $('#phonToggle');
+    state.phon = cb ? !!cb.checked : true;
+    store.set(LS.phon, state.phon ? '1' : '0');
+    document.body.classList.toggle('phon-off', !state.phon);
+  }
+
+  /* ═══════════════ Init ═══════════════ */
+  function detectLang() {
+    var saved = store.get(LS.lang);
+    if (saved && LANGS.indexOf(saved) !== -1) return saved;
+    try {
+      var nav = String(navigator.language || navigator.userLanguage || '').toLowerCase();
+      var code = nav.split('-')[0];
+      if (code === 'zh') return 'zh';
+      if (LANGS.indexOf(code) !== -1) return code;
+    } catch (e) {}
+    return 'ko';
+  }
+  function init() {
+    state.lang = detectLang();
+    var ph = store.get(LS.phon);
+    state.phon = ph !== '0';
+    var cb = $('#phonToggle');
+    if (cb) { cb.checked = state.phon; }
+    document.body.classList.toggle('phon-off', !state.phon);
+    loadSaved();
+    loadVocSaved();
+    loadVbSaved();
+    srsLoad();
+
+    document.documentElement.lang = state.lang;
+    $$('#langSwitch .lang-btn').forEach(function (b) {
+      var on = b.getAttribute('data-lang') === state.lang;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    applyStaticI18n();
+    questLoad();
+    renderQuest();
+    updateStreakBadge();
+    updateProPill();
+
+    document.addEventListener('click', onDocClick);
+    document.addEventListener('input', onDocInput);
+    document.addEventListener('keydown', onDocKey);
+    if (cb) cb.addEventListener('change', onPhon);
+
+    selectTab(state.tab);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+
+  /* QA hook (used by the verification script) */
+  window.MalPopEN = {
+    state: state,
+    setLang: setLang,
+    selectTab: selectTab,
+    isPro: isPro,
+    _setPro: setPro,
+    speak: speak,
+    speakLoop3: speakLoop3,
+    stopLoop: stopLoop,
+    openPro: openPro,
+    startQuiz: startQuiz,
+    vocabData: vocabData,
+    vibeData: vibeData,
+    rizzData: rizzData,
+    pronData: pronData,
+    survival: survival,
+    regionalData: regionalData,
+    textbookData: textbookData,
+    patternsData: patternsData,
+    questStep: questStep,
+    renderQuest: renderQuest,
+    openGSearch: openGSearch,
+    closeGSearch: closeGSearch,
+    gsIndex: gsIndex,
+    openSrs: openSrs,
+    openVibeLab: openVibeLab,
+    srsDueList: srsDueList,
+    srsAdd: srsAdd,
+    srsLoad: srsLoad,
+    tqState: function () { return tqState; },
+    srsSession: function () { return srsSession; },
+    questState: function () { return questState; },
+    ewGenerate: ewGenerate,
+    ewDraw: ewDraw,
+    ewCanvas: function () { return ewCanvasEl; }
+  };
+})();
