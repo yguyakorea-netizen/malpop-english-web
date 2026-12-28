@@ -49,12 +49,14 @@ Pure HTML / CSS / JS — **zero external requests, zero build step, zero CDN**. 
 | `privacy.html` | Privacy policy in 10 learner languages (+ EN) |
 | `assets/` | 3D US-flag Malpopi logo, mascot, favicons, PWA icons, `og-card.png` |
 | `qa/verify_site.py` | Self-contained local QA — Playwright 1280×900 + 390×844, **119 checks** + stitched preview → `downloads/malpop-en-v1-1-local-2026-12-28.png` |
+| `qa/verify_live.py` | Live QA on https://en.malpop.com/ — Playwright 1280×900 + 390×844, **30 checks** + live evidence → `downloads/malpop-en-v1-1-live-2026-12-28.png` |
 
 ## Run
 
 ```bash
 python3 -m http.server 8788      # http://127.0.0.1:8788/
 python3 qa/verify_site.py        # 119/119 PASS · writes qa/out/report.txt + downloads/malpop-en-v1-1-local-2026-12-28.png
+python3 qa/verify_live.py        # 30/30 PASS on https://en.malpop.com/ · writes qa/out/live-report.txt + downloads/malpop-en-v1-1-live-2026-12-28.png
 ```
 
 ## Data guarantees (verified by QA)
