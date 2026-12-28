@@ -1244,9 +1244,11 @@
     if (justDone) { showToast(t('questDoneMsg')); launchConfetti(); }
   }
   function questStepHTML(ico, label, num, ok, goTab) {
+    /* NBSP-bind the trailing "word + number" unit so it never splits mid-unit ("복습 1회" → never "복습 1" / "회") */
+    var kept = String(label).replace(/ (\S+)$/, '\u00a0$1');
     return '<button class="quest-step' + (ok ? ' is-done' : '') + '" type="button" data-quest-go="' + esc(goTab) + '" aria-pressed="' + (ok ? 'true' : 'false') + '">' +
       '<span class="qs-ico" aria-hidden="true">' + (ok ? '✅' : ico) + '</span>' +
-      '<span class="qs-txt">' + esc(label) + '</span>' +
+      '<span class="qs-txt">' + esc(kept) + '</span>' +
       '<span class="qs-num">' + esc(num) + '</span>' +
     '</button>';
   }
