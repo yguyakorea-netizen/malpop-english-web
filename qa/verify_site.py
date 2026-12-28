@@ -994,7 +994,9 @@ def main():
         # ───────── 22. Stitched preview ─────────
         if not args.no_preview and shots:
             try:
-                from PIL import ImageDraw
+                from PIL import ImageDraw, ImageFont
+                _f = ImageFont.truetype('/workspace/tmp/kr_book_zh_2027/build/assets/fonts/NotoSansKR-700.ttf', 16)
+                _ft = ImageFont.truetype('/workspace/tmp/kr_book_zh_2027/build/assets/fonts/NotoSansKR-700.ttf', 19)
                 W = 2000; pad = 20; gap = 14
                 cw = (W - pad * 2 - gap) // 2; ch = int(cw * 900 / 1280)
                 # mobile shots: 390×844 dpr2 → 780×1688
@@ -1006,29 +1008,29 @@ def main():
                 canvas = _I.new('RGB', (W, H), (251, 245, 234))
                 dr = ImageDraw.Draw(canvas)
                 dr.rectangle([0, 0, W, 10], fill=(255, 94, 26))
-                dr.text((pad, 26), 'MalPop English v2.1 — en.malpop.com · local preview (1280×900 desktop + 390×844 mobile)', fill=(21, 36, 63))
+                dr.text((pad, 26), 'MalPop English v2.1 — en.malpop.com · local preview (1280×900 desktop + 390×844 mobile)', fill=(21, 36, 63), font=_ft)
                 desk = [('d_hero', 'Hero · 10-language switcher · v2.1 counts (4,000 words · 3,000 patterns · 200 business · 315 glue)'),
                         ('d_patterns', 'Core Patterns 3,000 (3 × 1,000 · +1,800 lazy chunk · 6,000 examples)'),
-                        ('d_vocab', 'Vocab 4,000 (20 × 200 · +pack2 lazy 1,000) + 🎧 hands-free button'),
-                        ('d_survival', 'Survival 1,000 (11 situations · +440 lazy) + 🎟️ Klook (클룩) + 🚨 911 · 999 · 112'),
+                        ('d_vocab', 'Vocab 4,000 (20 × 200 · +pack2 lazy 1,000) + hands-free button'),
+                        ('d_survival', 'Survival 1,000 (11 situations · +440 lazy) + Klook (클룩) + 911 · 999 · 112'),
                         ('d_regional', 'US vs UK & Regional 400 (UK 90 · AUS 80 · South 85 · NYC 85 · London 60)'),
-                        ('d_business', '💼 Business English 200 (5 × 40 · +60 · localized tips 10 UI languages)'),
-                        ('d_connectors', '🔗 Glue Words 315 (+215 · easy meaning localized in 10 UI languages)'),
-                        ('d_humor', '😂 Humor & Hidden Meaning 300 (surface vs real + nunchi tip)'),
-                        ('d_literal', '🔄 Literal vs Natural 200 (❌ literal → ✅ natural + why)'),
+                        ('d_business', 'Business English 200 (5 × 40 · +60 · localized tips in 10 UI languages)'),
+                        ('d_connectors', 'Glue Words 315 (+215 · easy meaning localized in 10 UI languages)'),
+                        ('d_humor', 'Humor & Hidden Meaning 300 (surface vs real + nunchi tip)'),
+                        ('d_literal', 'Literal vs Natural 200 (literal → natural + why)'),
                         ('d_vibelab', 'Vibe Lab Quiz — 3 temperatures + why + comparison + auto SRS'),
                         ('d_srs', 'Review Notebook — SRS 1 · 3 · 7 · 14 days')]
-                desk = [('d_ja_glue', '🇯🇵 ja UI · Glue Words 315 — やさしい意味 日本語 localized')] + desk
+                desk = [('d_ja_glue', 'ja UI · Glue Words 315 — easy meaning shown in Japanese (not English)')] + desk
                 desk = desk[:10]
                 for i, (k, cap) in enumerate(desk):
                     x = pad + (i % 2) * (cw + gap); y = 78 + (i // 2) * (ch + 34)
                     im = _I.open(shots[k]).convert('RGB').resize((cw, ch), _I.LANCZOS)
-                    canvas.paste(im, (x, y)); dr.text((x + 4, y - 20), cap, fill=(120, 80, 60))
-                mob = [('m_hero', 'Mobile 390 · hero v2.1 + Quest'), ('m_survival', 'Mobile · 🎟️ Klook banner + 🚨 911 · 999 · 112'), ('m_vibelab', 'Mobile · Vibe Lab Quiz')]
+                    canvas.paste(im, (x, y)); dr.text((x + 4, y - 21), cap, fill=(120, 80, 60), font=_f)
+                mob = [('m_hero', 'Mobile 390 · hero v2.1 + Quest'), ('m_survival', 'Mobile · Klook banner + 911 · 999 · 112'), ('m_vibelab', 'Mobile · Vibe Lab Quiz')]
                 for i, (k, cap) in enumerate(mob):
                     x = pad + i * (mw + m_gap); y = block_top
                     im = _I.open(shots[k]).convert('RGB').resize((mw, mh), _I.LANCZOS)
-                    canvas.paste(im, (x, y)); dr.text((x + 4, y - 20), cap, fill=(120, 80, 60))
+                    canvas.paste(im, (x, y)); dr.text((x + 4, y - 21), cap, fill=(120, 80, 60), font=_f)
                 canvas.save(PREVIEW, optimize=True)
                 print('preview written:', PREVIEW, canvas.size)
             except Exception as e:

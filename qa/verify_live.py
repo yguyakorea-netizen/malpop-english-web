@@ -273,20 +273,22 @@ def main():
 
     # ── stitched live evidence ──
     try:
-        from PIL import Image, ImageDraw
+        from PIL import Image, ImageDraw, ImageFont
+        _f = ImageFont.truetype('/workspace/tmp/kr_book_zh_2027/build/assets/fonts/NotoSansKR-700.ttf', 16)
+        _ft = ImageFont.truetype('/workspace/tmp/kr_book_zh_2027/build/assets/fonts/NotoSansKR-700.ttf', 19)
         W = 2000; pad = 20; gap = 14
         cw = (W - pad * 2 - gap) // 2; ch = int(cw * 900 / 1280)
         mw = 300; mh = int(mw * 844 / 390)
-        desk = [('l_desktop_glue_ja', 'LIVE · 🇯🇵 ja UI · Glue Words 315 — やさしい意味 日本語 (not English)'),
-                ('l_desktop_patterns', 'LIVE · 🧩 Core Patterns 3,000 (3 × 1,000 · +1,800 lazy chunk)'),
-                ('l_desktop_business', 'LIVE · 💼 Business English 200 (5 categories × 40 · localized tips)'),
-                ('l_desktop_humor', 'LIVE · 😂 Humor & Hidden Meaning 300 (surface vs real + nunchi)'),
-                ('l_desktop_literal', 'LIVE · 🔄 Literal vs Natural 200 (❌ → ✅ + why)'),
-                ('l_desktop_connectors', 'LIVE · 🔗 Glue Words 315 (+215 · easy meaning in 10 UI languages)'),
-                ('l_desktop_survival', 'LIVE · Survival 1,000 + 🎟️ Klook (클룩) + 🚨 911 · 999 · 112'),
-                ('l_desktop_vocab', 'LIVE · Vocab 4,000 (20 × 200 · +pack2 lazy) + 🎧 hands-free'),
-                ('l_desktop_rizz', 'LIVE · 💘 Love & Rizz 200 (5 vibes × 40 · PG)'),
-                ('l_desktop_mic_pro', 'LIVE · 🎙️ mic voice search → Pro sheet')]
+        desk = [('l_desktop_glue_ja', 'LIVE · ja UI · Glue Words 315 — easy meaning in Japanese (not English)'),
+                ('l_desktop_patterns', 'LIVE · Core Patterns 3,000 (3 × 1,000 · +1,800 lazy chunk)'),
+                ('l_desktop_business', 'LIVE · Business English 200 (5 categories × 40 · localized tips)'),
+                ('l_desktop_humor', 'LIVE · Humor & Hidden Meaning 300 (surface vs real + nunchi)'),
+                ('l_desktop_literal', 'LIVE · Literal vs Natural 200 (literal → natural + why)'),
+                ('l_desktop_connectors', 'LIVE · Glue Words 315 (+215 · easy meaning in 10 UI languages)'),
+                ('l_desktop_survival', 'LIVE · Survival 1,000 + Klook (클룩) + 911 · 999 · 112'),
+                ('l_desktop_vocab', 'LIVE · Vocab 4,000 (20 × 200 · +pack2 lazy) + hands-free'),
+                ('l_desktop_rizz', 'LIVE · Love & Rizz 200 (5 vibes × 40 · PG)'),
+                ('l_desktop_mic_pro', 'LIVE · mic voice search → Pro sheet')]
         desk = desk[:9]
         rows_top = (len(desk) + 1) // 2
         block_top = 86 + rows_top * (ch + 34)
@@ -295,16 +297,16 @@ def main():
         canvas = Image.new('RGB', (W, H), (251, 245, 234))
         dr = ImageDraw.Draw(canvas)
         dr.rectangle([0, 0, W, 10], fill=(255, 94, 26))
-        dr.text((pad, 24), 'MalPop English v2.1 · 10,060 SEARCH — LIVE https://en.malpop.com/ · ' + stamp + ' (desktop 1280×900 + mobile 390×844)', fill=(21, 36, 63))
+        dr.text((pad, 24), 'MalPop English v2.1 · 10,060 SEARCH — LIVE https://en.malpop.com/ · ' + stamp + ' (desktop 1280×900 + mobile 390×844)', fill=(21, 36, 63), font=_ft)
         for i, (k, cap) in enumerate(desk):
             x = pad + (i % 2) * (cw + gap); y = 86 + (i // 2) * (ch + 34)
             im = Image.open(os.path.join(sdir, k + '.png')).convert('RGB').resize((cw, ch), Image.LANCZOS)
-            canvas.paste(im, (x, y)); dr.text((x + 4, y - 20), cap, fill=(120, 80, 60))
-        mob = [('l_mobile_hero', 'Mobile 390 · LIVE hero v2.1'), ('l_mobile_connectors', 'Mobile · LIVE 🔗 Glue Words 315'), ('l_mobile_business', 'Mobile · LIVE 💼 Business 200')]
+            canvas.paste(im, (x, y)); dr.text((x + 4, y - 21), cap, fill=(120, 80, 60), font=_f)
+        mob = [('l_mobile_hero', 'Mobile 390 · LIVE hero v2.1'), ('l_mobile_connectors', 'Mobile · LIVE Glue Words 315'), ('l_mobile_business', 'Mobile · LIVE Business 200')]
         for i, (k, cap) in enumerate(mob):
             x = pad + i * (mw + m_gap); y = block_top
             im = Image.open(os.path.join(sdir, k + '.png')).convert('RGB').resize((mw, mh), Image.LANCZOS)
-            canvas.paste(im, (x, y)); dr.text((x + 4, y - 20), cap, fill=(120, 80, 60))
+            canvas.paste(im, (x, y)); dr.text((x + 4, y - 21), cap, fill=(120, 80, 60), font=_f)
         canvas.save(LIVE_SHOT, optimize=True)
         print('live evidence written:', LIVE_SHOT, canvas.size)
     except Exception as e:
