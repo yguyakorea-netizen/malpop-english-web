@@ -454,9 +454,9 @@ def main():
                     font_s = ImageFont.truetype('/usr/share/fonts/pickle-hwp/NotoSansCJKkr-Regular.ttf', 17)
                 except Exception:
                     font_s = ImageFont.load_default()
-                cells = [('TOP · v2.4 · Sounds (150) · 11,765', s_top), ('🔤 모음 30 · ship · fish 뜻+팁', s_vow),
-                         ('🇯🇵 ja detail · 意味+音の出し方', s_ja), ('🇺🇸🇬🇧 US vs UK · water · better', s_uk),
-                         ('🔍 Search 11,765 · whaddaya → pr-link-22', s_gs)]
+                cells = [('TOP · v2.4 · Sounds (150) · 11,765', s_top), ('모음 30 · ship · fish 뜻+팁', s_vow),
+                         ('ja detail · 意味+音の出し方', s_ja), ('US vs UK · water · better', s_uk),
+                         ('Search 11,765 · whaddaya → pr-link-22', s_gs)]
                 cw = 360
                 tiles = []
                 for cap, path in cells:
