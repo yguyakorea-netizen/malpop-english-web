@@ -1,6 +1,6 @@
 # MalPop English v2.5 — web app (en.malpop.com)
 
-Standalone, mobile-first English-learning web app built by Onvia Trading Inc. (MalPop) for **10 learner UI languages** (ko · ja · zh · es · vi · th · fr · de · id · pt).
+Standalone, mobile-first English-learning web app built by ONVIA TRADING Co., Ltd. (MalPop) for **10 learner UI languages** (ko · ja · zh · es · vi · th · fr · de · id · pt).
 Pure HTML / CSS / JS — **zero external requests, zero build step, zero CDN**. The folder can be served as static files from GitHub Pages (`en.malpop.com`, see `CNAME`) or wrapped in Capacitor for Android (`capacitor.config.json`, `package.json`).
 
 > Status: **v2.5 — 📚 Vocab 5,000 → 6,000 (+1,000 · 10 new categories × 100) · 🧳 Travel Survival 1,000 → 1,235 (+235 · 5 new situations × 47) · 13,000-item global search · og-card ?v=13000** — https://en.malpop.com/ · repo https://github.com/yguyakorea-netizen/malpop-english-web (GitHub Pages, `main`, `/` root)
