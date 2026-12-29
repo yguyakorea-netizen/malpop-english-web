@@ -589,10 +589,11 @@ def main():
                 from PIL import Image, ImageDraw, ImageFont
                 try:
                     font_s = ImageFont.truetype('/usr/share/fonts/pickle-hwp/NotoSansCJKkr-Regular.ttf', 17)
+                    font_foot = ImageFont.truetype('/usr/share/fonts/pickle-hwp/NotoSansCJKkr-Regular.ttf', 15)
                 except Exception:
-                    font_s = ImageFont.load_default()
-                cells = [('TOP · v2.7 · Vocab (7,500) · Patterns (3,735) · Survival (2,000)', s_top), ('NEW 💰 money · 100 words · bank teller (SAMPLE)', s_money),
-                         ('NEW 🏖️ beach · 51 phrases · Survival 2,000', s_beach), ('Search 16,000 · postmark → voc-parcel-98', s_gs)]
+                    font_s = ImageFont.load_default(); font_foot = font_s
+                cells = [('TOP · v2.7 · Vocab 7,500 · Survival 2,000', s_top), ('NEW money · 100 words · bank teller (SAMPLE)', s_money),
+                         ('NEW beach · 51 phrases · Survival 2,000', s_beach), ('Search 16,000 · postmark', s_gs)]
                 cw = 360
                 tiles = []
                 for cap, path in cells:
@@ -606,14 +607,18 @@ def main():
                 H = hdr + h1 + h2 + imd.height + 78
                 out = Image.new('RGB', (W, H), (251, 245, 234)); dr = ImageDraw.Draw(out)
                 dr.rectangle([0, 0, W, 40], fill=(21, 36, 63))
-                dr.text((14, 7), 'en.malpop.com · v2.7 · LIVE · Vocab 7,500 · Patterns 3,735 · Survival 2,000 · Search 16,000', font=font_s, fill=(251, 245, 234))
+                dr.text((14, 7), 'en.malpop.com · v2.7 LIVE · Vocab 7,500 · Patterns 3,735 · Survival 2,000', font=font_s, fill=(251, 245, 234))
                 y = hdr
                 for r in (row1, row2):
                     x = 8
                     for cap, im in r:
-                        dr.text((x + 4, y + 4), cap, font=font_s, fill=(21, 36, 63)); out.paste(im, (x, y + cap_h)); x += cw + 8
+                        fcap = font_s
+                        while fcap.size > 10 and dr.textlength(cap, font=fcap) > cw - 10:
+                            try: fcap = ImageFont.truetype('/usr/share/fonts/pickle-hwp/NotoSansCJKkr-Regular.ttf', fcap.size - 1)
+                            except Exception: break
+                        dr.text((x + 4, y + 6), cap, font=fcap, fill=(21, 36, 63)); out.paste(im, (x, y + cap_h)); x += cw + 8
                     y += max(i.height for _, i in r) + cap_h
-                dr.text((16, y + 8), 'Desktop 1280×900 · Vocab 7,500 (55 categories) · Patterns 3,735 (1,245 per level) · Survival 2,000 (31 situations) · 10 UI languages · smart voice', font=font_s, fill=(21, 36, 63))
+                dr.text((16, y + 8), 'Desktop 1280×900 · Vocab 7,500 (55 cats) · Patterns 3,735 · Survival 2,000 (31 situations)', font=font_foot, fill=(21, 36, 63))
                 out.paste(imd, (16, y + 32)); out.save(args.out)
                 check('Live proof screenshot saved: ' + args.out, os.path.exists(args.out) and os.path.getsize(args.out) > 100000, os.path.getsize(args.out) if os.path.exists(args.out) else 0)
             except Exception as e:
