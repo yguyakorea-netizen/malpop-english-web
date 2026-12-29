@@ -1,4 +1,4 @@
-/* MalPop English v2.5 — app logic
+/* MalPop English v2.7 — app logic
    Pure vanilla JS. No external requests, no CDN (Web Speech API only).
    Data files: data-pron.js (45 base) + data-pron-ext.js lazy (+105 = Sounds 150) · data-vocab.js (500 core + data-vocab-2…6.js lazy = 3,000 · 15 categories) ·
    data-vibe.js + data-vibe-2.js (100 · 20 categories) · data-rizz.js (200 · 5 vibes) ·
@@ -7,8 +7,12 @@
    data-textbook.js (100) · data-business-200.js lazy · data-humor-300.js lazy · data-literal-200.js lazy · data-connectors-100.js + pack2 lazy ·
    data-drama-600.js lazy (🎬 US Drama & Sitcom 600 · 6 genres × 100 · 100% original) ·
    v2.3: 📚 Vocab 4,000 → 5,000 (+1,000 · 10 new categories × 100 · data-vocab-ext1k.js lazy) · 🃏 3D swipe flashcard (3D flip · ←/→ swipe → SRS · shuffle · auto-play · N / M progress · category filter) ·
-   v2.5: 📚 Vocab 5,000 → 6,000 (+1,000 · 10 new categories × 100 · data-vocab-ext2k.js lazy) · 🧳 Travel Survival 1,000 → 1,235 (+235 · 5 new situations × 47 · data-survival-pack3.js lazy) · global search 13,000 items ·
-   TTS: v2.6 MP3-first — 155 free-sample clips (audio/sample/*.mp3 · 24 kHz mono 48 kbps · loudnorm −16 LUFS · Aoede) for Sounds/Vocab/Survival/Patterns/Vibe/Rizz/Regional/Textbook/Glue first-exposure cards (playbackRate 1.0x / 0.8x / 0.75x) → Web Speech API fallback (en-US / en-GB / en-AU + 10 UI-locale voices for hands-free meanings). */
+   v2.5: 📚 Vocab 5,000 → 6,000 (+1,000 · 10 new categories × 100 · data-vocab-ext2k.js lazy) · 🧳 Travel Survival 1,000 → 1,235 (+235 · 5 new situations × 47 · data-survival-pack3.js lazy) · global search (now 16,000 in v2.7) ·
+   TTS: v2.6 MP3-first — 155 free-sample clips (audio/sample/*.mp3 · 24 kHz mono 48 kbps · loudnorm −16 LUFS · Aoede) for Sounds/Vocab/Survival/Patterns/Vibe/Rizz/Regional/Textbook/Glue first-exposure cards (playbackRate 1.0x / 0.8x / 0.75x) → Web Speech API fallback (en-US / en-GB / en-AU + 10 UI-locale voices for hands-free meanings).
+   v2.7: 📚 Vocab 6,000 → 7,500 (+1,500 · 15 new categories × 100 · data-vocab-ext3a/b/c.js lazy · 55 categories · 275 SAMPLE / 7,225 PRO) ·
+   🧳 Travel Survival 1,235 → 2,000 (+765 · 15 new situations × 51 · data-survival-pack4a/b/c.js lazy · 31 situations · 129 SAMPLE / 1,871 PRO) ·
+   🧩 Core Patterns 3,000 → 3,735 (+735 · data-patterns-ext2.js lazy · beginner/travel/polite 1,245 each) · global search 16,000 items ·
+   smart TTS voice picker (exact-locale match first · quality scoring Natural/Neural/Premium/Enhanced/Wavenet/Siri/Google/Online · eSpeak/compact penalty · session-once no-voice toast). */
 (function () {
   'use strict';
 
@@ -45,6 +49,13 @@
   Object.keys(I18N_V25).forEach(function (l) {
     if (!I18N[l]) return;
     Object.keys(I18N_V25[l]).forEach(function (k) { I18N[l][k] = I18N_V25[l][k]; });
+  });
+
+  /* ═══════════════ v2.7 i18n — 📚 Vocab 7,500 (55 categories) · 🧳 Survival 2,000 (31 situations) · 🧩 Patterns 3,735 · smart voice no-voice toast (10 UI languages) ═══════════════ */
+  var I18N_V27 = {"ko":{"wpText":"en.malpop.com · v2.7","footCopy":"© 2026 ONVIA TRADING Co., Ltd. · MalPop English v2.7","vocSub":"55개 카테고리 · 고빈도 단어 {voc}개. 🔊로 단어를 듣고 예문을 1.0x·0.8x로 들어 보세요. ⭐ 저장 · 🃏 3D 플래시카드.","survSub":"31가지 실제 상황 — 공항·입국·호텔·식당·택시·카페·쇼핑·병원·긴급·교통·전화·은행·약국·관광·렌터카·분실·해변·캠핑·스파·영화관·우체국·미용실·세탁·유심·배달·아이 동반·반려동물·어학원·이웃·날씨·경기장. 🔊 듣기, 🐢 천천히, ⭐ 저장.","ttsNoVoice":"이 기기에서 쓸 수 있는 음성이 없어요 — 발음 가이드를 소리 내어 읽어 보세요."},"ja":{"wpText":"en.malpop.com · v2.7","footCopy":"© 2026 ONVIA TRADING Co., Ltd. · MalPop English v2.7","vocSub":"55カテゴリー · 頻出単語 {voc}語。🔊で単語を聞き、例文を1.0x/0.8xで聞きましょう。⭐ 保存 · 🃏 3Dフラッシュカード。","survSub":"31のリアルな場面 — 空港、入国審査、ホテル、レストラン、タクシー、カフェ、買い物、病院、緊急、交通、電話、銀行、薬局、観光、レンタカー、紛失、ビーチ、キャンプ、スパ、映画館、郵便局、美容室、コインランドリー、SIM、デリバリー、子ども連れ、ペット、語学学校、ご近所、天気、スタジアム。🔊聞く、🐢ゆっくり、⭐保存。","ttsNoVoice":"この端末で使える音声がありません — 発音ガイドを声に出して読んでみてください。"},"zh":{"wpText":"en.malpop.com · v2.7","footCopy":"© 2026 ONVIA TRADING Co., Ltd. · MalPop English v2.7","vocSub":"55 个类别 · {voc} 个高频词。点 🔊 听单词，再用 1.0x / 0.8x 听例句。⭐ 收藏 · 🃏 3D 单词卡。","survSub":"31 个真实情境 — 机场、入境、酒店、餐厅、出租车、咖啡店、购物、医院、紧急、交通、电话、银行、药房、观光、租车、失物、海滩、露营、按摩水疗、电影院、邮局、美发店、自助洗衣、手机卡、外卖、带孩子、宠物、语言学校、邻里、天气、体育场。点 🔊 听，🐢 慢速，⭐ 收藏。","ttsNoVoice":"这台设备上没有可用的语音 — 请大声朗读发音指南吧。"},"es":{"wpText":"en.malpop.com · v2.7","footCopy":"© 2026 ONVIA TRADING Co., Ltd. · MalPop English v2.7","vocSub":"55 categorías · {voc} palabras frecuentes. Toca 🔊 para oír la palabra y el ejemplo a 1.0x o 0.8x. ⭐ guarda · 🃏 tarjetas 3D.","survSub":"31 situaciones reales — aeropuerto, inmigración, hotel, restaurante, taxi, café, compras, hospital, emergencia, transporte, teléfono, banco, farmacia, turismo, alquiler de coches, objetos perdidos, playa, camping, spa, cine, correos, peluquería, lavandería, SIM, delivery, viajar con niños, mascotas, escuela de idiomas, vecinos, clima, estadio. Toca 🔊 para escuchar, 🐢 lento, ⭐ para guardar.","ttsNoVoice":"No hay voces disponibles en este dispositivo — lee la guía de pronunciación en voz alta."},"vi":{"wpText":"en.malpop.com · v2.7","footCopy":"© 2026 ONVIA TRADING Co., Ltd. · MalPop English v2.7","vocSub":"55 chủ đề · {voc} từ thường gặp. Chạm 🔊 để nghe từ, rồi nghe câu ví dụ ở 1.0x hoặc 0.8x. ⭐ lưu · 🃏 thẻ 3D.","survSub":"31 tình huống thật — sân bay, nhập cảnh, khách sạn, nhà hàng, taxi, quán cà phê, mua sắm, bệnh viện, khẩn cấp, giao thông, điện thoại, ngân hàng, hiệu thuốc, tham quan, thuê xe, thất lạc, bãi biển, cắm trại, spa, rạp phim, bưu điện, tiệm tóc, giặt là, SIM, giao đồ ăn, đi cùng trẻ em, thú cưng, trường ngoại ngữ, hàng xóm, thời tiết, sân vận động. Chạm 🔊 để nghe, 🐢 chậm, ⭐ để lưu.","ttsNoVoice":"Thiết bị này không có giọng đọc khả dụng — hãy đọc to hướng dẫn phát âm nhé."},"th":{"wpText":"en.malpop.com · v2.7","footCopy":"© 2026 ONVIA TRADING Co., Ltd. · MalPop English v2.7","vocSub":"55 หมวด · {voc} คำที่ใช้บ่อย แตะ 🔊 เพื่อฟังคำ แล้วฟังประโยคตัวอย่างที่ 1.0x หรือ 0.8x ⭐ บันทึก · 🃏 บัตรคำ 3D","survSub":"31 สถานการณ์จริง — สนามบิน ตรวจคนเข้าเมือง โรงแรม ร้านอาหาร แท็กซี่ คาเฟ่ ช้อปปิ้ง โรงพยาบาล เหตุฉุกเฉิน การเดินทาง โทรศัพท์ ธนาคาร ร้านขายยา เที่ยวชม รถเช่า ของหาย ชายหาด แคมป์ปิ้ง สปา โรงหนัง ไปรษณีย์ ร้านทำผม ซักผ้า ซิม เดลิเวอรี พาเด็กเที่ยว สัตว์เลี้ยง โรงเรียนภาษา เพื่อนบ้าน อากาศ สนามกีฬา แตะ 🔊 ฟัง, 🐢 ช้า, ⭐ บันทึก","ttsNoVoice":"อุปกรณ์นี้ไม่มีเสียงอ่านที่ใช้ได้ — ลองอ่านคู่มือการออกเสียงออกเสียงดัง ๆ"},"fr":{"wpText":"en.malpop.com · v2.7","footCopy":"© 2026 ONVIA TRADING Co., Ltd. · MalPop English v2.7","vocSub":"55 catégories · {voc} mots fréquents. Touchez 🔊 pour entendre le mot, puis l’exemple à 1.0x ou 0.8x. ⭐ garde · 🃏 cartes 3D.","survSub":"31 situations réelles — aéroport, douane, hôtel, restaurant, taxi, café, achats, hôpital, urgence, transports, téléphone, banque, pharmacie, visites, location de voiture, objets perdus, plage, camping, spa, cinéma, poste, coiffeur, laverie, SIM, livraison, enfants, animaux, école de langues, voisins, météo, stade. Touche 🔊 pour écouter, 🐢 lent, ⭐ pour garder.","ttsNoVoice":"Aucune voix n’est disponible sur cet appareil — lis le guide de prononciation à voix haute."},"de":{"wpText":"en.malpop.com · v2.7","footCopy":"© 2026 ONVIA TRADING Co., Ltd. · MalPop English v2.7","vocSub":"55 Kategorien · {voc} häufige Wörter. Tippe 🔊 für das Wort und höre dann den Beispielsatz bei 1.0x oder 0.8x. ⭐ speichert · 🃏 3D-Karteikarten.","survSub":"31 echte Situationen — Flughafen, Einreise, Hotel, Restaurant, Taxi, Café, Einkaufen, Krankenhaus, Notfall, Verkehr, Telefon, Bank, Apotheke, Besichtigung, Mietwagen, Fundbüro, Strand, Camping, Spa, Kino, Post, Friseur, Waschsalon, SIM, Lieferung, Kinder, Haustiere, Sprachschule, Nachbarn, Wetter, Stadion. Tippe 🔊 zum Hören, 🐢 langsam, ⭐ zum Speichern.","ttsNoVoice":"Auf diesem Gerät ist keine Stimme verfügbar — lies den Aussprache-Guide laut vor."},"id":{"wpText":"en.malpop.com · v2.7","footCopy":"© 2026 ONVIA TRADING Co., Ltd. · MalPop English v2.7","vocSub":"55 kategori · {voc} kata yang sering dipakai. Ketuk 🔊 untuk mendengar katanya, lalu contohnya di 1.0x atau 0.8x. ⭐ simpan · 🃏 kartu flash 3D.","survSub":"31 situasi nyata — bandara, imigrasi, hotel, restoran, taksi, kafe, belanja, rumah sakit, darurat, transportasi, telepon, bank, apotek, wisata, sewa mobil, barang hilang, pantai, camping, spa, bioskop, kantor pos, salon, laundry, SIM, pesan antar, anak, hewan peliharaan, sekolah bahasa, tetangga, cuaca, stadion. Ketuk 🔊 untuk dengar, 🐢 lambat, ⭐ simpan.","ttsNoVoice":"Tidak ada suara yang tersedia di perangkat ini — baca panduan pelafalan dengan suara keras."},"pt":{"wpText":"en.malpop.com · v2.7","footCopy":"© 2026 ONVIA TRADING Co., Ltd. · MalPop English v2.7","vocSub":"55 categorias · {voc} palavras frequentes. Toque em 🔊 para ouvir a palavra e depois o exemplo em 1.0x ou 0.8x. ⭐ guarda · 🃏 cartões 3D.","survSub":"31 situações reais — aeroporto, imigração, hotel, restaurante, táxi, café, compras, hospital, emergência, transporte, telefone, banco, farmácia, turismo, aluguel de carro, achados e perdidos, praia, camping, spa, cinema, correios, salão, lavanderia, chip, delivery, crianças, pets, escola de idiomas, vizinhos, clima, estádio. Toque em 🔊 para ouvir, 🐢 lento, ⭐ para salvar.","ttsNoVoice":"Não há vozes disponíveis neste aparelho — leia o guia de pronúncia em voz alta."}};
+  Object.keys(I18N_V27).forEach(function (l) {
+    if (!I18N[l]) return;
+    Object.keys(I18N_V27[l]).forEach(function (k) { I18N[l][k] = I18N_V27[l][k]; });
   });
 
   /* ═══════════════ Storage & state ═══════════════ */
@@ -171,11 +182,13 @@
     var base = window.MALPOP_EN_SURVIVAL || { categories: [], items: [] };
     var ext = window.MALPOP_EN_SURVIVAL_2;
     var ext3 = window.MALPOP_EN_SURVIVAL_3;
+    var ext4 = window.MALPOP_EN_SURVIVAL_4;
     var items = base.items, cats = base.categories, any = false;
     if (ext && ext.items && ext.items.length) { items = items.concat(ext.items); cats = cats.concat(ext.categories || []); any = true; }
     if (ext3 && ext3.items && ext3.items.length) { items = items.concat(ext3.items); cats = cats.concat(ext3.categories || []); any = true; }
+    if (ext4 && ext4.items && ext4.items.length) { items = items.concat(ext4.items); cats = cats.concat(ext4.categories || []); any = true; }
     if (!any) return base;
-    if (!svMerged) svMerged = { version: 1, packId: 'survival-1235', total: items.length, categories: cats, items: items };
+    if (!svMerged) svMerged = { version: 1, packId: 'survival-2000', total: items.length, categories: cats, items: items };
     return svMerged;
   }
   function survCat(id) { var r = null; survival().categories.forEach(function (c) { if (c.id === id) r = c; }); return r; }
@@ -222,6 +235,7 @@
     sc.onload = function () {
       vocExtLoading = false;
       gsCache = null; gsFp = '';
+      try { var _V = window.MALPOP_EN_VOCAB; if (_V && _V._ext3n >= 3) { _V.counts = { total: 7500, sample: 275, pro: 7225 }; _V.total = 7500; } } catch (e) {}
       try { applyStaticI18n(); } catch (e) {}
       var ws = vocExtWaiters; vocExtWaiters = [];
       ws.forEach(function (fn) { try { fn(); } catch (e) { console.warn('[vocab-ext]', e); } });
@@ -249,6 +263,7 @@
     sc.onload = function () {
       vocExt2Loading = false;
       gsCache = null; gsFp = '';
+      try { var _V = window.MALPOP_EN_VOCAB; if (_V && _V._ext3n >= 3) { _V.counts = { total: 7500, sample: 275, pro: 7225 }; _V.total = 7500; } } catch (e) {}
       try { applyStaticI18n(); } catch (e) {}
       var ws = vocExt2Waiters; vocExt2Waiters = [];
       ws.forEach(function (fn) { try { fn(); } catch (e) { console.warn('[vocab-ext2]', e); } });
@@ -259,6 +274,40 @@
     };
     sc.onerror = function () { vocExt2Loading = false; console.error('MalPop English: data-vocab-ext2k.js failed to load'); };
     document.body.appendChild(sc);
+  }
+  /* 📚 v2.7 — data-vocab-ext3a/b/c.js (Vocab 6,000 → 7,500, +15 categories × 100): 3 lazy chunks, all-or-nothing callback. */
+  var vocExt3Loading = false, vocExt3Waiters = [];
+  function vocExt3Loaded() {
+    var V = window.MALPOP_EN_VOCAB;
+    return !!(V && V._loaded && V._loaded.ext3a && V._loaded.ext3b && V._loaded.ext3c);
+  }
+  function ensureVocabExt3(cb) {
+    if (vocExt3Loaded()) { if (cb) cb(); return; }
+    if (cb) vocExt3Waiters.push(cb);
+    if (vocExt3Loading) return;
+    vocExt3Loading = true;
+    var srcs = ['data-vocab-ext3a.js', 'data-vocab-ext3b.js', 'data-vocab-ext3c.js'];
+    var left = srcs.length;
+    function one() {
+      if (--left > 0) return;
+      vocExt3Loading = false;
+      gsCache = null; gsFp = '';
+      try { var _V3 = window.MALPOP_EN_VOCAB; if (_V3 && _V3._ext3n >= 3) { _V3.counts = { total: 7500, sample: 275, pro: 7225 }; _V3.total = 7500; } } catch (e) {}
+      try { applyStaticI18n(); } catch (e) {}
+      var ws = vocExt3Waiters; vocExt3Waiters = [];
+      ws.forEach(function (fn) { try { fn(); } catch (e) { console.warn('[vocab-ext3]', e); } });
+      if (state.tab === 'vocab') renderVocab();
+      if ($('#gSearchModal') && !$('#gSearchModal').hidden) gsRender();
+      if (hf.active) hfUpdateBar();
+      if ($('#srsModal') && !$('#srsModal').hidden) { try { renderSrs(); } catch (e) {} }
+    }
+    srcs.forEach(function (src) {
+      var sc = document.createElement('script');
+      sc.src = src; sc.async = true;
+      sc.onload = one;
+      sc.onerror = function () { console.error('MalPop English: ' + src + ' failed to load'); one(); };
+      document.body.appendChild(sc);
+    });
   }
   function vocById(id) { var r = null; vocabData().items.forEach(function (x) { if (x.id === id) r = x; }); return r; }
 
@@ -309,8 +358,12 @@
   function patternsData() {
     var base = window.MALPOP_EN_PATTERNS || { levels: [], items: [] };
     var ext = window.MALPOP_EN_PATTERNS_EXT;
-    if (!ext || !ext.items || !ext.items.length) return base;
-    if (!patMerged) patMerged = { version: 1, packId: 'core-3000', levels: base.levels, counts: base.counts, items: base.items.concat(ext.items) };
+    var ext2 = window.MALPOP_EN_PATTERNS_EXT2;
+    var items = base.items, any = false;
+    if (ext && ext.items && ext.items.length) { items = items.concat(ext.items); any = true; }
+    if (ext2 && ext2.items && ext2.items.length) { items = items.concat(ext2.items); any = true; }
+    if (!any) return base;
+    if (!patMerged) patMerged = { version: 1, packId: 'core-3735', levels: base.levels, counts: base.counts, items: items };
     return patMerged;
   }
   function patLevel(id) { var r = null; patternsData().levels.forEach(function (x) { if (x.id === id) r = x; }); return r; }
@@ -376,7 +429,11 @@
     con2: { src: 'data-connectors-pack2.js', test: function () { return !!(window.MALPOP_EN_CONNECTORS_2 && window.MALPOP_EN_CONNECTORS_2.items); } },
     sv2: { src: 'data-survival-pack2.js', test: function () { return !!(window.MALPOP_EN_SURVIVAL_2 && window.MALPOP_EN_SURVIVAL_2.items); } },
     sv3: { src: 'data-survival-pack3.js', test: function () { return !!(window.MALPOP_EN_SURVIVAL_3 && window.MALPOP_EN_SURVIVAL_3.items); } },
-    dr: { src: 'data-drama-600.js', test: function () { return !!(window.MALPOP_EN_DRAMA && window.MALPOP_EN_DRAMA.items); } }
+    dr: { src: 'data-drama-600.js', test: function () { return !!(window.MALPOP_EN_DRAMA && window.MALPOP_EN_DRAMA.items); } },
+    pat2: { src: 'data-patterns-ext2.js', test: function () { return !!(window.MALPOP_EN_PATTERNS_EXT2 && window.MALPOP_EN_PATTERNS_EXT2.items && window.MALPOP_EN_PATTERNS_EXT2.items.length); } },
+    sv4a: { src: 'data-survival-pack4a.js', test: function () { return !!(window.MALPOP_EN_SURVIVAL_4 && window.MALPOP_EN_SURVIVAL_4._loaded && window.MALPOP_EN_SURVIVAL_4._loaded.a); } },
+    sv4b: { src: 'data-survival-pack4b.js', test: function () { return !!(window.MALPOP_EN_SURVIVAL_4 && window.MALPOP_EN_SURVIVAL_4._loaded && window.MALPOP_EN_SURVIVAL_4._loaded.b); } },
+    sv4c: { src: 'data-survival-pack4c.js', test: function () { return !!(window.MALPOP_EN_SURVIVAL_4 && window.MALPOP_EN_SURVIVAL_4._loaded && window.MALPOP_EN_SURVIVAL_4._loaded.c); } }
   };
   var lazyState = {}, lazyCbs = {};
   function lazyReady(key) { return !!(LAZY[key] && LAZY[key].test()); }
@@ -410,13 +467,13 @@
   }
   function afterDataLoaded(key) {
     applyStaticI18n();
-    if (key === 'patx' && state.tab === 'patterns') renderPatterns();
+    if ((key === 'patx' || key === 'pat2') && state.tab === 'patterns') renderPatterns();
     if (key === 'biz' && state.tab === 'business') renderBusiness();
     if (key === 'hum' && state.tab === 'humor') renderHumor();
     if (key === 'lit' && state.tab === 'literal') renderLiteral();
     if (key === 'con' && state.tab === 'connectors') renderConnectors();
     if (key === 'con2' && state.tab === 'connectors') renderConnectors();
-    if ((key === 'sv2' || key === 'sv3') && state.tab === 'survival') renderSurv();
+    if ((key === 'sv2' || key === 'sv3' || key === 'sv4a' || key === 'sv4b' || key === 'sv4c') && state.tab === 'survival') renderSurv();
     if (key === 'dr' && state.tab === 'drama') renderDrama();
     if ($('#gSearchModal') && !$('#gSearchModal').hidden) gsRender();
     if (hf.active) hfUpdateBar();
@@ -430,10 +487,11 @@
     var Pm = (window.MALPOP_EN_PATTERNS && window.MALPOP_EN_PATTERNS.counts) || {};
     var lv = { beginner: 0, travel: 0, polite: 0 };
     pt.forEach(function (x) { if (lv[x.level] != null) lv[x.level]++; });
-    var pLv = Pm.levels || lv;
-    var pat = Pm.total || pt.length;
+    var pat2Loaded = !!(window.MALPOP_EN_PATTERNS_EXT2 && window.MALPOP_EN_PATTERNS_EXT2.items && window.MALPOP_EN_PATTERNS_EXT2.items.length);
+    var pLv = pat2Loaded ? lv : { beginner: ((Pm.levels && Pm.levels.beginner) || 1000) + 245, travel: ((Pm.levels && Pm.levels.travel) || 1000) + 245, polite: ((Pm.levels && Pm.levels.polite) || 1000) + 245 };
+    var pat = pat2Loaded ? pt.length : (Pm.total || pt.length) + 735;
     var patS = Pm.sample != null ? Pm.sample : tierCount(pt);
-    var patP = Pm.pro != null ? Pm.pro : pat - patS;
+    var patP = pat - patS;
     var bz = (window.MALPOP_EN_BUSINESS && window.MALPOP_EN_BUSINESS.counts) || { total: 200, sample: 20, pro: 180 };
     var hm = (window.MALPOP_EN_HUMOR && window.MALPOP_EN_HUMOR.counts) || { total: 300, sample: 30, pro: 270 };
     var lt = (window.MALPOP_EN_LITERAL && window.MALPOP_EN_LITERAL.counts) || { total: 200, sample: 20, pro: 180 };
@@ -444,7 +502,13 @@
     var drS = (dpk && dpk.items && dpk.items.length) ? tierCount(dpk.items) : 30;
     var sv2Loaded = !!(window.MALPOP_EN_SURVIVAL_2 && window.MALPOP_EN_SURVIVAL_2.items);
     var sv3Loaded = !!(window.MALPOP_EN_SURVIVAL_3 && window.MALPOP_EN_SURVIVAL_3.items);
-    var svN = sv.length + (sv2Loaded ? 0 : 440) + (sv3Loaded ? 0 : 235);
+    var sv4 = window.MALPOP_EN_SURVIVAL_4;
+    var sv4n = (sv4 && sv4.items && sv4.items.length) ? sv4.items.length : 0;
+    var svN = sv.length + (sv2Loaded ? 0 : 440) + (sv3Loaded ? 0 : 235) + (765 - sv4n);
+    var VV = window.MALPOP_EN_VOCAB;
+    var vocExt3Done = !!(VV && VV._loaded && VV._loaded.ext3a && VV._loaded.ext3b && VV._loaded.ext3c);
+    var vocN = vocExt3Done ? v.length : 7500;
+    var vocSN = vocExt3Done ? tierCount(v) : 275;
     return {
       pron: pr.length,
       pat: pat, patS: patS, patP: patP,
@@ -452,9 +516,9 @@
       surv: svN, survS: tierCount(sv), survP: svN - tierCount(sv),
       rg: rg.length, rgS: tierCount(rg), rgP: rg.length - tierCount(rg),
       tb: tb.length, tbS: tierCount(tb), tbP: tb.length - tierCount(tb),
-      voc: (vocabData().counts && vocabData().counts.total) || v.length,
-      vocS: (vocabData().counts && vocabData().counts.sample) || tierCount(v),
-      vocP: (vocabData().counts && vocabData().counts.pro) || (v.length - tierCount(v)),
+      voc: vocN,
+      vocS: vocSN,
+      vocP: vocN - vocSN,
       vb: vb.length, vbS: tierCount(vb), vbP: vb.length - tierCount(vb),
       rz: rz.length, rzS: tierCount(rz), rzP: rz.length - tierCount(rz),
       bz: bz.total, bzS: bz.sample, bzP: bz.pro,
@@ -472,32 +536,69 @@
   }
 
   /* ═══════════════ TTS (Web Speech API — en-US / en-GB / en-AU, safe fallback) ═══════════════ */
+  /* v2.7 smart voice picker: exact locale first (en-US exact beats en-GB/en-AU — those are used only for the regional tab or as fallback),
+     quality scoring (Natural · Neural · Premium · Enhanced · Wavenet · Siri · Google · Online +40, online voice +6) and penalty (eSpeak · compact · novelty −80). */
   var voiceCache = {};
+  var VOICE_BOOST_RE = /(natural|neural|premium|enhanced|wavenet|siri|google|online)/i;
+  var VOICE_PENALTY_RE = /(espeak|compact|novelty|whisper|zarvox|bubbles|trinoids|bad news|good news|jester|organ|superstar|albert|bahh|cellos|boing|bells)/i;
   function getVoices() {
     try { return window.speechSynthesis.getVoices() || []; } catch (e) { return []; }
   }
-  function voiceFor(lang) {
-    if (voiceCache[lang] !== undefined) return voiceCache[lang];
-    var vs = getVoices(), v = null;
-    if (!vs.length) return null;
-    var want = String(lang || 'en-US').toLowerCase().replace('_', '-');
-    var base = want.split('-')[0];
-    var order = [want];
-    if (base !== 'en') order.push(base);
-    order = order.concat(['en-us', 'en-gb', 'en-au', 'en']);
-    for (var i = 0; i < order.length && !v; i++) {
-      var pre = order[i];
-      for (var j = 0; j < vs.length && !v; j++) {
-        var vl = String(vs[j].lang || '').toLowerCase().replace('_', '-');
-        if (pre === 'en') { if (/^en/i.test(vl)) v = vs[j]; }
-        else if (vl === pre || vl.indexOf(pre) === 0) v = vs[j];
-      }
-    }
-    if (v) voiceCache[lang] = v;
-    return v;
+  function voiceScore(v, want, base) {
+    if (!v) return -1;
+    var vl = String(v.lang || v.language || '').toLowerCase().replace('_', '-');
+    var score;
+    if (vl === want) score = 1000;
+    else if (base && vl.indexOf(base + '-') === 0) score = 100;
+    else if (base === 'en' && /^en/i.test(vl)) score = 50;
+    else return -1;
+    var nm = String(v.name || '') + ' ' + String(v.voiceURI || '');
+    if (VOICE_BOOST_RE.test(nm)) score += 40;
+    if (VOICE_PENALTY_RE.test(nm)) score -= 80;
+    if (v.localService === false) score += 6;
+    return score + 2;
   }
-  if ('speechSynthesis' in window) {
-    try { window.speechSynthesis.addEventListener('voiceschanged', function () { voiceCache = {}; }); } catch (e) {}
+  function voiceFor(lang) {
+    var want = String(lang || 'en-US').toLowerCase().replace('_', '-');
+    if (want.indexOf('-') === -1) want = want === 'en' ? 'en-us' : want;
+    var base = want.split('-')[0];
+    var vs = getVoices();
+    if (!vs.length) return null;
+    var hit = voiceCache[lang];
+    if (hit && hit.n === vs.length) return hit.v;
+    var best = null, bestScore = -1;
+    for (var i = 0; i < vs.length; i++) {
+      var s = voiceScore(vs[i], want, base);
+      if (s > bestScore) { bestScore = s; best = vs[i]; }
+    }
+    if (best) voiceCache[lang] = { n: vs.length, v: best };
+    return best;
+  }
+  var voiceEvBound = false;
+  function bindVoiceEvents() {
+    if (voiceEvBound) return;
+    if (!('speechSynthesis' in window)) return;
+    voiceEvBound = true;
+    var onV = function () { voiceCache = {}; };
+    try {
+      if (typeof window.speechSynthesis.addEventListener === 'function') window.speechSynthesis.addEventListener('voiceschanged', onV);
+      else window.speechSynthesis.onvoiceschanged = onV;
+    } catch (e) {
+      try { window.speechSynthesis.onvoiceschanged = onV; } catch (e2) {}
+    }
+  }
+  try { bindVoiceEvents(); } catch (e) {}
+  /* v2.7 — no voice at all on this device: show ttsNoVoice toast once per session (sessionStorage flag + in-memory guard). */
+  var NOVOICE_KEY = 'malpop_en_tts_novoice_v1';
+  var noVoiceShown = false;
+  function notifyNoVoice() {
+    if (noVoiceShown) return;
+    noVoiceShown = true;
+    try {
+      if (window.sessionStorage && window.sessionStorage.getItem(NOVOICE_KEY)) return;
+      if (window.sessionStorage) window.sessionStorage.setItem(NOVOICE_KEY, '1');
+    } catch (e) {}
+    try { showToast(t('ttsNoVoice')); } catch (e) {}
   }
   /* ═══════════════ 🔊 Native sample MP3 — MP3-first playback + speechSynthesis fallback (v2.6 · 2026-12-30) ═══════════════ */
   var SAMPLE_AUDIO_MAP = {
@@ -722,7 +823,7 @@
       u.rate = rate;
       u.pitch = 1;
       var v = voiceFor(lang);
-      if (v) u.voice = v;
+      if (v) u.voice = v; else notifyNoVoice();
       u.onerror = function () {};
       window.speechSynthesis.speak(u);
       questStep('listen');
@@ -780,7 +881,7 @@
     var u = new window.SpeechSynthesisUtterance(String(text));
     u.lang = lang || 'en-US'; u.rate = rate; u.pitch = 1;
     var v = voiceFor(u.lang);
-    if (v) u.voice = v;
+    if (v) u.voice = v; else notifyNoVoice();
     var done = false;
     function fin() { if (done) return; done = true; if (onEnd) onEnd(); }
     u.onend = fin;
@@ -905,10 +1006,10 @@
   var TAB_IDS = ['pron', 'vocab', 'vibe', 'patterns', 'survival', 'regional', 'textbook', 'business', 'humor', 'literal', 'connectors', 'drama', 'quiz'];
   function renderTab(tab) {
     if (tab === 'pron') { if (!pronExtLoaded()) ensurePronExt(); renderPron(); }
-    else if (tab === 'vocab') { if (!vocExtLoaded()) ensureVocabExt(); if (!vocExt2Loaded()) ensureVocabExt2(); renderVocab(); }
+    else if (tab === 'vocab') { if (!vocExtLoaded()) ensureVocabExt(); if (!vocExt2Loaded()) ensureVocabExt2(); if (!vocExt3Loaded()) ensureVocabExt3(); renderVocab(); }
     else if (tab === 'vibe') renderVibe();
-    else if (tab === 'patterns') { ensureData('patx', function () { if (state.tab === 'patterns') renderPatterns(); }); renderPatterns(); }
-    else if (tab === 'survival') { ensureAll(['sv2', 'sv3'], function () { if (state.tab === 'survival') renderSurv(); }); renderSurv(); }
+    else if (tab === 'patterns') { ensureAll(['patx', 'pat2'], function () { if (state.tab === 'patterns') renderPatterns(); }); renderPatterns(); }
+    else if (tab === 'survival') { ensureAll(['sv2', 'sv3', 'sv4a', 'sv4b', 'sv4c'], function () { if (state.tab === 'survival') renderSurv(); }); renderSurv(); }
     else if (tab === 'regional') renderRegional();
     else if (tab === 'textbook') renderTextbook();
     else if (tab === 'business') { ensureData('biz', function () { if (state.tab === 'business') renderBusiness(); }); renderBusiness(); }
@@ -1822,6 +1923,7 @@
     if (!vocabReady()) loadVocabChunks(function () { if (state.tab === 'vocab') renderVocab(); });
     if (!vocExtLoaded()) ensureVocabExt(function () { if (state.tab === 'vocab') renderVocab(); });
     if (!vocExt2Loaded()) ensureVocabExt2(function () { if (state.tab === 'vocab') renderVocab(); });
+    if (!vocExt3Loaded()) ensureVocabExt3(function () { if (state.tab === 'vocab') renderVocab(); });
     renderVocPills();
     var isFlash = (vocMode === 'flash');
     $$('#vocModeRow .voc-mode').forEach(function (b) {
@@ -3570,8 +3672,9 @@
     loadVocabChunks(function () { gsRender(); });
     ensureVocabExt();
     ensureVocabExt2();
+    ensureVocabExt3();
     ensurePronExt();
-    ['patx', 'biz', 'hum', 'lit', 'con', 'con2', 'sv2', 'sv3', 'dr'].forEach(function (k) {
+    ['patx', 'pat2', 'biz', 'hum', 'lit', 'con', 'con2', 'sv2', 'sv3', 'sv4a', 'sv4b', 'sv4c', 'dr'].forEach(function (k) {
       ensureData(k, function () { if ($('#gSearchModal') && !$('#gSearchModal').hidden) gsRender(); });
     });
     var inp = $('#gSearchInput');
@@ -3767,7 +3870,7 @@
       loadVocabChunks(function () { startHandsfree(kind); });
       return;
     }
-    var hfNeeds = { patterns: ['patx'], business: ['biz'], humor: ['hum'], literal: ['lit'], connectors: ['con', 'con2'], survival: ['sv2'], drama: ['dr'] }[kind] || [];
+    var hfNeeds = { patterns: ['patx', 'pat2'], business: ['biz'], humor: ['hum'], literal: ['lit'], connectors: ['con', 'con2'], survival: ['sv2', 'sv3', 'sv4a', 'sv4b', 'sv4c'], drama: ['dr'] }[kind] || [];
     if (hfNeeds.some(function (k) { return !lazyReady(k); })) { ensureAll(hfNeeds, function () { startHandsfree(kind); }); return; }
     stopLoop(true);
     stopHandsfree(true);
@@ -4342,6 +4445,7 @@
     window.addEventListener('load', function () { if (!vocabReady()) loadVocabChunks(); });
     window.setTimeout(function () { try { if (!vocExtLoaded()) ensureVocabExt(); } catch (e) {} }, 900);
     window.setTimeout(function () { try { if (!vocExt2Loaded()) ensureVocabExt2(); } catch (e) {} }, 900);
+    window.setTimeout(function () { try { if (!vocExt3Loaded()) ensureVocabExt3(); } catch (e) {} }, 900);
     window.setTimeout(function () { try { if (!pronExtLoaded()) ensurePronExt(); } catch (e) {} }, 900);
 
     document.addEventListener('click', onDocClick);
@@ -4397,6 +4501,13 @@
     vocExtLoaded: vocExtLoaded,
     ensureVocabExt2: ensureVocabExt2,
     vocExt2Loaded: vocExt2Loaded,
+    ensureVocabExt3: ensureVocabExt3,
+    vocExt3Loaded: vocExt3Loaded,
+    voiceFor: voiceFor,
+    voiceScore: voiceScore,
+    resetVoiceCache: function () { voiceCache = {}; },
+    notifyNoVoice: notifyNoVoice,
+    dataCounts: dataCounts,
     ensurePronExt: ensurePronExt,
     pronExtLoaded: pronExtLoaded,
     setVocabMode: setVocabMode,
