@@ -450,8 +450,8 @@ def main():
                     font_s = ImageFont.truetype('/usr/share/fonts/pickle-hwp/NotoSansCJKkr-Regular.ttf', 17)
                 except Exception:
                     font_s = ImageFont.load_default()
-                cells = [('TOP · v2.5 · Vocab (6,000) · Survival (1,235)', s_top), ('🍳 요리 동작·주방 도구 · 100 · simmer', s_cook),
-                         ('🏦 은행·환전 · 47 · Survival 1,235', s_bank), ('Search 13,000 · simmer → voc-cook-01', s_gs)]
+                cells = [('TOP · v2.5 · Vocab (6,000) · Survival (1,235)', s_top), ('NEW cook · 100 words · simmer (SAMPLE)', s_cook),
+                         ('NEW bank · 47 phrases · Survival 1,235', s_bank), ('Search 13,000 · simmer to voc-cook-01', s_gs)]
                 cw = 360
                 tiles = []
                 for cap, path in cells:
@@ -465,14 +465,14 @@ def main():
                 H = hdr + h1 + h2 + imd.height + 78
                 out = Image.new('RGB', (W, H), (251, 245, 234)); dr = ImageDraw.Draw(out)
                 dr.rectangle([0, 0, W, 40], fill=(21, 36, 63))
-                dr.text((14, 7), 'en.malpop.com · v2.5 · LIVE · Vocab 5,000 → 6,000 · Survival 1,000 → 1,235 · Search 13,000', font=font_s, fill=(251, 245, 234))
+                dr.text((14, 7), 'en.malpop.com · v2.5 · LIVE · Vocab 6,000 · Survival 1,235 · Search 13,000', font=font_s, fill=(251, 245, 234))
                 y = hdr
                 for r in (row1, row2):
                     x = 8
                     for cap, im in r:
                         dr.text((x + 4, y + 4), cap, font=font_s, fill=(21, 36, 63)); out.paste(im, (x, y + cap_h)); x += cw + 8
                     y += max(i.height for _, i in r) + cap_h
-                dr.text((16, y + 8), 'Desktop 1280×900 · Vocab 6,000 (40 categories) · Survival 1,235 (16 situations) · 10 UI languages · Search 13,000 items', font=font_s, fill=(21, 36, 63))
+                dr.text((16, y + 8), 'Desktop 1280×900 · Vocab 6,000 (40 categories) · Survival 1,235 (16 situations) · 10 UI languages', font=font_s, fill=(21, 36, 63))
                 out.paste(imd, (16, y + 32)); out.save(args.out)
                 check('Live proof screenshot saved: ' + args.out, os.path.exists(args.out) and os.path.getsize(args.out) > 100000, os.path.getsize(args.out) if os.path.exists(args.out) else 0)
             except Exception as e:
