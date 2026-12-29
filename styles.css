@@ -1033,3 +1033,8 @@ html { color-scheme: light only; }
   .vcf-nav, .vcf-acts, .vcf-prog, .vcf-tools, .vcf-swipe-hint { max-width: 560px; margin-left: auto; margin-right: auto; }
   .vcf-tools .vcf-tool { font-size: 12px; padding: 9px 6px; }
 }
+
+/* ═════════ MalPop English v2.4 — Sound Cheat Sheet 150 ═════════ */
+.pr-mean { margin-top: 3px; }
+.pr-mean b { font-weight: 800; }
+.pr-tile .pt-char { overflow-wrap: anywhere; }

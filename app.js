@@ -1,6 +1,6 @@
-/* MalPop English v2.3 — app logic
+/* MalPop English v2.4 — app logic
    Pure vanilla JS. No external requests, no CDN (Web Speech API only).
-   Data files: data-pron.js (45) · data-vocab.js (500 core + data-vocab-2…6.js lazy = 3,000 · 15 categories) ·
+   Data files: data-pron.js (45 base) + data-pron-ext.js lazy (+105 = Sounds 150) · data-vocab.js (500 core + data-vocab-2…6.js lazy = 3,000 · 15 categories) ·
    data-vibe.js + data-vibe-2.js (100 · 20 categories) · data-rizz.js (200 · 5 vibes) ·
    data-patterns.js + data-patterns-ext.js lazy (3,000 = 3 levels × 1,000 · 6,000 examples) ·
    data-survival.js (560, 9 situations + Klook affiliate banner) · data-regional.js + data-regional-2.js (200, 5 regions incl. London) ·
@@ -30,6 +30,13 @@
   Object.keys(I18N_V23).forEach(function (l) {
     if (!I18N[l]) return;
     Object.keys(I18N_V23[l]).forEach(function (k) { I18N[l][k] = I18N_V23[l][k]; });
+  });
+
+  /* ═══════════════ v2.4 i18n — Sound Cheat Sheet 150 (10 UI languages) ═══════════════ */
+  var I18N_V24 = {"ko":{"wpText":"en.malpop.com · v2.4","footCopy":"© 2026 Onvia Trading Inc. · MalPop English v2.4","pronSub":"모음·자음·TH·R/L·V/B·F/P·F/V + 연음·축약·강세·미국 vs 영국 발음 — 실전 발음 150개.","pronMean":"뜻"},"ja":{"wpText":"en.malpop.com · v2.4","footCopy":"© 2026 Onvia Trading Inc. · MalPop English v2.4","pronSub":"母音・子音・TH・R/L・V/B・F/P・F/V ＋ 連結・短縮・強勢・アメリカ vs イギリス発音 — 実戦の発音150。","pronMean":"意味"},"zh":{"wpText":"en.malpop.com · v2.4","footCopy":"© 2026 Onvia Trading Inc. · MalPop English v2.4","pronSub":"元音·辅音·TH·R/L·V/B·F/P·F/V ＋ 连读·缩略·重音·美式 vs 英式发音 — 实战发音 150 条。","pronMean":"字义"},"es":{"wpText":"en.malpop.com · v2.4","footCopy":"© 2026 Onvia Trading Inc. · MalPop English v2.4","pronSub":"Vocales · consonantes · TH · R/L · V/B · F/P · F/V + enlace, reducciones, acento y EE. UU. vs Reino Unido — 150 sonidos reales.","pronMean":"Significado"},"vi":{"wpText":"en.malpop.com · v2.4","footCopy":"© 2026 Onvia Trading Inc. · MalPop English v2.4","pronSub":"Nguyên âm · phụ âm · TH · R/L · V/B · F/P · F/V + nối âm, rút gọn, trọng âm và Mỹ vs Anh — 150 âm thực chiến.","pronMean":"Nghĩa"},"th":{"wpText":"en.malpop.com · v2.4","footCopy":"© 2026 Onvia Trading Inc. · MalPop English v2.4","pronSub":"สระ · พยัญชนะ · TH · R/L · V/B · F/P · F/V + การเชื่อมเสียง การย่อคำ การเน้นเสียง และอเมริกา vs อังกฤษ — 150 เสียงใช้จริง","pronMean":"ความหมาย"},"fr":{"wpText":"en.malpop.com · v2.4","footCopy":"© 2026 Onvia Trading Inc. · MalPop English v2.4","pronSub":"Voyelles · consonnes · TH · R/L · V/B · F/P · F/V + liaison, réductions, accent et États-Unis vs Royaume-Uni — 150 sons.","pronMean":"Sens"},"de":{"wpText":"en.malpop.com · v2.4","footCopy":"© 2026 Onvia Trading Inc. · MalPop English v2.4","pronSub":"Vokale · Konsonanten · TH · R/L · V/B · F/P · F/V + Binden, Verkürzungen, Betonung und USA vs UK — 150 Laute.","pronMean":"Bedeutung"},"id":{"wpText":"en.malpop.com · v2.4","footCopy":"© 2026 Onvia Trading Inc. · MalPop English v2.4","pronSub":"Vokal · konsonan · TH · R/L · V/B · F/P · F/V + penyambungan, pemendekan, tekanan, dan AS vs Inggris — 150 bunyi.","pronMean":"Arti"},"pt":{"wpText":"en.malpop.com · v2.4","footCopy":"© 2026 Onvia Trading Inc. · MalPop English v2.4","pronSub":"Vogais · consoantes · TH · R/L · V/B · F/P · F/V + ligação, reduções, acento e EUA vs Reino Unido — 150 sons.","pronMean":"Significado"}};
+  Object.keys(I18N_V24).forEach(function (l) {
+    if (!I18N[l]) return;
+    Object.keys(I18N_V24[l]).forEach(function (k) { I18N[l][k] = I18N_V24[l][k]; });
   });
 
   /* ═══════════════ Storage & state ═══════════════ */
@@ -100,7 +107,54 @@
   function pick(localized) { return localized && localized[state.lang] != null ? localized[state.lang] : (localized ? localized.ko : ''); }
 
   /* ═══════════════ Data access ═══════════════ */
-  function pronData() { return window.MALPOP_EN_PRON || { groups: [], items: [] }; }
+  /* 🔤 v2.4 — Sounds 150: data-pron.js ships the first 45 items + 11 groups; +105 arrive via data-pron-ext.js (lazy: Sounds tab / 🔍 search). */
+  var prMerged = null;
+  function pronData() {
+    var base = window.MALPOP_EN_PRON || { groups: [], items: [] };
+    var ext = window.MALPOP_EN_PRON_EXT;
+    if (!ext || !ext.items || !ext.items.length) return base;
+    if (!prMerged) prMerged = { version: 2, total: base.items.length + ext.items.length, groups: base.groups, items: base.items.concat(ext.items) };
+    return prMerged;
+  }
+  function pronExtLoaded() {
+    var P = window.MALPOP_EN_PRON, X = window.MALPOP_EN_PRON_EXT;
+    return !!(X && X.items && X.items.length && P && P.ext && X.items.length >= P.ext);
+  }
+  var prExtLoading = false, prExtWaiters = [];
+  function ensurePronExt(cb) {
+    if (pronExtLoaded()) { if (cb) cb(); return; }
+    if (cb) prExtWaiters.push(cb);
+    if (prExtLoading) return;
+    prExtLoading = true;
+    var sc = document.createElement('script');
+    sc.src = 'data-pron-ext.js'; sc.async = true;
+    sc.onload = function () {
+      prExtLoading = false; prMerged = null;
+      gsCache = null; gsFp = '';
+      try { applyStaticI18n(); } catch (e) {}
+      var ws = prExtWaiters; prExtWaiters = [];
+      ws.forEach(function (fn) { try { fn(); } catch (e) { console.warn('[pron-ext]', e); } });
+      if (state.tab === 'pron') renderPron();
+      if ($('#gSearchModal') && !$('#gSearchModal').hidden) gsRender();
+      if (hf.active) hfUpdateBar();
+    };
+    sc.onerror = function () { prExtLoading = false; console.error('MalPop English: data-pron-ext.js failed to load'); };
+    document.body.appendChild(sc);
+  }
+  function pronMeanText(it) {
+    if (!it) return '';
+    var v = it['mean_' + state.lang];
+    if (v != null && String(v).trim()) return v;
+    if (it.mean_ko) return it.mean_ko;
+    return it.mean || '';
+  }
+  function pronTipText(it) {
+    if (!it) return '';
+    var v = it['tip_' + state.lang];
+    if (v != null && String(v).trim()) return v;
+    if (it.tip_ko) return it.tip_ko;
+    return it.tip || '';
+  }
   function pronGroup(id) { var r = null; pronData().groups.forEach(function (g) { if (g.id === id) r = g; }); return r; }
   function pronById(id) { var r = null; pronData().items.forEach(function (x) { if (x.id === id) r = x; }); return r; }
 
@@ -583,7 +637,7 @@
   /* ═══════════════ Tabs ═══════════════ */
   var TAB_IDS = ['pron', 'vocab', 'vibe', 'patterns', 'survival', 'regional', 'textbook', 'business', 'humor', 'literal', 'connectors', 'drama', 'quiz'];
   function renderTab(tab) {
-    if (tab === 'pron') renderPron();
+    if (tab === 'pron') { if (!pronExtLoaded()) ensurePronExt(); renderPron(); }
     else if (tab === 'vocab') { if (!vocExtLoaded()) ensureVocabExt(); renderVocab(); }
     else if (tab === 'vibe') renderVibe();
     else if (tab === 'patterns') { ensureData('patx', function () { if (state.tab === 'patterns') renderPatterns(); }); renderPatterns(); }
@@ -626,6 +680,7 @@
       var html = '<button class="pill' + (state.prFilter === 'all' ? ' is-active' : '') + '" type="button" data-pr-filter="all">' + esc(fmt('pronAll', { n: items.length })) + '</button>';
       pronData().groups.forEach(function (g) {
         var n = items.filter(function (x) { return x.g === g.id; }).length;
+        if (!n) return;
         html += '<button class="pill pr-g-' + esc(g.id) + (state.prFilter === g.id ? ' is-active' : '') + '" type="button" data-pr-filter="' + esc(g.id) + '">' + esc(g.icon + ' ' + pickL(g, 'name')) + ' · ' + n + '</button>';
       });
       pills.innerHTML = html;
@@ -653,6 +708,8 @@
     if (!it) { box.innerHTML = ''; return; }
     var g = pronGroup(it.g);
     var ex = it.ex || [];
+    var meanTxt = pronMeanText(it), tipTxt = pronTipText(it);
+    var meanEn = (meanTxt === it.mean), tipEn = (tipTxt === it.tip);
     box.innerHTML =
       '<div class="kd-main">' +
         '<div class="kd-char kd-pr-ico" aria-hidden="true">' + esc(g ? g.icon : '🔤') + '</div>' +
@@ -661,6 +718,7 @@
           '<div class="kd-rom notranslate" lang="en" translate="no">' + esc(it.head) + '</div>' +
           '<div class="kd-pr-ipa notranslate" translate="no"><span class="kd-word-lbl">' + esc(t('pronIpa')) + '</span> ' + esc(it.ipa) + '</div>' +
           '<div class="kd-word"><span class="kd-word-lbl">' + esc(t('pronSay')) + '</span> <b class="notranslate" translate="no">' + esc(it.say) + '</b></div>' +
+          '<div class="kd-word pr-mean"><span class="kd-word-lbl">' + esc(t('pronMean')) + '</span> <b' + (meanEn ? ' class="notranslate" lang="en" translate="no"' : '') + '>' + esc(meanTxt) + '</b></div>' +
           '<div class="kd-acts">' +
             '<button class="act act-primary" type="button" data-speak="' + esc(it.head.split(' · ')[0]) + '" data-lang="en-US" data-rate="1" data-pulse="1">🔊 ' + esc(t('listen')) + '</button>' +
             '<button class="act act-soft" type="button" data-speak="' + esc(it.head.split(' · ')[0]) + '" data-lang="en-US" data-rate="0.8" data-pulse="1">🐢 ' + esc(t('slow')) + '</button>' +
@@ -668,7 +726,7 @@
           '</div>' +
         '</div>' +
       '</div>' +
-      '<div class="tip-box"><span class="tip-tag">' + esc(t('pronTip')) + '</span><p class="notranslate" lang="en" translate="no">' + esc(it.tip) + '</p></div>' +
+      '<div class="tip-box"><span class="tip-tag">' + esc(t('pronTip')) + '</span><p' + (tipEn ? ' class="notranslate" lang="en" translate="no"' : '') + '>' + esc(tipTxt) + '</p></div>' +
       '<div class="pr-ex-wrap"><div class="voc-ex-lbl">' + esc(t('pronEx')) + '</div>' +
         ex.map(function (s) {
           return '<div class="pr-ex-row">' +
@@ -2305,7 +2363,7 @@
     if (kind === 'pr') {
       var prit = pronById(p[1]);
       if (!prit) return null;
-      return { id: key, ko: prit.head, rom: prit.say, meaning: prit.tip + ' (' + prit.ipa + ')', src: 'pron' };
+      return { id: key, ko: prit.head, rom: prit.say, meaning: pronTipText(prit) + ' (' + prit.ipa + ')', src: 'pron' };
     }
     if (kind === 'bz') {
       var bit = null; businessData().items.forEach(function (x) { if (x.id === p[1]) bit = x; });
@@ -3131,7 +3189,8 @@
     }
     pronData().items.forEach(function (it) {
       var g = pronGroup(it.g);
-      add('pron', it.id, it.head, it.say, it.tip, it.head.split(' · ')[0], 'en-US', it.ipa + ' ' + it.tip + ' ' + it.ex.join(' ') + ' ' + (g ? gsL(g, 'name') : ''));
+      add('pron', it.id, it.head, it.say, pronMeanText(it), it.head.split(' · ')[0], 'en-US',
+          it.ipa + ' ' + (it.tip || '') + ' ' + (it.mean || '') + ' ' + gsL(it, 'tip') + ' ' + gsL(it, 'mean') + ' ' + it.ex.join(' ') + ' ' + (g ? gsL(g, 'name') : ''));
     });
     vocabData().items.forEach(function (it) {
       var c = vocCat(it.cat);
@@ -3235,6 +3294,7 @@
     gsRender();
     loadVocabChunks(function () { gsRender(); });
     ensureVocabExt();
+    ensurePronExt();
     ['patx', 'biz', 'hum', 'lit', 'con', 'con2', 'sv2', 'dr'].forEach(function (k) {
       ensureData(k, function () { if ($('#gSearchModal') && !$('#gSearchModal').hidden) gsRender(); });
     });
@@ -4005,6 +4065,7 @@
     updateMicUI();
     window.addEventListener('load', function () { if (!vocabReady()) loadVocabChunks(); });
     window.setTimeout(function () { try { if (!vocExtLoaded()) ensureVocabExt(); } catch (e) {} }, 900);
+    window.setTimeout(function () { try { if (!pronExtLoaded()) ensurePronExt(); } catch (e) {} }, 900);
 
     document.addEventListener('click', onDocClick);
     document.addEventListener('input', onDocInput);
@@ -4052,6 +4113,8 @@
     renderDrama: renderDrama,
     ensureVocabExt: ensureVocabExt,
     vocExtLoaded: vocExtLoaded,
+    ensurePronExt: ensurePronExt,
+    pronExtLoaded: pronExtLoaded,
     setVocabMode: setVocabMode,
     vocFlashItems: vocFlashItems,
     flipVocFlash: flipVocFlash,
