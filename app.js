@@ -1,4 +1,4 @@
-/* MalPop English v2.4 — app logic
+/* MalPop English v2.5 — app logic
    Pure vanilla JS. No external requests, no CDN (Web Speech API only).
    Data files: data-pron.js (45 base) + data-pron-ext.js lazy (+105 = Sounds 150) · data-vocab.js (500 core + data-vocab-2…6.js lazy = 3,000 · 15 categories) ·
    data-vibe.js + data-vibe-2.js (100 · 20 categories) · data-rizz.js (200 · 5 vibes) ·
@@ -6,7 +6,8 @@
    data-survival.js (560, 9 situations + Klook affiliate banner) · data-regional.js + data-regional-2.js (200, 5 regions incl. London) ·
    data-textbook.js (100) · data-business-200.js lazy · data-humor-300.js lazy · data-literal-200.js lazy · data-connectors-100.js + pack2 lazy ·
    data-drama-600.js lazy (🎬 US Drama & Sitcom 600 · 6 genres × 100 · 100% original) ·
-   v2.3: 📚 Vocab 4,000 → 5,000 (+1,000 · 10 new categories × 100 · data-vocab-ext1k.js lazy) · 🃏 3D swipe flashcard (3D flip · ←/→ swipe → SRS · shuffle · auto-play · N / M progress · category filter) · global search 11,660 items ·
+   v2.3: 📚 Vocab 4,000 → 5,000 (+1,000 · 10 new categories × 100 · data-vocab-ext1k.js lazy) · 🃏 3D swipe flashcard (3D flip · ←/→ swipe → SRS · shuffle · auto-play · N / M progress · category filter) ·
+   v2.5: 📚 Vocab 5,000 → 6,000 (+1,000 · 10 new categories × 100 · data-vocab-ext2k.js lazy) · 🧳 Travel Survival 1,000 → 1,235 (+235 · 5 new situations × 47 · data-survival-pack3.js lazy) · global search 13,000 items ·
    TTS: Web Speech API (en-US / en-GB / en-AU + 10 UI-locale voices for hands-free meanings). */
 (function () {
   'use strict';
@@ -37,6 +38,13 @@
   Object.keys(I18N_V24).forEach(function (l) {
     if (!I18N[l]) return;
     Object.keys(I18N_V24[l]).forEach(function (k) { I18N[l][k] = I18N_V24[l][k]; });
+  });
+
+  /* ═══════════════ v2.5 i18n — 📚 Vocab 6,000 (40 categories) · 🧳 Survival 1,235 (16 situations) (10 UI languages) ═══════════════ */
+  var I18N_V25 = {"ko":{"wpText":"en.malpop.com · v2.5","footCopy":"© 2026 Onvia Trading Inc. · MalPop English v2.5","vocSub":"40개 카테고리 · 고빈도 단어 {voc}개. 🔊로 단어를 듣고 예문을 1.0x·0.8x로 들어 보세요. ⭐ 저장 · 🃏 3D 플래시카드.","survSub":"16가지 실제 상황 — 공항, 입국심사, 호텔, 식당, 택시, 카페, 쇼핑, 병원, 긴급, 교통·우버·지하철, 전화·예약, 은행·환전, 약국, 관광·투어, 렌터카·운전, 분실·경찰 신고. 🔊 듣기, 🐢 천천히, ⭐ 저장."},"ja":{"wpText":"en.malpop.com · v2.5","footCopy":"© 2026 Onvia Trading Inc. · MalPop English v2.5","vocSub":"40カテゴリー · 頻出単語 {voc}語。🔊で単語を聞き、例文を1.0x/0.8xで聞きましょう。⭐ 保存 · 🃏 3Dフラッシュカード。","survSub":"16のリアルな場面 — 空港、入国審査、ホテル、レストラン、タクシー、カフェ、買い物、病院、緊急、交通・Uber・地下鉄、電話・予約、銀行・両替、薬局、観光・ツアー、レンタカー・運転、紛失・警察への届け出。🔊聞く、🐢ゆっくり、⭐保存。"},"zh":{"wpText":"en.malpop.com · v2.5","footCopy":"© 2026 Onvia Trading Inc. · MalPop English v2.5","vocSub":"40 个类别 · {voc} 个高频词。点 🔊 听单词，再用 1.0x / 0.8x 听例句。⭐ 收藏 · 🃏 3D 单词卡。","survSub":"16 个真实情境 — 机场、入境、酒店、餐厅、出租车、咖啡店、购物、医院、紧急、交通·网约车·地铁、电话·预订、银行·换汇、药房、观光·游览、租车·驾驶、失物招领·报警。点 🔊 听，🐢 慢速，⭐ 收藏。"},"es":{"wpText":"en.malpop.com · v2.5","footCopy":"© 2026 Onvia Trading Inc. · MalPop English v2.5","vocSub":"40 categorías · {voc} palabras frecuentes. Toca 🔊 para oír la palabra y el ejemplo a 1.0x o 0.8x. ⭐ guarda · 🃏 tarjetas 3D.","survSub":"16 situaciones reales — aeropuerto, inmigración, hotel, restaurante, taxi, café, compras, hospital, emergencia, transporte, teléfono y reservas, banco y cambio, farmacia, turismo y tours, alquiler de coches, objetos perdidos y policía. Toca 🔊 para escuchar, 🐢 lento, ⭐ para guardar."},"vi":{"wpText":"en.malpop.com · v2.5","footCopy":"© 2026 Onvia Trading Inc. · MalPop English v2.5","vocSub":"40 chủ đề · {voc} từ thường gặp. Chạm 🔊 để nghe từ, rồi nghe câu ví dụ ở 1.0x hoặc 0.8x. ⭐ lưu · 🃏 thẻ 3D.","survSub":"16 tình huống thật — sân bay, nhập cảnh, khách sạn, nhà hàng, taxi, quán cà phê, mua sắm, bệnh viện, khẩn cấp, giao thông, điện thoại và đặt chỗ, ngân hàng và đổi tiền, hiệu thuốc, tham quan và tour, thuê xe, thất lạc và cảnh sát. Chạm 🔊 để nghe, 🐢 chậm, ⭐ để lưu."},"th":{"wpText":"en.malpop.com · v2.5","footCopy":"© 2026 Onvia Trading Inc. · MalPop English v2.5","vocSub":"40 หมวด · {voc} คำที่ใช้บ่อย แตะ 🔊 เพื่อฟังคำ แล้วฟังประโยคตัวอย่างที่ 1.0x หรือ 0.8x ⭐ บันทึก · 🃏 บัตรคำ 3D","survSub":"16 สถานการณ์จริง — สนามบิน ตรวจคนเข้าเมือง โรงแรม ร้านอาหาร แท็กซี่ คาเฟ่ ช้อปปิ้ง โรงพยาบาล เหตุฉุกเฉิน การเดินทาง โทรศัพท์และการจอง ธนาคารและแลกเงิน ร้านขายยา เที่ยวชมและทัวร์ รถเช่า ของหายและตำรวจ แตะ 🔊 ฟัง, 🐢 ช้า, ⭐ บันทึก"},"fr":{"wpText":"en.malpop.com · v2.5","footCopy":"© 2026 Onvia Trading Inc. · MalPop English v2.5","vocSub":"40 catégories · {voc} mots fréquents. Touchez 🔊 pour entendre le mot, puis l’exemple à 1.0x ou 0.8x. ⭐ garde · 🃏 cartes 3D.","survSub":"16 situations réelles — aéroport, douane, hôtel, restaurant, taxi, café, achats, hôpital, urgence, transports, téléphone et réservations, banque et change, pharmacie, visites et excursions, location de voiture, objets perdus et police. Touche 🔊 pour écouter, 🐢 lent, ⭐ pour garder."},"de":{"wpText":"en.malpop.com · v2.5","footCopy":"© 2026 Onvia Trading Inc. · MalPop English v2.5","vocSub":"40 Kategorien · {voc} häufige Wörter. Tippe 🔊 für das Wort und höre dann den Beispielsatz bei 1.0x oder 0.8x. ⭐ speichert · 🃏 3D-Karteikarten.","survSub":"16 echte Situationen — Flughafen, Einreise, Hotel, Restaurant, Taxi, Café, Einkaufen, Krankenhaus, Notfall, Verkehr, Telefon und Reservierung, Bank und Geldwechsel, Apotheke, Besichtigung und Touren, Mietwagen, Fundbüro und Polizei. Tippe 🔊 zum Hören, 🐢 langsam, ⭐ zum Speichern."},"id":{"wpText":"en.malpop.com · v2.5","footCopy":"© 2026 Onvia Trading Inc. · MalPop English v2.5","vocSub":"40 kategori · {voc} kata yang sering dipakai. Ketuk 🔊 untuk mendengar katanya, lalu contohnya di 1.0x atau 0.8x. ⭐ simpan · 🃏 kartu flash 3D.","survSub":"16 situasi nyata — bandara, imigrasi, hotel, restoran, taksi, kafe, belanja, rumah sakit, darurat, transportasi, telepon dan reservasi, bank dan penukaran uang, apotek, wisata dan tur, sewa mobil, barang hilang dan polisi. Ketuk 🔊 untuk dengar, 🐢 lambat, ⭐ simpan."},"pt":{"wpText":"en.malpop.com · v2.5","footCopy":"© 2026 Onvia Trading Inc. · MalPop English v2.5","vocSub":"40 categorias · {voc} palavras frequentes. Toque em 🔊 para ouvir a palavra e depois o exemplo em 1.0x ou 0.8x. ⭐ guarda · 🃏 cartões 3D.","survSub":"16 situações reais — aeroporto, imigração, hotel, restaurante, táxi, café, compras, hospital, emergência, transporte, telefone e reservas, banco e câmbio, farmácia, turismo e passeios, aluguel de carro, achados e perdidos e polícia. Toque em 🔊 para ouvir, 🐢 lento, ⭐ para salvar."}};
+  Object.keys(I18N_V25).forEach(function (l) {
+    if (!I18N[l]) return;
+    Object.keys(I18N_V25[l]).forEach(function (k) { I18N[l][k] = I18N_V25[l][k]; });
   });
 
   /* ═══════════════ Storage & state ═══════════════ */
@@ -162,8 +170,12 @@
   function survival() {
     var base = window.MALPOP_EN_SURVIVAL || { categories: [], items: [] };
     var ext = window.MALPOP_EN_SURVIVAL_2;
-    if (!ext || !ext.items || !ext.items.length) return base;
-    if (!svMerged) svMerged = { version: 1, packId: 'survival-1000', total: base.items.length + ext.items.length, categories: base.categories.concat(ext.categories || []), items: base.items.concat(ext.items) };
+    var ext3 = window.MALPOP_EN_SURVIVAL_3;
+    var items = base.items, cats = base.categories, any = false;
+    if (ext && ext.items && ext.items.length) { items = items.concat(ext.items); cats = cats.concat(ext.categories || []); any = true; }
+    if (ext3 && ext3.items && ext3.items.length) { items = items.concat(ext3.items); cats = cats.concat(ext3.categories || []); any = true; }
+    if (!any) return base;
+    if (!svMerged) svMerged = { version: 1, packId: 'survival-1235', total: items.length, categories: cats, items: items };
     return svMerged;
   }
   function survCat(id) { var r = null; survival().categories.forEach(function (c) { if (c.id === id) r = c; }); return r; }
@@ -219,6 +231,33 @@
       if ($('#srsModal') && !$('#srsModal').hidden) { try { renderSrs(); } catch (e) {} }
     };
     sc.onerror = function () { vocExtLoading = false; console.error('MalPop English: data-vocab-ext1k.js failed to load'); };
+    document.body.appendChild(sc);
+  }
+  /* 📚 v2.5 — data-vocab-ext2k.js (Vocab 5,000 → 6,000, +10 categories × 100): lazy-loaded the first time the Vocab tab or 🔍 search needs it. */
+  var vocExt2Loading = false, vocExt2Waiters = [];
+  function vocExt2Loaded() {
+    var V = window.MALPOP_EN_VOCAB;
+    return !!(V && V._loaded && V._loaded.ext2k);
+  }
+  function ensureVocabExt2(cb) {
+    if (vocExt2Loaded()) { if (cb) cb(); return; }
+    if (cb) vocExt2Waiters.push(cb);
+    if (vocExt2Loading) return;
+    vocExt2Loading = true;
+    var sc = document.createElement('script');
+    sc.src = 'data-vocab-ext2k.js'; sc.async = true;
+    sc.onload = function () {
+      vocExt2Loading = false;
+      gsCache = null; gsFp = '';
+      try { applyStaticI18n(); } catch (e) {}
+      var ws = vocExt2Waiters; vocExt2Waiters = [];
+      ws.forEach(function (fn) { try { fn(); } catch (e) { console.warn('[vocab-ext2]', e); } });
+      if (state.tab === 'vocab') renderVocab();
+      if ($('#gSearchModal') && !$('#gSearchModal').hidden) gsRender();
+      if (hf.active) hfUpdateBar();
+      if ($('#srsModal') && !$('#srsModal').hidden) { try { renderSrs(); } catch (e) {} }
+    };
+    sc.onerror = function () { vocExt2Loading = false; console.error('MalPop English: data-vocab-ext2k.js failed to load'); };
     document.body.appendChild(sc);
   }
   function vocById(id) { var r = null; vocabData().items.forEach(function (x) { if (x.id === id) r = x; }); return r; }
@@ -336,6 +375,7 @@
     con: { src: 'data-connectors-100.js', test: function () { return !!(window.MALPOP_EN_CONNECTORS && window.MALPOP_EN_CONNECTORS.items); } },
     con2: { src: 'data-connectors-pack2.js', test: function () { return !!(window.MALPOP_EN_CONNECTORS_2 && window.MALPOP_EN_CONNECTORS_2.items); } },
     sv2: { src: 'data-survival-pack2.js', test: function () { return !!(window.MALPOP_EN_SURVIVAL_2 && window.MALPOP_EN_SURVIVAL_2.items); } },
+    sv3: { src: 'data-survival-pack3.js', test: function () { return !!(window.MALPOP_EN_SURVIVAL_3 && window.MALPOP_EN_SURVIVAL_3.items); } },
     dr: { src: 'data-drama-600.js', test: function () { return !!(window.MALPOP_EN_DRAMA && window.MALPOP_EN_DRAMA.items); } }
   };
   var lazyState = {}, lazyCbs = {};
@@ -376,7 +416,7 @@
     if (key === 'lit' && state.tab === 'literal') renderLiteral();
     if (key === 'con' && state.tab === 'connectors') renderConnectors();
     if (key === 'con2' && state.tab === 'connectors') renderConnectors();
-    if (key === 'sv2' && state.tab === 'survival') renderSurv();
+    if ((key === 'sv2' || key === 'sv3') && state.tab === 'survival') renderSurv();
     if (key === 'dr' && state.tab === 'drama') renderDrama();
     if ($('#gSearchModal') && !$('#gSearchModal').hidden) gsRender();
     if (hf.active) hfUpdateBar();
@@ -402,8 +442,9 @@
     var dpk = window.MALPOP_EN_DRAMA;
     var drN = (dpk && dpk.items && dpk.items.length) ? dpk.items.length : 600;
     var drS = (dpk && dpk.items && dpk.items.length) ? tierCount(dpk.items) : 30;
-    var svLoaded = !!(window.MALPOP_EN_SURVIVAL_2 && window.MALPOP_EN_SURVIVAL_2.items);
-    var svN = svLoaded ? sv.length : sv.length + 440;
+    var sv2Loaded = !!(window.MALPOP_EN_SURVIVAL_2 && window.MALPOP_EN_SURVIVAL_2.items);
+    var sv3Loaded = !!(window.MALPOP_EN_SURVIVAL_3 && window.MALPOP_EN_SURVIVAL_3.items);
+    var svN = sv.length + (sv2Loaded ? 0 : 440) + (sv3Loaded ? 0 : 235);
     return {
       pron: pr.length,
       pat: pat, patS: patS, patP: patP,
@@ -638,10 +679,10 @@
   var TAB_IDS = ['pron', 'vocab', 'vibe', 'patterns', 'survival', 'regional', 'textbook', 'business', 'humor', 'literal', 'connectors', 'drama', 'quiz'];
   function renderTab(tab) {
     if (tab === 'pron') { if (!pronExtLoaded()) ensurePronExt(); renderPron(); }
-    else if (tab === 'vocab') { if (!vocExtLoaded()) ensureVocabExt(); renderVocab(); }
+    else if (tab === 'vocab') { if (!vocExtLoaded()) ensureVocabExt(); if (!vocExt2Loaded()) ensureVocabExt2(); renderVocab(); }
     else if (tab === 'vibe') renderVibe();
     else if (tab === 'patterns') { ensureData('patx', function () { if (state.tab === 'patterns') renderPatterns(); }); renderPatterns(); }
-    else if (tab === 'survival') { ensureData('sv2', function () { if (state.tab === 'survival') renderSurv(); }); renderSurv(); }
+    else if (tab === 'survival') { ensureAll(['sv2', 'sv3'], function () { if (state.tab === 'survival') renderSurv(); }); renderSurv(); }
     else if (tab === 'regional') renderRegional();
     else if (tab === 'textbook') renderTextbook();
     else if (tab === 'business') { ensureData('biz', function () { if (state.tab === 'business') renderBusiness(); }); renderBusiness(); }
@@ -1554,6 +1595,7 @@
     if (!$('#vocList')) return;
     if (!vocabReady()) loadVocabChunks(function () { if (state.tab === 'vocab') renderVocab(); });
     if (!vocExtLoaded()) ensureVocabExt(function () { if (state.tab === 'vocab') renderVocab(); });
+    if (!vocExt2Loaded()) ensureVocabExt2(function () { if (state.tab === 'vocab') renderVocab(); });
     renderVocPills();
     var isFlash = (vocMode === 'flash');
     $$('#vocModeRow .voc-mode').forEach(function (b) {
@@ -3294,8 +3336,9 @@
     gsRender();
     loadVocabChunks(function () { gsRender(); });
     ensureVocabExt();
+    ensureVocabExt2();
     ensurePronExt();
-    ['patx', 'biz', 'hum', 'lit', 'con', 'con2', 'sv2', 'dr'].forEach(function (k) {
+    ['patx', 'biz', 'hum', 'lit', 'con', 'con2', 'sv2', 'sv3', 'dr'].forEach(function (k) {
       ensureData(k, function () { if ($('#gSearchModal') && !$('#gSearchModal').hidden) gsRender(); });
     });
     var inp = $('#gSearchInput');
@@ -4065,6 +4108,7 @@
     updateMicUI();
     window.addEventListener('load', function () { if (!vocabReady()) loadVocabChunks(); });
     window.setTimeout(function () { try { if (!vocExtLoaded()) ensureVocabExt(); } catch (e) {} }, 900);
+    window.setTimeout(function () { try { if (!vocExt2Loaded()) ensureVocabExt2(); } catch (e) {} }, 900);
     window.setTimeout(function () { try { if (!pronExtLoaded()) ensurePronExt(); } catch (e) {} }, 900);
 
     document.addEventListener('click', onDocClick);
@@ -4113,6 +4157,8 @@
     renderDrama: renderDrama,
     ensureVocabExt: ensureVocabExt,
     vocExtLoaded: vocExtLoaded,
+    ensureVocabExt2: ensureVocabExt2,
+    vocExt2Loaded: vocExt2Loaded,
     ensurePronExt: ensurePronExt,
     pronExtLoaded: pronExtLoaded,
     setVocabMode: setVocabMode,
