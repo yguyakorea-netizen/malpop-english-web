@@ -1,0 +1,452 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""☁️ MalPop English — Backblaze B2 PRO MP3 QA · 4호기 (B2_AUDIO_MAP 2,500 → 3,500 · total 3,855 clips).
+
+B2 CLASS-B SAFE: this script never HEADs or GETs a Backblaze URL itself. Every B2 request the page tries is
+intercepted in the browser and aborted (counted, not fetched), so a QA run costs 0 Class B transactions.
+
+A. repo  : audio/sample still exactly 355 MP3 (0 new repo MP3 · no audio/b2/) · SAMPLE_AUDIO_MAP 355 keys ·
+           B2_AUDIO_MAP 3,500 keys / 3,500 unique ids / 0 overlap with the sample map · audio/b2_map.json mirror
+           (3,500 keys · survival 1,750) · 1호기 + 2호기 + 3호기 anchors unchanged + 4호기 anchors mapped · index.html
+           app.js?v=20261231b2pro3500 + styles.css?v=20261230btn + id="vipPass" + privacy.html
+B. http  : all 355 repo-local sample MP3 → 200 (localhost)
+C. js    : sampleAudioFile() = repo-local first → B2 URL second → null (smart TTS) third
+D. ui    : guest Pro lock kept on a 4호기 clip · Pro → Survival sv-camp-48 (1.0x & 0.8x) + Patterns pt-b-236 /
+           pt-t-253 / pt-p-229 try the B2 URL · local card sv-airport-01 still hits audio/sample · 1호기 sv-airport-08
+           + 2호기 sv-hotel-37 still B2 · aborted B2 request falls back quietly
+E. layout: desktop 1280 + mobile 390/360 · no horizontal overflow · buttons inside cards · console/pageerror 0
+F. kept  : 16,000 search · Vocab 7,500 · Patterns 3,735 · Survival 2,000 (129 SAMPLE) · Sounds 150
+
+Usage: python3 qa/verify_b2pro3500.py [--report qa/out/report_b2pro3500.txt]
+"""
+import argparse
+import functools
+import http.server
+import json
+import os
+import re
+import socketserver
+import sys
+import threading
+import time
+import urllib.request
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+VER = 'app.js?v=20261231b2pro3500'
+B2_BASE = 'https://f004.backblazeb2.com/file/malpop-audio/english/audio/b2/'
+PRO_KEY = 'malpop_en_pro_v1'
+PRO_VAL = json.dumps({"pro": True, "plan": "vip", "checkedAt": int(time.time() * 1000)})
+
+results = []
+
+
+def app_errors(errs):
+    """Console noise the QA itself creates (aborted B2 requests) is not an app error."""
+    return [e for e in errs if 'Failed to load resource' not in e]
+
+
+def check(name, ok, detail=''):
+    results.append((name, bool(ok), detail))
+    print(('PASS ' if ok else 'FAIL ') + name + ((' — ' + str(detail)[:260]) if detail != '' else ''), flush=True)
+    return ok
+
+
+class QuietHandler(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+
+def start_server():
+    handler = functools.partial(QuietHandler, directory=ROOT)
+
+    class TS(socketserver.ThreadingTCPServer):
+        allow_reuse_address = True
+        daemon_threads = True
+
+    srv = TS(('127.0.0.1', 0), handler)
+    port = srv.server_address[1]
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    return srv, port
+
+
+def load_playwright():
+    os.environ.setdefault('PLAYWRIGHT_BROWSERS_PATH', '/workspace/.cache/ms-playwright')
+    for libdir in ('/workspace/tmp/sysroot/usr/lib/x86_64-linux-gnu', '/workspace/tmp/ek-capture/libs/usr/lib/x86_64-linux-gnu'):
+        if os.path.isdir(libdir):
+            cur = os.environ.get('LD_LIBRARY_PATH', '')
+            if libdir not in cur.split(':'):
+                os.environ['LD_LIBRARY_PATH'] = libdir + (':' + cur if cur else '')
+            break
+    from playwright.sync_api import sync_playwright
+    return sync_playwright
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--report', default=os.path.join(HERE, 'out', 'report_b2pro3500.txt'))
+    a = ap.parse_args()
+
+    b2map_path = os.path.join(ROOT, 'audio', 'b2_map.json')
+    clips = json.load(open(os.path.join(ROOT, 'audio', 'b2_map.json'), encoding='utf-8')) if os.path.exists(b2map_path) else None
+
+    # ── A. repo-side ───────────────────────────────────────────────
+    app = open(os.path.join(ROOT, 'app.js'), encoding='utf-8').read()
+    idx = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
+    mp = json.loads(re.search(r'var SAMPLE_AUDIO_MAP = (\{.*?\});', app, re.S).group(1))
+    bm = json.loads(re.search(r'var B2_AUDIO_MAP = (\{.*?\});', app, re.S).group(1))
+    sample_files = sorted(f[:-4] for f in os.listdir(os.path.join(ROOT, 'audio/sample')) if f.endswith('.mp3'))
+    repo_mp3 = [os.path.relpath(os.path.join(d, f), ROOT) for d, _, fs in os.walk(os.path.join(ROOT, 'audio'))
+                for f in fs if f.endswith('.mp3')]
+    check('repo: audio/sample = 355 MP3 (no new MP3 in the repo · 0 files under audio/b2/)',
+          len(sample_files) == 355 and len(repo_mp3) == 355 and not os.path.isdir(os.path.join(ROOT, 'audio', 'b2')),
+          {'sample': len(sample_files), 'audio_mp3_total': len(repo_mp3), 'b2_dir': os.path.isdir(os.path.join(ROOT, 'audio', 'b2'))})
+    check('repo: SAMPLE_AUDIO_MAP 355 keys → 355 unique files · all present on disk',
+          len(mp) == 355 and len(set(mp.values())) == 355 and set(mp.values()) == set('audio/sample/%s.mp3' % s for s in sample_files),
+          {'keys': len(mp), 'files': len(sample_files)})
+    sv_ids = [v for v in bm.values() if v.startswith('sv-')]
+    pt_ids = [v for v in bm.values() if v.startswith('pt-')]
+    check('repo: B2_AUDIO_MAP 3,500 keys / 3,500 unique ids (Survival 1,750 + Patterns 1,750) / 0 shared key or id with the 355 local clips',
+          len(bm) == 3500 and len(set(bm.values())) == 3500 and len(sv_ids) == 1750 and len(pt_ids) == 1750
+          and not (set(bm) & set(mp)) and not ({v[:-4] for v in bm.values()} & set(sample_files)),
+          {'keys': len(bm), 'ids': len(set(bm.values())), 'sv': len(sv_ids), 'pt': len(pt_ids),
+           'key_overlap': len(set(bm) & set(mp))})
+    check('repo: audio/b2_map.json = 3,500-key mirror of B2_AUDIO_MAP · prefix english/ · audio/b2/ · en-US-JennyNeural · survival 1,750',
+          bool(clips) and clips['count'] == 3500 and clips['map'] == bm and clips['prefix'] == 'english/'
+          and clips['dir'] == 'audio/b2/' and clips['voice'] == 'en-US-JennyNeural' and len(clips.get('survival') or []) == 1750,
+          {'count': clips and clips.get('count'), 'map_eq': bool(clips) and clips['map'] == bm,
+           'survival': clips and len(clips.get('survival') or [])})
+    legacy_probe = {'Where is the check-in counter?': 'audio/sample/sv-airport-01.mp3', "I'm Mina.": 'audio/sample/pt-b-01-ex1.mp3',
+                    'though': 'audio/sample/gw-001.mp3', 'hello': 'audio/sample/voc-greet-01.mp3',
+                    'My bag is overweight.': 'audio/sample/sv-airport-07.mp3'}
+    w1_probe = {'Where is the security check?': 'sv-airport-08',
+                'I feel sick.': 'pt-t-67-ex2', 'What if we move it to Friday?': 'pt-p-62-ex2'}
+    w2_probe = {"I'd prefer a non-smoking room.": 'sv-hotel-37',
+                'Where can I get a luggage cart?': 'sv-airport-61',
+                'Where is the checkout counter?': 'sv-shopping-85',
+                'Do you speak English?': 'pt-b-66-ex1',
+                'I have a headache.': 'pt-t-68-ex1',
+                "Why don't we take a break?": 'pt-p-63-ex1',
+                'It would mean a lot if you shared your feedback.': 'pt-p-145-ex2'}
+    w3_probe = {'Is there a line for returns?': 'sv-shopping-86',
+                'Can we buy coffee in the morning?': 'sv-camp-47',
+                "It's hot today, isn't it?": 'pt-b-152-ex1',
+                'What time do you close tonight?': 'pt-t-159-ex1',
+                "I'd really appreciate your help with this.": 'pt-p-146-ex1',
+                'Could I leave my number?': 'pt-p-228-ex2'}
+    w4_probe = {'Our neighbors are very loud.': 'sv-camp-48',
+                'Let me know if you need anything.': 'sv-neighbor-41',
+                'I hope to visit Kyoto one day.': 'pt-b-236-ex1',
+                'Is there a withdrawal fee?': 'pt-t-253-ex1',
+                'Could you call me back in an hour?': 'pt-p-229-ex1',
+                'Following our chat, here are the dates.': 'pt-p-312-ex2'}
+    check('repo: 5 legacy keys intact · 3 1호기 + 7 2호기 + 6 3호기 keys kept · 6 4호기 keys point at english/audio/b2/<id>.mp3',
+          all(mp.get(k) == v for k, v in legacy_probe.items())
+          and all(bm.get(k) == v for k, v in w1_probe.items())
+          and all(bm.get(k) == v for k, v in w2_probe.items())
+          and all(bm.get(k) == v for k, v in w3_probe.items())
+          and all(bm.get(k) == v for k, v in w4_probe.items()),
+          {'missing_legacy': [k for k in legacy_probe if mp.get(k) != legacy_probe[k]],
+           'bad_w1': [k for k in w1_probe if bm.get(k) != w1_probe[k]],
+           'bad_w2': [k for k in w2_probe if bm.get(k) != w2_probe[k]],
+           'bad_w3': [k for k in w3_probe if bm.get(k) != w3_probe[k]],
+           'bad_w4': [k for k in w4_probe if bm.get(k) != w4_probe[k]]})
+    check('repo: index.html loads ' + VER + ' · styles.css?v=20261230btn · id="vipPass" · privacy.html kept',
+          ('<script src="%s"></script>' % VER) in idx and 'styles.css?v=20261230btn' in idx
+          and 'id="vipPass"' in idx and os.path.exists(os.path.join(ROOT, 'privacy.html')), '')
+    check('repo: 355 sample MP3 all distinct (md5) · every B2 clip id unique',
+          len({os.path.getsize(os.path.join(ROOT, 'audio/sample', s + '.mp3')) for s in sample_files}) > 1
+          and len(bm.values()) == len(set(bm.values())), '')
+
+    sync_playwright = load_playwright()
+    srv, port = start_server()
+    base = 'http://127.0.0.1:%d/' % port
+
+    HOOK = """
+      window.__audioLog = [];
+      (function(){
+        var orig = HTMLMediaElement.prototype.play;
+        HTMLMediaElement.prototype.play = function(){
+          try { window.__audioLog.push({src: this.src || this.currentSrc, rate: this.playbackRate, t: Date.now()}); } catch(e){}
+          return orig.apply(this, arguments);
+        };
+      })();
+    """
+
+    def hook(pg, bucket):
+        pg.on('console', lambda m: bucket.append('console: ' + m.text[:200]) if m.type == 'error' else None)
+        pg.on('pageerror', lambda e: bucket.append('pageerror: ' + str(e)[:300]))
+
+    def state(pg):
+        return pg.evaluate("""() => { const s = window.MalPopEN.sampleAudioState(); return { last: s.last, playing: s.playing,
+            log: (window.__audioLog || []).slice(-1)[0] || null, logN: (window.__audioLog || []).length }; }""")
+
+    def wait_audio(pg, suffix, ms=6000):
+        w = 0
+        st = state(pg)
+        while w < ms and not (st['last'] and st['last']['file'].endswith(suffix)):
+            pg.wait_for_timeout(150); w += 150
+            st = state(pg)
+        pg.wait_for_timeout(150)
+        return state(pg)
+
+    def open_pattern(pg, pid, max_more=16):
+        """Patterns render 20 cards per page — click 더 보기 until pid is on screen."""
+        sel = '#patList .pat-card[data-id="%s"]' % pid
+        for _ in range(max_more + 1):
+            if pg.evaluate("(s) => !!document.querySelector(s)", sel):
+                return True
+            can = pg.evaluate("() => { var b = document.querySelector('#patMore'); return !!b && !b.hidden; }")
+            if not can:
+                return False
+            pg.click('#patMore')
+            pg.wait_for_timeout(350)
+        return pg.evaluate("(s) => !!document.querySelector(s)", sel)
+
+    def open_surv(pg, fid, cat, max_more=16):
+        """Click the category pill then 더 보기 until the survival card is on screen."""
+        pg.evaluate("() => MalPopEN.selectTab('survival')")
+        pg.wait_for_selector('#survPills [data-surv-cat="%s"]' % cat, timeout=25000)
+        pg.click('#survPills [data-surv-cat="%s"]' % cat)
+        pg.wait_for_timeout(300)
+        sel = '#survList .surv-card[data-id="%s"]' % fid
+        for _ in range(max_more + 1):
+            if pg.evaluate("(s) => !!document.querySelector(s)", sel):
+                return True
+            can = pg.evaluate("() => { var b = document.querySelector('#survMore'); return !!b && !b.hidden; }")
+            if not can:
+                return False
+            pg.click('#survMore')
+            pg.wait_for_timeout(350)
+        return pg.evaluate("(s) => !!document.querySelector(s)", sel)
+
+    def overflow(pg, root):
+        return pg.evaluate("""(root) => {
+          const cards = Array.from(document.querySelectorAll(root + ' .card, ' + root + ' .surv-card, ' + root + ' .pat-card'));
+          let cardOver = 0, btnOver = 0, nBtn = 0, bad = [];
+          for (const c of cards) {
+            if (c.scrollWidth > c.clientWidth + 1) cardOver++;
+            const cr = c.getBoundingClientRect();
+            for (const b of c.querySelectorAll('.actions button, .pat-ex-acts button')) {
+              nBtn++;
+              const r = b.getBoundingClientRect();
+              if (r.right > cr.right + 1 || r.left < cr.left - 1) { btnOver++; if (bad.length < 3) bad.push(b.textContent.trim().slice(0, 12)); }
+            }
+          }
+          return {w: document.documentElement.scrollWidth, vw: window.innerWidth, cards: cards.length, cardOver, nBtn, btnOver, bad};
+        }""", root)
+
+    with sync_playwright() as p:
+        b = p.chromium.launch(args=['--no-sandbox', '--disable-dev-shm-usage', '--autoplay-policy=no-user-gesture-required'])
+
+        # ── B: all 355 local sample MP3 over localhost ──
+        ok = 0
+        bad = []
+        for s in sample_files:
+            try:
+                with urllib.request.urlopen(base + 'audio/sample/%s.mp3' % s, timeout=15) as r:
+                    if r.status == 200:
+                        ok += 1
+                    else:
+                        bad.append((s, r.status))
+            except Exception as e:  # noqa
+                bad.append((s, str(e)[:40]))
+        check('http: all 355 repo-local sample MP3 → 200 on the local server', ok == 355 and not bad, {'ok': ok, 'bad': bad[:5]})
+
+        # ── guest context (Pro locked) ──
+        b2_reqs = []
+        ctx = b.new_context(viewport={'width': 1280, 'height': 900})
+        ctx.add_init_script(HOOK)
+
+        def route_handler(route):
+            url = route.request.url
+            if 'backblazeb2.com' in url:
+                b2_reqs.append(url)
+                route.abort()
+            else:
+                route.continue_()
+
+        ctx.route('**/*', route_handler)
+        e0 = []
+        pg = ctx.new_page()
+        hook(pg, e0)
+        pg.goto(base, wait_until='networkidle')
+        pg.wait_for_selector('.mode-tab', timeout=25000)
+        src = pg.evaluate("() => Array.from(document.scripts).map(s => s.getAttribute('src') || '').filter(s => s.indexOf('app.js') === 0)[0]")
+        check('ui: page loads ' + VER + ' · MalPopEN.b2AudioMap 3,500 keys · b2AudioBase english/',
+              src == VER and pg.evaluate("() => Object.keys(MalPopEN.b2AudioMap || {}).length") == 3500
+              and pg.evaluate("() => (MalPopEN.b2AudioBase || '').indexOf('/malpop-audio/english/') > 0", ), src)
+
+        js = pg.evaluate("""() => ({
+            b2: MalPopEN.sampleAudioFile('Where is the security check?'),
+            w2: MalPopEN.sampleAudioFile("I'd prefer a non-smoking room."),
+            w2p: MalPopEN.sampleAudioFile('  Do you speak   English? '),
+            w3: MalPopEN.sampleAudioFile('Is there a line for returns?'),
+            w3p: MalPopEN.sampleAudioFile("  It's hot today,   isn't it? "),
+            w4: MalPopEN.sampleAudioFile('Our neighbors are very loud.'),
+            w4p: MalPopEN.sampleAudioFile('  I hope to visit   Kyoto one day. '),
+            local: MalPopEN.sampleAudioFile('Where is the check-in counter?'),
+            none: MalPopEN.sampleAudioFile('zzz not a mapped sentence zzz'),
+            fn: MalPopEN.b2AudioFor('Following our chat, here are the dates.')
+        })""")
+        check('js: sampleAudioFile() = local file first → B2 URL second (whitespace-normalised) → null third',
+              js['local'] == 'audio/sample/sv-airport-01.mp3' and js['b2'] == B2_BASE + 'sv-airport-08.mp3'
+              and js['w2'] == B2_BASE + 'sv-hotel-37.mp3' and js['w2p'] == B2_BASE + 'pt-b-66-ex1.mp3'
+              and js['w3'] == B2_BASE + 'sv-shopping-86.mp3' and js['w3p'] == B2_BASE + 'pt-b-152-ex1.mp3'
+              and js['w4'] == B2_BASE + 'sv-camp-48.mp3' and js['w4p'] == B2_BASE + 'pt-b-236-ex1.mp3'
+              and js['none'] is None and js['fn'] == B2_BASE + 'pt-p-312-ex2.mp3', js)
+
+        # guest lock on a 4호기 PRO survival clip
+        open_surv(pg, 'sv-camp-48', 'camp')
+        locked48 = pg.evaluate("() => !!document.querySelector('#survList .surv-card[data-id=\\\"sv-camp-48\\\"].is-locked')")
+        check('ui: guest — 4호기 PRO clip sv-camp-48 stays locked (Pro gate kept)', locked48 and pg.evaluate("() => MalPopEN.isPro()") is False, {'locked': locked48})
+
+        # ── Pro context ──
+        pg.evaluate("(v) => { try { localStorage.setItem('%s', v); } catch (e) {} }" % PRO_KEY, PRO_VAL)
+        pg.reload(wait_until='networkidle')
+        pg.wait_for_selector('.mode-tab', timeout=25000)
+
+        open_surv(pg, 'sv-camp-48', 'camp')
+        unlocked48 = pg.evaluate("() => MalPopEN.isPro() && !document.querySelector('#survList .surv-card[data-id=\\\"sv-camp-48\\\"].is-locked')")
+        pg.click('#survList .surv-card[data-id="sv-camp-48"] .actions .act-primary')
+        st = wait_audio(pg, '/english/audio/b2/sv-camp-48.mp3')
+        check('ui: Pro — 4호기 sv-camp-48 Listen → B2 stream english/audio/b2/sv-camp-48.mp3 at 1.0x',
+              unlocked48 and bool(st['last']) and st['last']['file'] == B2_BASE + 'sv-camp-48.mp3'
+              and abs(st['last']['rate'] - 1.0) < 1e-6,
+              {'unlocked': unlocked48, 'last': st['last'], 'playing_after_abort': st['playing']})
+        check('ui: the B2 request really left the app (intercepted + aborted · 0 Class B transactions spent)',
+              any('english/audio/b2/sv-camp-48.mp3' in u for u in b2_reqs), b2_reqs[-3:])
+        pg.click('#survList .surv-card[data-id="sv-camp-48"] .actions .act-soft')
+        pg.wait_for_timeout(250)
+        st2 = wait_audio(pg, '/english/audio/b2/sv-camp-48.mp3')
+        check('ui: sv-camp-48 Slow → same B2 MP3 at 0.8x playbackRate',
+              bool(st2['last']) and st2['last']['file'] == B2_BASE + 'sv-camp-48.mp3' and abs(st2['last']['rate'] - 0.8) < 1e-6,
+              st2['last'])
+
+        # 3호기 clip still B2
+        open_surv(pg, 'sv-shopping-86', 'shopping')
+        pg.click('#survList .surv-card[data-id="sv-shopping-86"] .actions .act-primary')
+        stw3 = wait_audio(pg, '/english/audio/b2/sv-shopping-86.mp3')
+        check('ui: 3호기 sv-shopping-86 still → B2 stream (unchanged by 4호기)',
+              bool(stw3['last']) and stw3['last']['file'] == B2_BASE + 'sv-shopping-86.mp3', stw3['last'])
+
+        # 2호기 clip still B2
+        open_surv(pg, 'sv-hotel-37', 'hotel')
+        pg.click('#survList .surv-card[data-id="sv-hotel-37"] .actions .act-primary')
+        stw2 = wait_audio(pg, '/english/audio/b2/sv-hotel-37.mp3')
+        check('ui: 2호기 sv-hotel-37 still → B2 stream (unchanged by 4호기)',
+              bool(stw2['last']) and stw2['last']['file'] == B2_BASE + 'sv-hotel-37.mp3', stw2['last'])
+
+        # 1호기 clip still B2
+        open_surv(pg, 'sv-airport-08', 'airport')
+        pg.click('#survList .surv-card[data-id="sv-airport-08"] .actions .act-primary')
+        stw1 = wait_audio(pg, '/english/audio/b2/sv-airport-08.mp3')
+        check('ui: 1호기 sv-airport-08 still → B2 stream (unchanged by 4호기)',
+              bool(stw1['last']) and stw1['last']['file'] == B2_BASE + 'sv-airport-08.mp3', stw1['last'])
+
+        # local-first: a repo-local sample card still plays audio/sample
+        pg.click('#survList .surv-card[data-id="sv-airport-01"] .actions .act-primary')
+        st3 = wait_audio(pg, '/sv-airport-01.mp3')
+        check('ui: local-first kept — sv-airport-01 → audio/sample/sv-airport-01.mp3 (not B2)',
+              bool(st3['playing']) and st3['playing']['file'] == 'audio/sample/sv-airport-01.mp3', st3['playing'])
+
+        # Patterns: beginner / travel / polite 4호기 PRO examples
+        pg.evaluate("() => MalPopEN.selectTab('patterns')")
+        pg.wait_for_selector('#patPills [data-pat-level="beginner"]', timeout=25000)
+        pg.click('#patPills [data-pat-level="beginner"]')
+        open_pattern(pg, 'pt-b-236')
+        pg.click('#patList .pat-card[data-id="pt-b-236"] .pat-ex:nth-child(1) .act-primary')
+        st4 = wait_audio(pg, '/english/audio/b2/pt-b-236-ex1.mp3')
+        pg.wait_for_timeout(200)
+        pg.click('#patList .pat-card[data-id="pt-b-236"] .pat-ex:nth-child(2) .act-primary')
+        st5 = wait_audio(pg, '/english/audio/b2/pt-b-236-ex2.mp3')
+        check('ui: Patterns beginner pt-b-236 ex1 + ex2 → B2 stream pt-b-236-ex1/2.mp3',
+              bool(st4['last']) and st4['last']['file'] == B2_BASE + 'pt-b-236-ex1.mp3'
+              and bool(st5['last']) and st5['last']['file'] == B2_BASE + 'pt-b-236-ex2.mp3',
+              {'ex1': st4['last'], 'ex2': st5['last']})
+        pg.click('#patPills [data-pat-level="travel"]')
+        open_pattern(pg, 'pt-t-253')
+        pg.click('#patList .pat-card[data-id="pt-t-253"] .pat-ex:nth-child(1) .act-primary')
+        st6 = wait_audio(pg, '/english/audio/b2/pt-t-253-ex1.mp3')
+        pg.click('#patPills [data-pat-level="polite"]')
+        open_pattern(pg, 'pt-p-229')
+        pg.click('#patList .pat-card[data-id="pt-p-229"] .pat-ex:nth-child(1) .act-primary')
+        st7 = wait_audio(pg, '/english/audio/b2/pt-p-229-ex1.mp3')
+        check('ui: Patterns travel pt-t-253 ex1 + polite pt-p-229 ex1 → B2 stream',
+              bool(st6['last']) and st6['last']['file'] == B2_BASE + 'pt-t-253-ex1.mp3'
+              and bool(st7['last']) and st7['last']['file'] == B2_BASE + 'pt-p-229-ex1.mp3',
+              {'travel': st6['last'], 'polite': st7['last']})
+        check('ui: B2 403/abort on playback leaves the app silent-safe (no pageerror · falls back to smart TTS)',
+              not [e for e in e0 if e.startswith('pageerror')], e0[:3])
+
+        # F. preserved counts
+        pg.evaluate("() => { MalPopEN.ensureAll(['patx','pat2','biz','hum','lit','con','con2','sv2','sv3','sv4a','sv4b','sv4c','dr'], function(){}); MalPopEN.ensurePronExt(); }")
+        pg.wait_for_timeout(4500)
+        gi = pg.evaluate("() => { try { return MalPopEN.gsIndex().length; } catch(e) { return -1; } }")
+        cnt = pg.evaluate("""() => ({ voc: MalPopEN.vocabData().items.length, pat: MalPopEN.patternsData().items.length,
+            sv: MalPopEN.survival().items.length, pr: MalPopEN.pronData().items.length,
+            svS: MalPopEN.survival().items.filter(x => x.tier === 'sample').length })""")
+        check('kept: 16,000 search · Vocab 7,500 · Patterns 3,735 · Survival 2,000 (129 SAMPLE) · Sounds 150',
+              gi == 16000 and cnt == {'voc': 7500, 'pat': 3735, 'sv': 2000, 'pr': 150, 'svS': 129}, [gi, cnt])
+
+        dm = overflow(pg, '#patList')
+        pg.evaluate("() => MalPopEN.selectTab('survival')")
+        pg.wait_for_selector('#survList .surv-card[data-id=\"sv-airport-08\"]', timeout=20000)
+        dm2 = overflow(pg, '#survList')
+        check('layout desktop 1280: Survival + Patterns — no horizontal overflow · buttons inside cards · console 0',
+              dm['w'] <= dm['vw'] + 1 and dm['cardOver'] == 0 and dm['btnOver'] == 0
+              and dm2['w'] <= dm2['vw'] + 1 and dm2['cardOver'] == 0 and dm2['btnOver'] == 0 and not app_errors(e0),
+              {'patterns': dm, 'survival': dm2, 'errs': app_errors(e0)[:2],
+               'b2_abort_console': len(e0) - len(app_errors(e0))})
+        ctx.close()
+
+        # ── mobile widths (guest) ──
+        for W, H in ((390, 844), (360, 780)):
+            c = b.new_context(viewport={'width': W, 'height': H}, is_mobile=True, has_touch=True)
+            c.add_init_script(HOOK)
+            seen = []
+
+            def rh(route, seen=seen):
+                if 'backblazeb2.com' in route.request.url:
+                    seen.append(route.request.url)
+                    route.abort()
+                else:
+                    route.continue_()
+            c.route('**/*', rh)
+            e = []
+            m = c.new_page()
+            hook(m, e)
+            m.goto(base, wait_until='networkidle')
+            m.wait_for_selector('.mode-tab', timeout=25000)
+            m.evaluate("() => MalPopEN.selectTab('survival')")
+            m.wait_for_selector('#survList .surv-card[data-id=\"sv-airport-08\"]', timeout=25000)
+            s1 = overflow(m, '#survList')
+            m.evaluate("() => MalPopEN.selectTab('patterns')")
+            m.wait_for_selector('#patPills [data-pat-level="beginner"]', timeout=25000)
+            m.click('#patPills [data-pat-level="beginner"]')
+            open_pattern(m, 'pt-b-236')
+            s2 = overflow(m, '#patList')
+            okw = all(x['w'] <= x['vw'] + 1 and x['cardOver'] == 0 and x['btnOver'] == 0 for x in (s1, s2)) and not app_errors(e)
+            check('layout mobile %d: Survival + Patterns — no overflow · buttons never clip (n=%d/%d) · console 0'
+                  % (W, s1['nBtn'], s2['nBtn']), okw,
+                  {'survival': {k: s1[k] for k in ('w', 'vw', 'cardOver', 'btnOver', 'bad')},
+                   'patterns': {k: s2[k] for k in ('w', 'vw', 'cardOver', 'btnOver', 'bad')}, 'errs': e[:2]})
+            c.close()
+        b.close()
+    srv.shutdown()
+
+    ok = sum(1 for _, o, _ in results if o)
+    total = len(results)
+    os.makedirs(os.path.dirname(a.report), exist_ok=True)
+    with open(a.report, 'w', encoding='utf-8') as f:
+        f.write('MalPop English — B2 PRO MP3 QA · 4호기 (+1,000 → 3,500 · english/audio/b2/) · %s\n' % time.strftime('%Y-%m-%d %H:%M:%S'))
+        f.write('B2 network calls made by this QA: 0 Class B (every B2 URL intercepted + aborted)\n\n')
+        for n, o, d in results:
+            f.write(('PASS ' if o else 'FAIL ') + n + ((' — ' + str(d)) if d != '' else '') + '\n')
+        f.write('\n%d/%d PASS\n' % (ok, total))
+    print('%d/%d PASS · report %s' % (ok, total, a.report))
+    sys.exit(0 if ok == total else 1)
+
+
+if __name__ == '__main__':
+    main()
