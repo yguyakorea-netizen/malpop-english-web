@@ -9,7 +9,7 @@
    v2.3: 📚 Vocab 4,000 → 5,000 (+1,000 · 10 new categories × 100 · data-vocab-ext1k.js lazy) · 🃏 3D swipe flashcard (3D flip · ←/→ swipe → SRS · shuffle · auto-play · N / M progress · category filter) ·
    v2.5: 📚 Vocab 5,000 → 6,000 (+1,000 · 10 new categories × 100 · data-vocab-ext2k.js lazy) · 🧳 Travel Survival 1,000 → 1,235 (+235 · 5 new situations × 47 · data-survival-pack3.js lazy) · global search (now 16,000 in v2.7) ·
    TTS: v2.7 MP3-first — 355 free-sample clips (audio/sample/*.mp3 · 24 kHz mono 48 kbps · loudnorm −16 LUFS · Aoede) = 155 (v2.6) + 200 core-200 (Survival 100 · Patterns 100) for Sounds/Vocab/Survival/Patterns/Vibe/Rizz/Regional/Textbook/Glue first-exposure cards (playbackRate 1.0x / 0.8x / 0.75x) → Web Speech API fallback (en-US / en-GB / en-AU + 10 UI-locale voices for hands-free meanings).
-   +3,500 PRO clips (2026-12-31 · 1호기 500 + 2호기 1,000 + 3호기 1,000 + 4호기 1,000) live on Backblaze B2 → see B2_AUDIO_MAP below (local audio/sample first → B2 stream → TTS).
+   +3,519 clips (2026-12-31 · 1호기 500 + 2호기 1,000 + 3호기 1,000 + 4호기 1,000 + 📚 Textbook SAMPLE 19) live on Backblaze B2 → see B2_AUDIO_MAP below (local audio/sample first → B2 stream → TTS).
    v2.7: 📚 Vocab 6,000 → 7,500 (+1,500 · 15 new categories × 100 · data-vocab-ext3a/b/c.js lazy · 55 categories · 275 SAMPLE / 7,225 PRO) ·
    🧳 Travel Survival 1,235 → 2,000 (+765 · 15 new situations × 51 · data-survival-pack4a/b/c.js lazy · 31 situations · 129 SAMPLE / 1,871 PRO) ·
    🧩 Core Patterns 3,000 → 3,735 (+735 · data-patterns-ext2.js lazy · beginner/travel/polite 1,245 each) · global search 16,000 items ·
@@ -960,7 +960,7 @@
     "Regarding the contract, we have a question.": "audio/sample/pt-p-21-ex2.mp3"
   };
   var sampleAudio = { el: null, token: 0, playing: null, last: null };
-  /* ═══════════════ ☁️ Backblaze B2 PRO MP3 index (english/audio/b2/<id>.mp3 · 3,500 clips · 2026-12-31 · en-US-JennyNeural · edge-tts)
+  /* ═══════════════ ☁️ Backblaze B2 PRO MP3 index (english/audio/b2/<id>.mp3 · 3,519 clips · 2026-12-31 · en-US-JennyNeural · edge-tts)
      1호기 500: Survival 250 (PRO front of the 9 base situations: sv-airport-08 … sv-hotel-36)
        + Patterns 250 (125 patterns × both examples: beginner pt-b-23 … pt-b-65 · travel pt-t-22 … pt-t-67 · polite pt-p-22 … pt-p-62).
      2호기 1,000: Survival 500 (next PRO cards in list order: sv-hotel-37 … sv-shopping-85 — hotel · restaurant · taxi · cafe ·
@@ -974,8 +974,11 @@
        travel pt-t-253 … pt-t-339 · polite pt-p-229 … pt-p-312).
      Streamed from the public Backblaze B2 bucket `malpop-audio`:
      https://f004.backblazeb2.com/file/malpop-audio/english/audio/b2/<id>.mp3 (CORS + Range enabled · audio/mpeg).
-     Playback order: repo-local audio/sample/*.mp3 (SAMPLE_AUDIO_MAP · 355 clips) FIRST → B2 stream (this map · 3,500 clips) → smart en-US TTS.
-     Mirror of audio/b2_map.json (3,500 keys). ═══════════════ */
+     Textbook SAMPLE 19 (2026-12-31): 📚 교과서 vs 현실 SAMPLE 12장(tb-01…tb-12) 중 미매핑 19문장 — tb-03-textbook … tb-12-real
+       (tb-01·tb-02 textbook+real 4개는 repo 로컬 샘플, tb-11 real "How's it going?"은 rg-aus-01-us.mp3 로컬 기존 매핑 → 제외).
+       TTS는 "/"를 공백으로 읽음("Totally. / For sure." → "Totally. For sure.") · B2_AUDIO_MAP 키는 원문 그대로 · 저장소 MP3 추가 0.
+     Playback order: repo-local audio/sample/*.mp3 (SAMPLE_AUDIO_MAP · 355 clips) FIRST → B2 stream (this map · 3,519 clips) → smart en-US TTS.
+     Mirror of audio/b2_map.json (3,519 keys). ═══════════════ */
   var B2_AUDIO_BASE = 'https://f004.backblazeb2.com/file/malpop-audio/english/';
   var B2_AUDIO_DIR = 'audio/b2/';
   var B2_AUDIO_MAP = {
@@ -4478,7 +4481,26 @@
     "Following our chat, I've sent the file.": "pt-p-312-ex1",
     "Following our chat, here are the dates.": "pt-p-312-ex2",
     "Could we get two coffees?": "pt-b-321-ex1",
-    "Could we get the dessert menu?": "pt-b-321-ex2"
+    "Could we get the dessert menu?": "pt-b-321-ex2",
+    "Goodbye. Have a nice day.": "tb-03-textbook",
+    "See you! / Take care!": "tb-03-real",
+    "Thank you very much indeed.": "tb-04-textbook",
+    "Thanks a lot! / I really appreciate it.": "tb-04-real",
+    "I am very sorry. Please forgive me.": "tb-05-textbook",
+    "Sorry about that! / My bad.": "tb-05-real",
+    "Pardon me, would you please repeat that?": "tb-06-textbook",
+    "Sorry, what was that?": "tb-06-real",
+    "Yes, certainly.": "tb-07-textbook",
+    "Yeah, sure. / Yep.": "tb-07-real",
+    "No, I am afraid not.": "tb-08-textbook",
+    "Nope. / Nah.": "tb-08-real",
+    "I quite agree with you.": "tb-09-textbook",
+    "Totally. / For sure.": "tb-09-real",
+    "I disagree with your opinion.": "tb-10-textbook",
+    "I don't really see it that way.": "tb-10-real",
+    "How do you do?": "tb-11-textbook",
+    "Not at all.": "tb-12-textbook",
+    "No problem. / Anytime.": "tb-12-real"
   };
   function b2AudioFor(text) {
     var k = String(text == null ? '' : text).replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
@@ -5079,7 +5101,7 @@
       '</div>' +
       '<div class="tip-box"><span class="tip-tag">' + esc(t('noteTag')) + '</span><p class="notranslate" lang="en" translate="no">' + esc(it.note) + '</p></div>' +
       '<div class="actions">' +
-        '<button class="act act-soft" type="button" data-speak="' + esc(it.textbook) + '" data-lang="en-US" data-rate="0.8" data-pulse="1">🐢 0.8x</button>' +
+        '<button class="act act-soft" type="button" data-speak="' + esc(it.real) + '" data-lang="en-US" data-rate="0.8" data-pulse="1">🐢 0.8x</button>' +
         '<button class="act act-loop" type="button" data-loop3="' + esc(it.real) + '" aria-label="' + esc(t('loop3Aria')) + '">' + esc(t('loop3')) + '</button>' +
         srsBtnHTML('tb:' + it.id) +
       '</div>' +

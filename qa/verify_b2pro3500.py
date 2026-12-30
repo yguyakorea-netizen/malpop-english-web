@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""☁️ MalPop English — Backblaze B2 PRO MP3 QA · 4호기 (B2_AUDIO_MAP 2,500 → 3,500 · total 3,855 clips).
+"""☁️ MalPop English — Backblaze B2 PRO MP3 QA · 4호기 (B2_AUDIO_MAP 2,500 → 3,519 · total 3,855 clips).
 
 B2 CLASS-B SAFE: this script never HEADs or GETs a Backblaze URL itself. Every B2 request the page tries is
 intercepted in the browser and aborted (counted, not fetched), so a QA run costs 0 Class B transactions.
 
 A. repo  : audio/sample still exactly 355 MP3 (0 new repo MP3 · no audio/b2/) · SAMPLE_AUDIO_MAP 355 keys ·
-           B2_AUDIO_MAP 3,500 keys / 3,500 unique ids / 0 overlap with the sample map · audio/b2_map.json mirror
-           (3,500 keys · survival 1,750) · 1호기 + 2호기 + 3호기 anchors unchanged + 4호기 anchors mapped · index.html
-           app.js?v=20261231b2pro3500 + styles.css?v=20261230btn + id="vipPass" + privacy.html
+           B2_AUDIO_MAP 3,519 keys / 3,519 unique ids / 0 overlap with the sample map · audio/b2_map.json mirror
+           (3,519 keys · survival 1,750) · 1호기 + 2호기 + 3호기 anchors unchanged + 4호기 anchors mapped · index.html
+           app.js?v=20261231polish4 + styles.css?v=20261230btn + id="vipPass" + privacy.html
 B. http  : all 355 repo-local sample MP3 → 200 (localhost)
 C. js    : sampleAudioFile() = repo-local first → B2 URL second → null (smart TTS) third
 D. ui    : guest Pro lock kept on a 4호기 clip · Pro → Survival sv-camp-48 (1.0x & 0.8x) + Patterns pt-b-236 /
@@ -33,7 +33,7 @@ import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-VER = 'app.js?v=20261231b2pro3500'
+VER = 'app.js?v=20261231polish4'
 B2_BASE = 'https://f004.backblazeb2.com/file/malpop-audio/english/audio/b2/'
 PRO_KEY = 'malpop_en_pro_v1'
 PRO_VAL = json.dumps({"pro": True, "plan": "vip", "checkedAt": int(time.time() * 1000)})
@@ -106,13 +106,13 @@ def main():
           {'keys': len(mp), 'files': len(sample_files)})
     sv_ids = [v for v in bm.values() if v.startswith('sv-')]
     pt_ids = [v for v in bm.values() if v.startswith('pt-')]
-    check('repo: B2_AUDIO_MAP 3,500 keys / 3,500 unique ids (Survival 1,750 + Patterns 1,750) / 0 shared key or id with the 355 local clips',
-          len(bm) == 3500 and len(set(bm.values())) == 3500 and len(sv_ids) == 1750 and len(pt_ids) == 1750
+    check('repo: B2_AUDIO_MAP 3,519 keys / 3,519 unique ids (Survival 1,750 + Patterns 1,750) / 0 shared key or id with the 355 local clips',
+          len(bm) == 3519 and len(set(bm.values())) == 3519 and len(sv_ids) == 1750 and len(pt_ids) == 1750
           and not (set(bm) & set(mp)) and not ({v[:-4] for v in bm.values()} & set(sample_files)),
           {'keys': len(bm), 'ids': len(set(bm.values())), 'sv': len(sv_ids), 'pt': len(pt_ids),
            'key_overlap': len(set(bm) & set(mp))})
-    check('repo: audio/b2_map.json = 3,500-key mirror of B2_AUDIO_MAP · prefix english/ · audio/b2/ · en-US-JennyNeural · survival 1,750',
-          bool(clips) and clips['count'] == 3500 and clips['map'] == bm and clips['prefix'] == 'english/'
+    check('repo: audio/b2_map.json = 3,519-key mirror of B2_AUDIO_MAP · prefix english/ · audio/b2/ · en-US-JennyNeural · survival 1,750',
+          bool(clips) and clips['count'] == 3519 and clips['map'] == bm and clips['prefix'] == 'english/'
           and clips['dir'] == 'audio/b2/' and clips['voice'] == 'en-US-JennyNeural' and len(clips.get('survival') or []) == 1750,
           {'count': clips and clips.get('count'), 'map_eq': bool(clips) and clips['map'] == bm,
            'survival': clips and len(clips.get('survival') or [])})
@@ -273,8 +273,8 @@ def main():
         pg.goto(base, wait_until='networkidle')
         pg.wait_for_selector('.mode-tab', timeout=25000)
         src = pg.evaluate("() => Array.from(document.scripts).map(s => s.getAttribute('src') || '').filter(s => s.indexOf('app.js') === 0)[0]")
-        check('ui: page loads ' + VER + ' · MalPopEN.b2AudioMap 3,500 keys · b2AudioBase english/',
-              src == VER and pg.evaluate("() => Object.keys(MalPopEN.b2AudioMap || {}).length") == 3500
+        check('ui: page loads ' + VER + ' · MalPopEN.b2AudioMap 3,519 keys · b2AudioBase english/',
+              src == VER and pg.evaluate("() => Object.keys(MalPopEN.b2AudioMap || {}).length") == 3519
               and pg.evaluate("() => (MalPopEN.b2AudioBase || '').indexOf('/malpop-audio/english/') > 0", ), src)
 
         js = pg.evaluate("""() => ({
@@ -439,7 +439,7 @@ def main():
     total = len(results)
     os.makedirs(os.path.dirname(a.report), exist_ok=True)
     with open(a.report, 'w', encoding='utf-8') as f:
-        f.write('MalPop English — B2 PRO MP3 QA · 4호기 (+1,000 → 3,500 · english/audio/b2/) · %s\n' % time.strftime('%Y-%m-%d %H:%M:%S'))
+        f.write('MalPop English — B2 PRO MP3 QA · 4호기 (+1,000 → 3,519 · english/audio/b2/) · %s\n' % time.strftime('%Y-%m-%d %H:%M:%S'))
         f.write('B2 network calls made by this QA: 0 Class B (every B2 URL intercepted + aborted)\n\n')
         for n, o, d in results:
             f.write(('PASS ' if o else 'FAIL ') + n + ((' — ' + str(d)) if d != '' else '') + '\n')
