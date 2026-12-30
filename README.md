@@ -5,6 +5,8 @@ Pure HTML / CSS / JS — **zero external requests, zero build step, zero CDN**. 
 
 > Status: **v2.7 (2026-12-30) — 📚 Vocab 6,000 → 7,500 (+1,500 · 15 new categories × 100 · lazy `data-vocab-ext3a/b/c.js`) · 🧳 Travel Survival 1,235 → 2,000 (+765 · 15 new situations × 51 · lazy `data-survival-pack4a/b/c.js`) · 🧩 Core Patterns 3,000 → 3,735 (+735 · 3 levels × 1,245 · lazy `data-patterns-ext2.js`) · 16,000-item global search · smart TTS voice picker · og-card `?v=16000`** — https://en.malpop.com/ · repo https://github.com/yguyakorea-netizen/malpop-english-web (GitHub Pages, `main`, `/` root)
 >
+> **v2.7b (2026-12-30) — 🎙️ core-200 native MP3:** **+200 clips → 355 total** (Survival +100: all 99 remaining SAMPLE phrases + front PRO `sv-airport-07` · Patterns +100: core patterns #5–#21 × 3 levels → 51 patterns / 100 example clips). Same voice **Aoede** · 24 kHz mono 48 kbps · loudnorm −16 LUFS · ASR 200/200 ≥ 0.75 (median 1.000) · `app.js?v=20261230s3`.
+>
 > **v2.6 (2026-12-30) — 🔊 free-sample native MP3:** 155 first-exposure SAMPLE lines (155 files · `audio/sample/*.mp3` · 24 kHz mono 48 kbps · loudnorm −16 LUFS · voice Aoede) play MP3-first with `playbackRate` 1.0x / 0.8x / 0.75x (🔁 3x loop = 1.0 → 0.8 → 1.0) and fall back to Web Speech API when a clip is not in the map.
 
 ## What's inside (v2.7 — 13 tabs · 16,000 search-index items)
@@ -42,7 +44,7 @@ Pure HTML / CSS / JS — **zero external requests, zero build step, zero CDN**. 
 | `index.html` | App shell — 13 tabs, 13 panels, footer, Pro / Global Search / SRS / Vibe Lab sheets, 🎧 mini player bar, toast |
 | `styles.css` | All styling |
 | `app.js` | i18n (10 UI languages, v2.7 keys merged), live count engine, merged data getters (`survival()` incl. Pack 4 · `patternsData()` incl. ext2), lazy chunk loader (`LAZY`/`ensureData`/`ensureAll`: patx · pat2 · biz · hum · lit · con · con2 · sv2 · sv3 · sv4a · sv4b · sv4c · dr · `ensureVocabExt` · `ensureVocabExt2` · `ensureVocabExt3`), **TTS — v2.6 `SAMPLE_AUDIO_MAP` (155 keys → `audio/sample/*.mp3`) · v2.7 smart `voiceFor` / `voiceScore` / `bindVoiceEvents` / `notifyNoVoice`**, Pro gate, SRS, Quiz, Vibe Lab, hands-free, mic search, exports `window.MalPopEN` |
-| **`audio/sample/*.mp3`** | 🔊 **v2.6 free-sample native MP3 — 155 files (155 map keys) · 24 kHz mono 48 kbps · loudnorm −16 LUFS** · voice Aoede (en-US) · playbackRate 1.0x / 0.8x / 0.75x |
+| **`audio/sample/*.mp3`** | 🔊 **v2.7b free-sample native MP3 — 355 files (355 map keys) · 24 kHz mono 48 kbps · loudnorm −16 LUFS** · voice Aoede (en-US) · playbackRate 1.0x / 0.8x / 0.75x · 155 (v2.6) + 200 core-200 (v2.7b: Survival 100 · Patterns 100) |
 | `data-pron.js` | Sounds base 45 items · 11 groups · `mean_ko…mean_pt`, `tip_ko…tip_pt` |
 | `data-pron-ext.js` | Sounds +105 = 150 · lazy (`ensurePronExt`) · 0 dup · 0 empty |
 | `data-vocab.js` + `data-vocab-2…6.js` + `data-vocab-pack2.js` + `data-vocab-ext1k.js` + `data-vocab-ext2k.js` + **`data-vocab-ext3a/b/c.js`** | 4,000 + 1,000 + 1,000 + **1,500 = 7,500** items · **55 categories** (20 × 200 + 35 × 100) · ext3 = 15 new categories × 100 · 75 SAMPLE / 1,425 PRO · `m_ko…m_pt` on all · lazy chunks |
@@ -61,7 +63,8 @@ Pure HTML / CSS / JS — **zero external requests, zero build step, zero CDN**. 
 | `assets/` | 3D US-flag Malpopi logo, mascot, favicons, PWA icons, `og-card.png` (v2.7 · 16,000) |
 | `manifest.json` · `package.json` · `sitemap.xml` | PWA manifest (16,000) · version 2.7.0 · sitemap lastmod 2026-12-30 |
 | `qa/verify_site.py` · `qa/verify_live.py` · `qa/verify_v23.py` · `qa/verify_v24.py` · `qa/verify_v25.py` | Historical QA scripts (earlier releases) |
-| **`qa/verify_v27.py`** | v2.7 QA (local or live) — **16,000** counts (Vocab 7,500 · Survival 2,000 · Patterns 3,735) · 0 dup · 10-language meanings · lazy guards (`data-vocab-ext3*.js`, `data-survival-pack4*.js`, `data-patterns-ext2.js` NOT script-tagged) · **155 MP3 HTTP 200 & click playback** · smart voice (`getVoices()` injection: Natural/Neural picked · no-voice toast once per session) · Pro lock · 10 UI languages · overflow 0 · console 0 → live proof `downloads/malpop-en-16k-live-2026-12-30.png` |
+| **`qa/verify_v27.py`** | v2.7 QA (local or live) — **16,000** counts (Vocab 7,500 · Survival 2,000 · Patterns 3,735) · 0 dup · 10-language meanings · lazy guards (`data-vocab-ext3*.js`, `data-survival-pack4*.js`, `data-patterns-ext2.js` NOT script-tagged) · **355 MP3 HTTP 200 & click playback** · smart voice (`getVoices()` injection: Natural/Neural picked · no-voice toast once per session) · Pro lock · 10 UI languages · overflow 0 · console 0 → live proof `downloads/malpop-en-16k-live-2026-12-30.png` |
+| **`qa/verify_core200.py`** | v2.7b core-200 MP3 QA (local or live) — 355 sample MP3 (map 355 · md5 unique) · all HTTP 200 · Survival `sv-airport-05` 1.0x/0.8x/🔁 3x + pack4 `sv-beach-01` · Patterns `pt-b-05` ex1/ex2 · `pt-t-05` · PRO `pt-b-11` lock→unlock · 16,000 counts · 1280 + 390/360/320 overflow 0 · console 0 → `qa/out/report_core200.txt` |
 
 ## Run
 
@@ -81,5 +84,5 @@ python3 qa/verify_v25.py --target local       # v2.5 historical QA (older counts
 - 🧳 Survival Pack 4 (765, v2.7): 15 new situations × 51 (beach · camp · spa · cinema · post · salon · laundry · sim · delivery · family · pet · school · neighbor · weather · stadium) · 0 duplicates vs the 1,235 existing phrases · 75 SAMPLE / 690 PRO · lazy `data-survival-pack4a/b/c.js`
 - 🧩 Core Patterns ext2 (735, v2.7): beginner 245 · travel 245 · polite 245 (ids `pt-b/t/p-1001…1245`) · 0 formula/example duplicates vs the 3,000 existing patterns · 1,470 new examples · all PRO · lazy `data-patterns-ext2.js`
 - 🔤 Sounds 150 (v2.4): 45 existing + 105 new = 150 · 11 groups · 150 unique ids/heads/say + 300 unique example sentences (0 dup) · meaning + pronunciation tip in all 10 UI languages · lazy `data-pron-ext.js` (+105) · base `data-pron.js` (45)
-- 🔊 Free-sample native MP3 (v2.6 · 2026-12-30): **155 files / 155 map keys** in `audio/sample/` · integrity decode 0 errors · silence/clipping 0 · 24 kHz mono 48 kbps 100% · all 16,000 search-index items unchanged in MP3-first playback (SAMPLE clips play MP3, everything else falls back to Web Speech API)
+- 🔊 Free-sample native MP3 (v2.6 + v2.7b · 2026-12-30): **355 files / 355 map keys** in `audio/sample/` (v2.6 155 + core-200 200: Survival 100 = all remaining SAMPLE + `sv-airport-07` · Patterns 100 = patterns #5–#21 × 3 levels) · integrity decode 0 errors · silence/clipping 0 · 24 kHz mono 48 kbps 100% · ASR 200/200 ≥ 0.75 (median 1.000) · all 16,000 search-index items unchanged in MP3-first playback (SAMPLE clips play MP3, everything else falls back to Web Speech API)
 - 🎙️ v2.7 smart voice: exact locale first, quality boost/penalty, safe `voiceschanged`, one `ttsNoVoice` toast per session (10 languages)

@@ -256,14 +256,14 @@ def main():
             page.keyboard.press('Escape'); page.wait_for_timeout(200)
         page.locator('#vocPills .pill[data-voc-cat="all"]').click(); page.wait_for_timeout(300)
 
-        # ── 🔊 155 MP3 files: HTTP 200 + click playback (MP3-first still intact) ──
+        # ── 🔊 355 MP3 files: HTTP 200 + click playback (MP3-first still intact; 155 + 200 core-200 2026-12-30) ──
         mp3 = page.evaluate('''async () => {
             const map = MalPopEN.sampleAudioMap; const urls = Array.from(new Set(Object.values(map)));
             const out = await Promise.all(urls.map(async u => { try { const r = await fetch(u, { cache: 'no-store' }); const b = await r.blob(); return [u, r.status, b.size]; } catch (e) { return [u, 'ERR', 0]; } }));
             return { keys: Object.keys(map).length, urls: urls.length, bad: out.filter(x => x[1] !== 200).slice(0, 5), badN: out.filter(x => x[1] !== 200).length };
         }''')
-        check('🔊 Existing MP3 155 files: SAMPLE_AUDIO_MAP 155 keys → 155 unique audio/sample/*.mp3 · every file HTTP 200 · 0 bad',
-              mp3['keys'] == 155 and mp3['urls'] == 155 and mp3['badN'] == 0, mp3)
+        check('🔊 MP3 355 files: SAMPLE_AUDIO_MAP 355 keys → 355 unique audio/sample/*.mp3 · every file HTTP 200 · 0 bad',
+              mp3['keys'] == 355 and mp3['urls'] == 355 and mp3['badN'] == 0, mp3)
 
         # TTS stub (records utterances; getVoices fakeable)
         tts_stub = '''() => {
