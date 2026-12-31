@@ -4,7 +4,7 @@
 
 Checks (local server by default · --live runs the same checks against https://en.malpop.com/):
   A. Repo: audio/sample 355 files (sv-* 130 · pt-*-ex* 124 · other 101) · SAMPLE_AUDIO_MAP 355 keys → 355 unique files
-           · legacy 155 entries intact (spot-checked) · index.html app.js?v=20261230s3 · styles.css?v=20261230btn · id="vipPass"
+           · legacy 155 entries intact (spot-checked) · index.html app.js?v=20261230s3 · styles.css?v=20261231ux · id="vipPass"
   B. HTTP: all 355 sample MP3 return 200
   C. UI: Survival sv-airport-05 (new) Listen → sv-airport-05.mp3 · Slow 0.8x · new pack4 situation beach sv-beach-01 → sv-beach-01.mp3
          Patterns pt-b-05 ex1/ex2 → pt-b-05-ex1/2.mp3 · travel pt-t-05 ex1 → pt-t-05-ex1.mp3 · PRO pt-b-07 locked for guest → unlocked with Pro record → pt-b-07-ex1.mp3
@@ -18,7 +18,7 @@ import argparse, functools, http.server, json, os, re, socketserver, sys, thread
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 LIVE = 'https://en.malpop.com/'
-VER = 'app.js?v=20261231b2pro6515'
+VER = 'app.js?v=20261231b2pro7515'
 PRO_KEY = 'malpop_en_pro_v1'
 PRO_VAL = json.dumps({"pro": True, "plan": "vip", "checkedAt": int(time.time() * 1000)})
 
@@ -95,8 +95,8 @@ def main():
                  'Turn left at the corner.': 'audio/sample/pt-t-05-ex1.mp3', 'I was wondering if you could help me.': 'audio/sample/pt-p-05-ex1.mp3'}
     check('repo: new keys mapped (sv-airport-05 · sv-airport-07 · sv-beach-01 · pt-b-05-ex1 · pt-t-05-ex1 · pt-p-05-ex1)',
           all(mp.get(k) == v for k, v in new_probe.items()), {k: mp.get(k) for k in new_probe})
-    check('repo: index.html loads ' + VER + ' · styles.css?v=20261230btn · id="vipPass" · privacy.html kept',
-          ('<script src="%s"></script>' % VER) in idx and 'styles.css?v=20261230btn' in idx and 'id="vipPass"' in idx
+    check('repo: index.html loads ' + VER + ' · styles.css?v=20261231ux · id="vipPass" · privacy.html kept',
+          ('<script src="%s"></script>' % VER) in idx and 'styles.css?v=20261231ux' in idx and 'id="vipPass"' in idx
           and os.path.exists(os.path.join(ROOT, 'privacy.html')), '')
     new_files = ['sv-airport-05', 'sv-beach-01', 'sv-stadium-05', 'pt-b-05-ex1', 'pt-t-21-ex2', 'pt-p-21-ex2', 'pt-b-21-ex2']
     check('repo: new MP3 sizes ≥ 800 B (24 kHz mono 48 kbps)', all(os.path.getsize(os.path.join(ROOT, 'audio/sample', s + '.mp3')) >= 800 for s in new_files), new_files)
