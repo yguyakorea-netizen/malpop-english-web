@@ -9,7 +9,7 @@
    v2.3: 📚 Vocab 4,000 → 5,000 (+1,000 · 10 new categories × 100 · data-vocab-ext1k.js lazy) · 🃏 3D swipe flashcard (3D flip · ←/→ swipe → SRS · shuffle · auto-play · N / M progress · category filter) ·
    v2.5: 📚 Vocab 5,000 → 6,000 (+1,000 · 10 new categories × 100 · data-vocab-ext2k.js lazy) · 🧳 Travel Survival 1,000 → 1,235 (+235 · 5 new situations × 47 · data-survival-pack3.js lazy) · global search (now 16,000 in v2.7) ·
    TTS: v2.7 MP3-first — 355 free-sample clips (audio/sample/*.mp3 · 24 kHz mono 48 kbps · loudnorm −16 LUFS · Aoede) = 155 (v2.6) + 200 core-200 (Survival 100 · Patterns 100) for Sounds/Vocab/Survival/Patterns/Vibe/Rizz/Regional/Textbook/Glue first-exposure cards (playbackRate 1.0x / 0.8x / 0.75x) → Web Speech API fallback (en-US / en-GB / en-AU + 10 UI-locale voices for hands-free meanings).
-   +5,519 clips (2026-12-31 · 1호기 500 + 2호기 1,000 + 3호기 1,000 + 4호기 1,000 + 5호기 1,000 + 6호기 1,000 + 📚 Textbook SAMPLE 19) live on Backblaze B2 → see B2_AUDIO_MAP below (local audio/sample first → B2 stream → TTS).
+   +5,515 clips (2026-12-31 · 1호기 500 + 2호기 1,000 + 3호기 1,000 + 4호기 1,000 + 5호기 1,000 + 6호기 1,000 + 📚 Textbook SAMPLE 19 − 3 duplicate-sentence orphans) live on Backblaze B2 → see B2_AUDIO_MAP below (local audio/sample first → B2 stream → TTS) · 🔧 2026-12-31 중복 관사 오타 50문장 교정 (data-patterns-ext.js · B2 24클립 재합성/키 갱신).
    v2.7: 📚 Vocab 6,000 → 7,500 (+1,500 · 15 new categories × 100 · data-vocab-ext3a/b/c.js lazy · 55 categories · 275 SAMPLE / 7,225 PRO) ·
    🧳 Travel Survival 1,235 → 2,000 (+765 · 15 new situations × 51 · data-survival-pack4a/b/c.js lazy · 31 situations · 129 SAMPLE / 1,871 PRO) ·
    🧩 Core Patterns 3,000 → 3,735 (+735 · data-patterns-ext2.js lazy · beginner/travel/polite 1,245 each) · global search 16,000 items ·
@@ -960,7 +960,7 @@
     "Regarding the contract, we have a question.": "audio/sample/pt-p-21-ex2.mp3"
   };
   var sampleAudio = { el: null, token: 0, playing: null, last: null };
-  /* ═══════════════ ☁️ Backblaze B2 PRO MP3 index (english/audio/b2/<id>.mp3 · 5,519 clips · 2026-12-31 · en-US-JennyNeural · edge-tts)
+  /* ═══════════════ ☁️ Backblaze B2 PRO MP3 index (english/audio/b2/<id>.mp3 · 5,515 clips · 2026-12-31 · en-US-JennyNeural · edge-tts)
      1호기 500: Survival 250 (PRO front of the 9 base situations: sv-airport-08 … sv-hotel-36)
        + Patterns 250 (125 patterns × both examples: beginner pt-b-23 … pt-b-65 · travel pt-t-22 … pt-t-67 · polite pt-p-22 … pt-p-62).
      2호기 1,000: Survival 500 (next PRO cards in list order: sv-hotel-37 … sv-shopping-85 — hotel · restaurant · taxi · cafe ·
@@ -976,13 +976,21 @@
        + Patterns 899 — 449 patterns × both examples (beginner pt-b-322 … pt-b-472 · travel pt-t-340 … pt-t-494 · polite pt-p-313 … pt-p-461)
        + 1 completing example pt-b-549-ex1 (sibling ex2 already mapped to sv-shopping-34).
      6호기 1,000 (Wave 6): Patterns PRO only — 500 patterns × both examples (beginner pt-b-550 … pt-b-716 · travel pt-t-495 … pt-t-665 · polite pt-p-462 … pt-p-627; round-robin · 4 partial travel patterns skipped).
+     🔧 2026-12-31 duplicated-article typo fix (data-patterns-ext.js · 50 sentences: a a→a 28 · the the→the 16 · the a→the 4 · my my→My 2):
+       24 already-mapped clips re-synthesized (en-US-JennyNeural) and overwritten on B2 — 20 keep their id under the corrected key
+       (pt-b-550-ex1/ex2 · pt-t-429-ex1/ex2 · pt-t-432-ex1/ex2 · pt-t-433-ex1/ex2 · pt-t-434-ex2 · pt-t-435-ex1/ex2 ·
+       pt-t-436-ex1/ex2 · pt-t-497-ex1/ex2 · pt-t-498-ex1/ex2 · pt-t-500-ex1/ex2 · pt-t-503-ex2) and 4 corrected sentences were already
+       covered — 3 by a clean B2 clip (Is there a post office near here? → pt-b-154-ex1 · Is there a pharmacy open now? → pt-t-347-ex1 ·
+       Is there a subway station near the hotel? → pt-t-138-ex1) and 1 by a local SAMPLE clip (Is there a bank near here? →
+       audio/sample/pt-t-04-ex1.mp3, local-first) — so those 4 old typo keys and their 4 orphan clips were removed.
+       B2_AUDIO_MAP 5,519 → 5,515 keys (B2 objects 5,515) · QA qa/verify_typo_fix.py.
      Streamed from the public Backblaze B2 bucket `malpop-audio`:
      https://f004.backblazeb2.com/file/malpop-audio/english/audio/b2/<id>.mp3 (CORS + Range enabled · audio/mpeg).
      Textbook SAMPLE 19 (2026-12-31): 📚 교과서 vs 현실 SAMPLE 12장(tb-01…tb-12) 중 미매핑 19문장 — tb-03-textbook … tb-12-real
        (tb-01·tb-02 textbook+real 4개는 repo 로컬 샘플, tb-11 real "How's it going?"은 rg-aus-01-us.mp3 로컬 기존 매핑 → 제외).
        TTS는 "/"를 공백으로 읽음("Totally. / For sure." → "Totally. For sure.") · B2_AUDIO_MAP 키는 원문 그대로 · 저장소 MP3 추가 0.
-     Playback order: repo-local audio/sample/*.mp3 (SAMPLE_AUDIO_MAP · 355 clips) FIRST → B2 stream (this map · 5,519 clips) → smart en-US TTS.
-     Mirror of audio/b2_map.json (5,519 keys). ═══════════════ */
+     Playback order: repo-local audio/sample/*.mp3 (SAMPLE_AUDIO_MAP · 355 clips) FIRST → B2 stream (this map · 5,515 clips) → smart en-US TTS.
+     Mirror of audio/b2_map.json (5,515 keys). ═══════════════ */
   var B2_AUDIO_BASE = 'https://f004.backblazeb2.com/file/malpop-audio/english/';
   var B2_AUDIO_DIR = 'audio/b2/';
   var B2_AUDIO_MAP = {
@@ -5112,8 +5120,8 @@
     "Please allow 30 minutes for delivery.": "pt-p-396-ex2",
     "We always check email after lunch.": "pt-b-407-ex1",
     "We always buy groceries before work.": "pt-b-407-ex2",
-    "The a coffee shop is just around the corner from the café.": "pt-t-429-ex1",
-    "The a bookstore is just around the corner from the park.": "pt-t-429-ex2",
+    "The coffee shop is just around the corner from the café.": "pt-t-429-ex1",
+    "The bookstore is just around the corner from the park.": "pt-t-429-ex2",
     "Please fill out this form in full.": "pt-p-397-ex1",
     "Please fill out the form in full and sign.": "pt-p-397-ex2",
     "We usually take a walk after dinner.": "pt-b-408-ex1",
@@ -5124,38 +5132,35 @@
     "Please sign and date the contract.": "pt-p-398-ex2",
     "We often cook dinner on weekends.": "pt-b-409-ex1",
     "We often do the laundry before bed.": "pt-b-409-ex2",
-    "Is there a a post office near here?": "pt-t-431-ex1",
-    "Is there a a bank near here?": "pt-t-431-ex2",
     "Please return the key to the front desk.": "pt-p-399-ex1",
     "Please return the form to the office.": "pt-p-399-ex2",
     "We sometimes walk the dog after class.": "pt-b-410-ex1",
     "We sometimes study English in the morning.": "pt-b-410-ex2",
-    "Is there a a subway station around here?": "pt-t-432-ex1",
-    "Is there a a supermarket around here?": "pt-t-432-ex2",
+    "Is there a subway station around here?": "pt-t-432-ex1",
+    "Is there a supermarket around here?": "pt-t-432-ex2",
     "I'll get back to you by Monday.": "pt-p-400-ex1",
     "I'll get back to you by tomorrow morning.": "pt-p-400-ex2",
     "We rarely meet friends after lunch.": "pt-b-411-ex1",
     "We rarely clean the house before work.": "pt-b-411-ex2",
-    "Is there a a bakery near the station?": "pt-t-433-ex1",
-    "Is there a a flower shop near the station?": "pt-t-433-ex2",
+    "Is there a bakery near the station?": "pt-t-433-ex1",
+    "Is there a flower shop near the station?": "pt-t-433-ex2",
     "I hope you're having a good music.": "pt-p-401-ex1",
     "I hope you're having a good food.": "pt-p-401-ex2",
     "We never send texts after dinner.": "pt-b-412-ex1",
     "We never pay bills at night.": "pt-b-412-ex2",
-    "Is there a a pharmacy open now?": "pt-t-434-ex1",
-    "Is there a a convenience store open now?": "pt-t-434-ex2",
+    "Is there a convenience store open now?": "pt-t-434-ex2",
     "Thank you for taking the time to send the report.": "pt-p-402-ex1",
     "Thank you for taking the time to review the draft.": "pt-p-402-ex2",
     "They always read books on weekends.": "pt-b-413-ex1",
     "They always listen to music before bed.": "pt-b-413-ex2",
-    "Is there a a coffee shop open on Sunday?": "pt-t-435-ex1",
-    "Is there a a bookstore open on Sunday?": "pt-t-435-ex2",
+    "Is there a coffee shop open on Sunday?": "pt-t-435-ex1",
+    "Is there a bookstore open on Sunday?": "pt-t-435-ex2",
     "Thank you for getting back to me so tired.": "pt-p-403-ex1",
     "Thank you for getting back to me so hungry.": "pt-p-403-ex2",
     "They usually go to bed early after class.": "pt-b-414-ex1",
     "They usually get up early in the morning.": "pt-b-414-ex2",
-    "Is there a a post office close to the hotel?": "pt-t-436-ex1",
-    "Is there a a bank close to the hotel?": "pt-t-436-ex2",
+    "Is there a post office close to the hotel?": "pt-t-436-ex1",
+    "Is there a bank close to the hotel?": "pt-t-436-ex2",
     "I'm getting back to you about the new project.": "pt-p-404-ex1",
     "I'm getting back to you about the budget.": "pt-p-404-ex2",
     "They often have breakfast after lunch.": "pt-b-415-ex1",
@@ -5505,8 +5510,8 @@
     "Could I get a wake-up call at 5:15?": "pt-t-494-ex1",
     "Could I get a wake-up call at 10 a.m.?": "pt-t-494-ex2",
     "Do you have this in large?": "pt-b-549-ex1",
-    "Do you have a a smaller size one?": "pt-b-550-ex1",
-    "Do you have a a bigger size one?": "pt-b-550-ex2",
+    "Do you have a smaller size one?": "pt-b-550-ex1",
+    "Do you have a bigger size one?": "pt-b-550-ex2",
     "Could I get an extra towel for the room?": "pt-t-495-ex1",
     "Could I get an extra pillow for the room?": "pt-t-495-ex2",
     "Please let me know your availability for the invoice.": "pt-p-462-ex1",
@@ -5519,14 +5524,14 @@
     "I'll send a calendar invite for the launch date.": "pt-p-463-ex2",
     "I'm looking for a soft pink notebook.": "pt-b-552-ex1",
     "I'm looking for a mustard yellow watch.": "pt-b-552-ex2",
-    "Could I change to a a double room?": "pt-t-497-ex1",
-    "Could I change to a a quiet room?": "pt-t-497-ex2",
+    "Could I change to a double room?": "pt-t-497-ex1",
+    "Could I change to a quiet room?": "pt-t-497-ex2",
     "Could you send a calendar invite for our chat about the contract terms?": "pt-p-464-ex1",
     "Could you send a calendar invite for our chat about the hiring plan?": "pt-p-464-ex2",
     "Which phone is lighter?": "pt-b-553-ex1",
     "Which bag is heavier?": "pt-b-553-ex2",
-    "Is there a a room with a view available tonight?": "pt-t-498-ex1",
-    "Is there a a non-smoking room available tonight?": "pt-t-498-ex2",
+    "Is there a room with a view available tonight?": "pt-t-498-ex1",
+    "Is there a non-smoking room available tonight?": "pt-t-498-ex2",
     "I've sent the invite for our meeting about the new project.": "pt-p-465-ex1",
     "I've sent the invite for our meeting about the budget.": "pt-p-465-ex2",
     "Whose jacket is this?": "pt-b-554-ex1",
@@ -5537,8 +5542,8 @@
     "Could you resend the presentation to my email? I can't open it.": "pt-p-466-ex2",
     "This is my sister 's bag.": "pt-b-555-ex1",
     "This is my brother 's jacket.": "pt-b-555-ex2",
-    "Is the a double room quiet?": "pt-t-500-ex1",
-    "Is the a quiet room quiet?": "pt-t-500-ex2",
+    "Is the double room quiet?": "pt-t-500-ex1",
+    "Is the quiet room quiet?": "pt-t-500-ex2",
     "Is there a deadline for the schedule that I should know about?": "pt-p-467-ex1",
     "Is there a deadline for the launch date that I should know about?": "pt-p-467-ex2",
     "This chair is for my cousin.": "pt-b-556-ex1",
@@ -5555,8 +5560,7 @@
     "Let's keep emails about the budget short and clear.": "pt-p-469-ex2",
     "Where is my wallet?": "pt-b-558-ex1",
     "Where is my phone?": "pt-b-558-ex2",
-    "Is there a a subway station near the hotel?": "pt-t-503-ex1",
-    "Is there a a supermarket near the hotel?": "pt-t-503-ex2",
+    "Is there a supermarket near the hotel?": "pt-t-503-ex2",
     "Could you confirm the spelling of Mina for the contract?": "pt-p-470-ex1",
     "Could you confirm the spelling of Daniel for the invoice?": "pt-p-470-ex2",
     "I can't find my passport.": "pt-b-559-ex1",
