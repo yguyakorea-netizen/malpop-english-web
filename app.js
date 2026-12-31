@@ -124,6 +124,153 @@
     v = obj[base + '_ko'];
     return v != null ? v : '';
   }
+
+  /* ═══════════════ 2026-12-31 — category banner descriptions · Korean UI (en.malpop.com) ═══════════════ */
+  var CAT_DESC_KO = {
+    "Email and message lines — openers, follow-ups, attachments and sign-offs.": "이메일·메시지 문장 — 첫인사, 후속 연락, 첨부, 마무리 인사.",
+    "Meetings — opening, agreeing, asking for updates and taking the floor.": "회의 — 시작하기, 동의하기, 진행 상황 묻기, 발언권 잡기.",
+    "Scheduling — proposing times, rescheduling and polite refusals.": "일정 조율 — 시간 제안, 일정 변경, 정중한 거절.",
+    "Negotiation and requests — quotes, prices, terms and follow-ups.": "협상과 요청 — 견적, 가격, 조건, 후속 확인.",
+    "Titles and etiquette — greetings, introductions, thanks and sign-offs.": "호칭과 매너 — 인사, 소개, 감사, 마무리 인사.",
+    "Roommates, best friends, neighbors and family — daily banter from the living room.": "룸메이트, 단짝, 이웃, 가족 — 거실에서 오가는 일상 티키타카.",
+    "Cubicles, bosses, meetings and deadlines — the funny side of office life.": "칸막이 사무실, 상사, 회의, 마감 — 직장 생활의 웃긴 면.",
+    "Crushes, first dates, texts, breakups and make-ups.": "첫사랑, 첫 데이트, 문자, 이별과 화해.",
+    "Arguments, comebacks and satisfying clap-backs — standing your ground.": "말다툼, 반격, 통쾌한 한 방 — 물러서지 않는 말.",
+    "Interrogations, alibis, evidence and twist endings from crime stories.": "심문, 알리바이, 증거, 반전 결말 — 범죄물 속 대사.",
+    "One-line reactions, gasps and comebacks — the short lines everyone quotes.": "한 줄 리액션, 탄성, 받아치기 — 다들 인용하는 짧은 대사.",
+    "Polite brush-offs — what sounds like a maybe is usually a no.": "완곡한 거절 — ‘maybe’처럼 들려도 사실은 ‘no’.",
+    "Understatement — British-style “not bad” that actually means a lot more.": "절제된 표현 — 영국식 “not bad”는 사실 훨씬 큰 칭찬.",
+    "Sarcasm and irony — the words say one thing, the tone says the opposite.": "비꼼과 반어 — 말은 이렇게, 말투는 정반대로.",
+    "Friendly teasing — playful lines between friends, not insults.": "친한 사이의 놀림 — 모욕이 아닌 장난스러운 말.",
+    "Everyday idioms — the literal words don’t add up to the real meaning.": "일상 관용표현 — 단어를 그대로 더해도 뜻이 나오지 않는 말.",
+    "Situational subtext — what people actually mean at work, home and online.": "상황별 속뜻 — 직장, 집, 온라인에서 사람들이 진짜로 뜻하는 것.",
+    "Grammar traps — the literal word-for-word sentence that breaks a basic rule.": "문법 함정 — 단어를 그대로 옮기면 기본 규칙이 깨지는 문장.",
+    "Word order — the same words in a different order sound native.": "어순 — 같은 단어도 순서를 바꾸면 원어민처럼.",
+    "Word choice — Konglish or textbook words swapped for what natives really say.": "단어 선택 — 콩글리시·교과서 단어를 원어민이 실제로 쓰는 말로.",
+    "Idiom fixes — literal translations that nobody actually says.": "관용 표현 교정 — 직역이라 아무도 실제로 쓰지 않는 말.",
+    "Politeness — the direct translation that sounds rude, and the natural soft version.": "공손함 — 무례하게 들리는 직역과, 자연스럽게 부드러운 말.",
+    "The 400 building blocks — be, have, want, like and questions.": "400개의 기본 뼈대 — be, have, want, like와 의문문.",
+    "400 patterns for airports, hotels, restaurants, directions and daily plans.": "공항, 호텔, 식당, 길 찾기, 하루 계획을 위한 400개 패턴.",
+    "400 polite, professional and everyday-natural phrases.": "공손하게, 프로답게, 일상답게 — 400개 표현.",
+    "TH vs S, T and D — tongue between the teeth.": "TH vs S·T·D — 혀끝을 이 사이에.",
+    "R and L — curl back vs tongue touch.": "R과 L — 혀를 뒤로 말기 vs 윗잇몸에 닿기.",
+    "V vs B — teeth on lip vs lip pop.": "V vs B — 윗니를 아랫입술에 vs 입술을 터뜨리기.",
+    "F vs P — air flow vs lip puff.": "F vs P — 공기 흐름 vs 입술을 터뜨리기.",
+    "F vs V — teeth on lip with air vs with voice.": "F vs V — 이에 댄 입술로 공기만 vs 목소리까지.",
+    "Every vowel sound — short, long and gliding — plus the vowel pairs learners mix up.": "모든 모음 소리 — 짧게, 길게, 미끄러지듯 — 헷갈리는 모음 짝까지.",
+    "Voiceless vs voiced pairs, consonant clusters, -ed / -s endings and silent letters.": "무성음·유성음 짝, 자음군, -ed/-s 끝소리, 묵음.",
+    "How natives really say it: gonna, wanna, didja, gimme, tryna, wouldja…": "원어민은 정말 이렇게 말해요: gonna, wanna, didja, gimme, tryna, wouldja…",
+    "Link consonant to vowel, glides, h-dropping and the flap — how words flow together.": "자음과 모음을 잇기, 활음, h 탈락, 플랩 — 단어가 흐르는 법.",
+    "Word stress, sentence stress and intonation — which word gets the beat.": "단어 강세, 문장 강세, 억양 — 어느 단어에 박자를 주는지.",
+    "The sounds that change across the Atlantic: R, T, vowels and a few tricky words.": "대서양 건너 바뀌는 소리: R, T, 모음, 몇 가지 까다로운 단어.",
+    "US vs London — slang, phrases and sounds from the capital.": "미국 vs 런던 — 영국 수도에서 쓰는 슬랭, 표현, 소리.",
+    "US vs UK — words and sounds that change across the Atlantic.": "미국 vs 영국 — 대서양 건너 바뀌는 단어와 소리.",
+    "US vs Australia — mate, brekky, arvo and more.": "미국 vs 호주 — mate, brekky, arvo 그리고 더.",
+    "US vs the South — y’all, fixin’ to and Southern warmth.": "미국 vs 남부 — y’all, fixin’ to, 남부 특유의 다정함.",
+    "US vs NYC — stoops, bodegas and subway speed.": "미국 vs 뉴욕 — 스투프, 보데가, 지하철 속도.",
+    "Sweet, playful compliments for someone you like.": "좋아하는 사람에게 건네는 다정하고 장난스러운 칭찬.",
+    "Butterflies and first sparks — sweet, shy hints.": "설렘의 첫 불꽃 — 달콤하고 수줍은 암시.",
+    "Playful, confident lines to make them smile.": "웃게 만드는 장난스럽고 자신 있는 한마디.",
+    "Honest, sincere words to share your feelings.": "마음을 전하는 솔직하고 진심인 말.",
+    "Warm lines for dates, couples and quiet moments together.": "데이트, 연인, 함께하는 조용한 순간을 위한 따뜻한 말.",
+    "Subways, buses, trains and app rides.": "지하철, 버스, 기차, 앱 호출 택시.",
+    "Phone calls, bookings and reservations.": "전화, 예약, 좌석 잡기.",
+    "ATMs, exchange desks, cards and cash.": "ATM, 환전소, 카드, 현금.",
+    "Describe symptoms, ask for medicine and check the dose.": "증상 설명, 약 요청, 복용량 확인.",
+    "Tickets, tours, landmarks and photo spots.": "입장권, 투어, 명소, 포토 스팟.",
+    "Rent a car, find parking and fill up.": "렌터카, 주차 자리, 주유.",
+    "Report a loss, call the police and contact your embassy.": "분실 신고, 경찰 신고, 대사관 연락.",
+    "Beach days — sunbeds, waves, sunscreen and water safety.": "해변 — 선베드, 파도, 선크림, 물놀이 안전.",
+    "Camping and glamping — book a pitch, light a fire and stay safe.": "캠핑·글램핑 — 사이트 예약, 불 피우기, 안전.",
+    "Massage, sauna and spa bookings — ask for what you want.": "마사지·사우나·스파 예약 — 원하는 것 말하기.",
+    "Movie tickets, showtimes, seats and snacks.": "영화 표, 상영 시간, 좌석, 간식.",
+    "Post office, stamps, parcels and customs.": "우체국, 우표, 소포, 세관.",
+    "Hair salon and barbershop — explain the cut you want.": "미용실·이발소 — 원하는 스타일 설명하기.",
+    "Coin laundry, dry cleaning and stains.": "코인세탁, 드라이클리닝, 얼룩.",
+    "SIM cards, data plans, Wi-Fi and topping up.": "유심, 데이터 요금제, 와이파이, 충전.",
+    "Food delivery, pickup orders and delivery apps.": "음식 배달, 픽업 주문, 배달 앱.",
+    "Travel with kids — strollers, kid menus and family tickets.": "아이와 여행 — 유모차, 키즈 메뉴, 가족권.",
+    "Traveling with a pet — pet-friendly stays and rules.": "반려동물과 여행 — 동반 숙소와 규칙.",
+    "Language school — enrollment, classes and level tests.": "어학원 — 등록, 수업, 레벨 테스트.",
+    "Neighborly small talk and street life.": "이웃과의 스몰토크, 거리 풍경.",
+    "Weather warnings and nature — heat, storms and closures.": "기상 경보와 자연 — 폭염, 폭풍, 휴장.",
+    "Stadium and sports events — tickets, seats and fan gear.": "경기장·스포츠 — 티켓, 좌석, 응원 굿즈.",
+    "Check-in, security, gates and baggage.": "체크인, 보안검색, 탑승구, 수하물.",
+    "What border officers ask — and how to answer.": "입국심사관이 묻는 것 — 그리고 답하는 법.",
+    "Check-in, room problems and check-out.": "체크인, 객실 문제, 체크아웃.",
+    "Ordering, allergies, splitting the bill.": "주문, 알레르기, 더치페이.",
+    "Fares, stops and getting to your address.": "요금, 하차 지점, 목적지까지 가는 법.",
+    "Coffee orders, milk swaps and Wi-Fi.": "커피 주문, 우유 변경, 와이파이.",
+    "Prices, sizes, receipts and refunds.": "가격, 사이즈, 영수증, 환불.",
+    "Symptoms, allergies and the pharmacy.": "증상, 알레르기, 약국.",
+    "Police, ambulance, theft and getting help fast.": "경찰, 구급차, 도난, 빠르게 도움 받기.",
+    "Zip codes, leases, bills, insurance and repairs — the paperwork that runs everyday life in the US.": "우편번호, 임대 계약, 청구서, 보험, 수리 — 미국 일상을 굴러가게 하는 서류.",
+    "Check-in counters, luggage, tours and transit — practical words for a smooth trip abroad.": "체크인 카운터, 수하물, 투어, 대중교통 — 해외여행을 매끄럽게 하는 실전 단어.",
+    "Circle back, loop in, deep dive — the phrases that drive real meetings, emails and deals.": "Circle back, loop in, deep dive — 실제 회의·이메일·계약을 이끄는 표현.",
+    "You gotta be kidding, fair enough, my treat — the lines you hear in every episode.": "You gotta be kidding, fair enough, my treat — 매 회차 듣는 대사.",
+    "Lowkey, no cap, it's giving — the slang and internet words everyone uses right now.": "Lowkey, no cap, it's giving — 지금 다들 쓰는 슬랭과 인터넷 용어.",
+    "Deploy, pull request, prompt engineering — the words of modern software and AI teams.": "Deploy, pull request, prompt engineering — 현대 소프트웨어·AI 팀의 말.",
+    "Headlines, elections, tariffs and climate — the words that explain the news.": "헤드라인, 선거, 관세, 기후 — 뉴스를 설명하는 말.",
+    "Syllabus, midterm, thesis defense — school words from the first lecture to graduation.": "Syllabus, midterm, thesis defense — 첫 강의부터 졸업까지 학교에서 쓰는 말.",
+    "Squat, plank, protein shake — gym moves, training plans and healthy habits.": "스쿼트, 플랭크, 프로틴 셰이크 — 헬스 동작, 훈련 계획, 건강한 습관.",
+    "On hold, book a table, confirm my booking — real phrases for phone calls and reservations.": "On hold, book a table, confirm my booking — 전화와 예약에 쓰는 실전 표현.",
+    "Simmer, saute, whisk — cooking verbs and the kitchen tools you actually touch.": "Simmer, saute, whisk — 요리 동사와 손이 실제로 닿는 주방 도구.",
+    "Weather forecast, humid, drizzle — talk about the weather like a local.": "일기예보, 습하다, 이슬비 — 현지인처럼 날씨 이야기하기.",
+    "Leash, kibble, vet — everything you say about a dog, a cat or a goldfish.": "목줄, 사료, 동물병원 — 개, 고양이, 금붕어에 대해 하는 모든 말.",
+    "Windshield, rearview mirror, tow truck — words for the road.": "앞유리, 백미러, 견인차 — 도로에서 쓰는 단어.",
+    "Chorus, encore, setlist — from the first chord to the last bow.": "후렴, 앵콜, 셋리스트 — 첫 코드부터 마지막 인사까지.",
+    "Trail, canyon, wildlife — words for the great outdoors.": "오솔길, 협곡, 야생동물 — 대자연에서 쓰는 단어.",
+    "Referee, penalty, championship — cheer, play and talk sports.": "심판, 페널티, 챔피언십 — 응원하고 즐기고 이야기하는 스포츠.",
+    "Experiment, molecule, orbit — simple science words for big ideas.": "실험, 분자, 궤도 — 큰 생각을 담는 쉬운 과학 단어.",
+    "Seed, sprout, compost — grow plants and keep them alive.": "씨앗, 새싹, 퇴비 — 식물을 키우고 살려두는 말.",
+    "Diaper, pacifier, lullaby — everyday words for new parents.": "기저귀, 쪽쪽이, 자장가 — 초보 부모의 일상 단어.",
+    "Bank accounts, cards, bills and saving — the words you need to handle money abroad.": "계좌, 카드, 청구서, 저축 — 해외에서 돈을 다룰 때 필요한 단어.",
+    "Rent, lease, deposit and moving — find a place to live and talk to your landlord.": "집세, 임대차, 보증금, 이사 — 집을 구하고 집주인과 이야기하기.",
+    "Contracts, rights, claims and courts — plain legal words you hear in real life.": "계약, 권리, 청구, 법원 — 실생활에서 듣는 쉬운 법률 용어.",
+    "Aisles, carts, produce and checkout — shop for food like a local.": "진열대, 카트, 신선식품, 계산대 — 현지인처럼 장 보기.",
+    "Subject lines, replies, attachments and CC — write emails people answer.": "제목, 답장, 첨부, 참조 — 답장이 오는 이메일 쓰기.",
+    "Memory, focus, stress and habits — talk about how your mind works.": "기억, 집중, 스트레스, 습관 — 내 머릿속이 돌아가는 방식 이야기.",
+    "Paint, sketch, gallery and craft — words for making and seeing art.": "그리기, 스케치, 갤러리, 공예 — 만들고 보고 즐기는 미술의 말.",
+    "Recycle, pollution, climate and energy — talk about the planet.": "재활용, 오염, 기후, 에너지 — 지구 이야기하기.",
+    "Résumé, interview, salary and promotion — words for growing your career.": "이력서, 면접, 연봉, 승진 — 커리어를 키우는 단어.",
+    "Invites, gifts, cake and cheers — celebrate birthdays and holidays.": "초대, 선물, 케이크, 건배 — 생일과 명절 축하하기.",
+    "Hammer, drill, screwdriver and repair — fix things around the house.": "망치, 드릴, 드라이버, 수리 — 집 안 곳곳 고치기.",
+    "Package, courier, tracking and delivery — send and receive mail.": "소포, 택배, 송장 추적, 배송 — 보내고 받는 우편.",
+    "Collecting, puzzles, clubs and crafts — talk about what you do for fun.": "수집, 퍼즐, 동호회, 공예 — 재미로 하는 일 이야기.",
+    "Museums, festivals, traditions and folklore — words for culture and heritage.": "박물관, 축제, 전통, 민속 — 문화와 유산의 단어.",
+    "Fire, flood, quake and first aid — safety words for emergencies.": "화재, 홍수, 지진, 응급처치 — 비상 상황의 안전 단어.",
+    "Say hello, thanks and sorry like a local.": "현지인처럼 인사하고, 고맙고, 미안하다고 말하기.",
+    "Time, days, numbers and routines.": "시간, 요일, 숫자, 하루 일과.",
+    "What you order, eat, drink and cook.": "주문하고 먹고 마시고 요리하는 것.",
+    "Airports, hotels, trains and streets.": "공항, 호텔, 기차, 거리.",
+    "Meetings, email and the office.": "회의, 이메일, 사무실.",
+    "Phones, apps and the internet.": "휴대폰, 앱, 인터넷.",
+    "How you feel and who you are.": "기분과 나라는 사람.",
+    "Rooms, furniture and daily chores.": "방, 가구, 매일의 집안일.",
+    "Body parts, symptoms and the pharmacy.": "신체 부위, 증상, 약국.",
+    "Action verbs for everyday life.": "일상의 동작 동사.",
+    "Shops, prices, clothes and accessories.": "가게, 가격, 옷, 액세서리.",
+    "Dating, couples, weddings and family.": "연애, 연인, 결혼, 가족.",
+    "Describe size, quality, feeling and how you do things.": "크기, 품질, 느낌, 하는 방식을 나타내기.",
+    "Everyday verb + particle combinations like get up and look for.": "get up, look for처럼 매일 쓰는 동사 + 전치사 조합.",
+    "Common English idioms — what they mean and when to use them.": "흔한 영어 관용표현 — 무슨 뜻이고 언제 쓰는지.",
+    "Everyday errands, home life, holidays and cultural traditions.": "심부름, 집안일, 명절, 문화 전통.",
+    "Business words for meetings, deals and the office.": "회의, 계약, 사무실을 위한 비즈니스 단어.",
+    "Social media, creators, devices and online safety.": "소셜 미디어, 크리에이터, 기기, 온라인 안전.",
+    "Skincare, makeup, hair, nails and fashion.": "스킨케어, 메이크업, 헤어, 네일, 패션.",
+    "Doctors, hospital visits, medicine and insurance.": "의사, 병원 방문, 약, 보험.",
+    "Sentence glue — words that join two ideas, like though, however and therefore.": "문장을 잇는 풀 — though, however, therefore처럼 두 생각을 연결하는 말.",
+    "Little words that change how strong or how sure a sentence feels — actually, definitely, probably.": "문장의 강도와 확신을 바꾸는 작은 말 — actually, definitely, probably.",
+    "Soft words that make a sentence less direct — kind of, maybe, I guess.": "문장을 부드럽게 덜 직접적으로 만드는 말 — kind of, maybe, I guess.",
+    "Conversation filler that buys time or keeps the talk flowing — well, anyway, you know.": "시간을 벌거나 대화를 이어 주는 추임새 — well, anyway, you know.",
+    "Two- or three-word glue for longer sentences — by the way, in other words, at least.": "긴 문장을 이어 주는 두세 단어 — by the way, in other words, at least."
+  };
+  function catDesc(c, field) {
+    if (!c) return '';
+    var en = c[field || 'desc_en'] || '';
+    if (state.lang === 'ko' && en && CAT_DESC_KO[en]) return CAT_DESC_KO[en];
+    return en;
+  }
   function pick(localized) { return localized && localized[state.lang] != null ? localized[state.lang] : (localized ? localized.ko : ''); }
 
   /* ═══════════════ Data access ═══════════════ */
@@ -7931,7 +8078,7 @@
     el.hidden = false;
     el.className = 'cat-banner';
     el.innerHTML = '<span class="cat-ico tint-' + esc(c.tint || 'sand') + '">' + esc(c.icon) + '</span>' +
-      '<div class="cat-txt"><b>' + esc(pickL(c, 'name')) + '</b><small>' + esc(c.desc_en || '') + '</small></div>' +
+      '<div class="cat-txt"><b>' + esc(pickL(c, 'name')) + '</b><small>' + esc(catDesc(c)) + '</small></div>' +
       '<span class="cat-free">' + rows.length + ' · ' + s + ' ' + esc(t('sample')) + '</span>';
   }
   function survCard(it) {
@@ -8027,7 +8174,7 @@
     if (!r) { el.hidden = true; return; }
     var n = regionalData().items.filter(function (it) { return it.region === r.id; }).length;
     el.hidden = false; el.className = 'cat-banner';
-    el.innerHTML = '<span class="cat-ico tint-' + esc(r.tint || 'coral') + '">' + esc(r.flag) + '</span><div class="cat-txt"><b>' + esc(pickL(r, 'name')) + '</b><small>' + esc(r.desc_en || '') + '</small></div><span class="cat-free">' + n + '</span>';
+    el.innerHTML = '<span class="cat-ico tint-' + esc(r.tint || 'coral') + '">' + esc(r.flag) + '</span><div class="cat-txt"><b>' + esc(pickL(r, 'name')) + '</b><small>' + esc(catDesc(r)) + '</small></div><span class="cat-free">' + n + '</span>';
   }
   function dialCard(it) {
     var locked = it.tier === 'pro' && !isPro();
@@ -8169,7 +8316,7 @@
     var s = rows.filter(function (it) { return it.tier === 'sample'; }).length;
     el.hidden = false; el.className = 'cat-banner';
     el.innerHTML = '<span class="cat-ico tint-' + esc(lv.tint || 'sand') + '">' + esc(lv.icon) + '</span>' +
-      '<div class="cat-txt"><b>' + esc(pickL(lv, 'name')) + '</b><small>' + esc(lv.desc_en || '') + '</small></div>' +
+      '<div class="cat-txt"><b>' + esc(pickL(lv, 'name')) + '</b><small>' + esc(catDesc(lv)) + '</small></div>' +
       '<span class="cat-free">' + rows.length + ' · ' + s + ' ' + esc(t('sample')) + '</span>';
   }
   function patExHtml(ex, idx, pid) {
@@ -8265,7 +8412,7 @@
     if (!c) { el.hidden = true; return; }
     var n = businessData().items.filter(function (it) { return it.cat === c.id; }).length;
     el.hidden = false; el.className = 'cat-banner';
-    el.innerHTML = '<span class="cat-ico tint-' + esc(c.tint || 'sky') + '">' + esc(c.icon) + '</span><div class="cat-txt"><b>' + esc(pickL(c, 'name')) + '</b><small>' + esc(c.desc_en || '') + '</small></div><span class="cat-free">' + n + '</span>';
+    el.innerHTML = '<span class="cat-ico tint-' + esc(c.tint || 'sky') + '">' + esc(c.icon) + '</span><div class="cat-txt"><b>' + esc(pickL(c, 'name')) + '</b><small>' + esc(catDesc(c)) + '</small></div><span class="cat-free">' + n + '</span>';
   }
   function bizCard(it) {
     var locked = it.tier === 'pro' && !isPro();
@@ -8325,7 +8472,7 @@
     if (!c) { el.hidden = true; return; }
     var n = humorData().items.filter(function (it) { return it.cat === c.id; }).length;
     el.hidden = false; el.className = 'cat-banner';
-    el.innerHTML = '<span class="cat-ico tint-' + esc(c.tint || 'violet') + '">' + esc(c.icon) + '</span><div class="cat-txt"><b>' + esc(pickL(c, 'name')) + '</b><small>' + esc(c.desc_en || '') + '</small></div><span class="cat-free">' + n + '</span>';
+    el.innerHTML = '<span class="cat-ico tint-' + esc(c.tint || 'violet') + '">' + esc(c.icon) + '</span><div class="cat-txt"><b>' + esc(pickL(c, 'name')) + '</b><small>' + esc(catDesc(c)) + '</small></div><span class="cat-free">' + n + '</span>';
   }
   function humCard(it) {
     var locked = it.tier === 'pro' && !isPro();
@@ -8392,7 +8539,7 @@
     if (!c) { el.hidden = true; return; }
     var n = literalData().items.filter(function (it) { return it.cat === c.id; }).length;
     el.hidden = false; el.className = 'cat-banner';
-    el.innerHTML = '<span class="cat-ico tint-' + esc(c.tint || 'sky') + '">' + esc(c.icon) + '</span><div class="cat-txt"><b>' + esc(pickL(c, 'name')) + '</b><small>' + esc(c.desc_en || '') + '</small></div><span class="cat-free">' + n + '</span>';
+    el.innerHTML = '<span class="cat-ico tint-' + esc(c.tint || 'sky') + '">' + esc(c.icon) + '</span><div class="cat-txt"><b>' + esc(pickL(c, 'name')) + '</b><small>' + esc(catDesc(c)) + '</small></div><span class="cat-free">' + n + '</span>';
   }
   function litCard(it) {
     var locked = it.tier === 'pro' && !isPro();
@@ -8450,7 +8597,7 @@
     el.hidden = false;
     var html = '<div class="conn-guide-head"><b>' + esc(t('connGuideTitle')) + '</b><small>' + esc(t('connGuideBody')) + '</small></div><ul class="conn-guide-list">';
     cats.forEach(function (c) {
-      html += '<li><span class="conn-guide-ico">' + esc(c.icon) + '</span><span class="conn-guide-txt"><b>' + esc(pickL(c, 'name')) + '</b><small class="notranslate" lang="en" translate="no">' + esc(c.guide_en || '') + '</small></span></li>';
+      html += '<li><span class="conn-guide-ico">' + esc(c.icon) + '</span><span class="conn-guide-txt"><b>' + esc(pickL(c, 'name')) + '</b><small class="notranslate" lang="' + (state.lang === 'ko' ? 'ko' : 'en') + '" translate="no">' + esc(catDesc(c, 'guide_en')) + '</small></span></li>';
     });
     el.innerHTML = html + '</ul>';
   }
@@ -8465,7 +8612,7 @@
     if (!c) { el.hidden = true; return; }
     var n = connectorsData().items.filter(function (it) { return it.cat === c.id; }).length;
     el.hidden = false; el.className = 'cat-banner';
-    el.innerHTML = '<span class="cat-ico tint-' + esc(c.tint || 'coral') + '">' + esc(c.icon) + '</span><div class="cat-txt"><b>' + esc(pickL(c, 'name')) + '</b><small class="notranslate" lang="en" translate="no">' + esc(c.guide_en || '') + '</small></div><span class="cat-free">' + n + '</span>';
+    el.innerHTML = '<span class="cat-ico tint-' + esc(c.tint || 'coral') + '">' + esc(c.icon) + '</span><div class="cat-txt"><b>' + esc(pickL(c, 'name')) + '</b><small class="notranslate" lang="' + (state.lang === 'ko' ? 'ko' : 'en') + '" translate="no">' + esc(catDesc(c, 'guide_en')) + '</small></div><span class="cat-free">' + n + '</span>';
   }
   function connCard(it) {
     var locked = it.tier === 'pro' && !isPro();
@@ -8532,7 +8679,7 @@
     if (!c) { el.hidden = true; return; }
     var n = dramaData().items.filter(function (it) { return it.cat === c.id; }).length;
     el.hidden = false; el.className = 'cat-banner';
-    el.innerHTML = '<span class="cat-ico tint-' + esc(c.tint || 'coral') + '">' + esc(c.icon) + '</span><div class="cat-txt"><b>' + esc(pickL(c, 'name')) + '</b><small class="notranslate" lang="en" translate="no">' + esc(c.desc_en || '') + '</small></div><span class="cat-free">' + n + '</span>';
+    el.innerHTML = '<span class="cat-ico tint-' + esc(c.tint || 'coral') + '">' + esc(c.icon) + '</span><div class="cat-txt"><b>' + esc(pickL(c, 'name')) + '</b><small class="notranslate" lang="' + (state.lang === 'ko' ? 'ko' : 'en') + '" translate="no">' + esc(catDesc(c)) + '</small></div><span class="cat-free">' + n + '</span>';
   }
   function drCard(it) {
     var locked = it.tier === 'pro' && !isPro();
@@ -8639,7 +8786,7 @@
     var rows = vocabData().items.filter(function (it) { return it.cat === c.id; });
     var s = rows.filter(function (it) { return it.tier === 'sample'; }).length;
     el.hidden = false; el.className = 'cat-banner';
-    el.innerHTML = '<span class="cat-ico tint-' + esc(c.tint || 'sand') + '">' + esc(c.icon) + '</span><div class="cat-txt"><b>' + esc(pickL(c, 'name')) + '</b><small>' + esc(c.desc_en || '') + '</small></div><span class="cat-free">' + rows.length + ' · ' + s + ' ' + esc(t('sample')) + '</span>';
+    el.innerHTML = '<span class="cat-ico tint-' + esc(c.tint || 'sand') + '">' + esc(c.icon) + '</span><div class="cat-txt"><b>' + esc(pickL(c, 'name')) + '</b><small>' + esc(catDesc(c)) + '</small></div><span class="cat-free">' + rows.length + ' · ' + s + ' ' + esc(t('sample')) + '</span>';
   }
   function vocCard(it) {
     var locked = it.tier === 'pro' && !isPro();
@@ -9188,7 +9335,7 @@
     var rows = rizzData().items.filter(function (it) { return it.group === g.id; });
     var s = rows.filter(function (it) { return it.tier === 'sample'; }).length;
     el.hidden = false; el.className = 'cat-banner';
-    el.innerHTML = '<span class="cat-ico tint-' + esc(g.tint || 'pink') + '">' + esc(g.icon) + '</span><div class="cat-txt"><b>' + esc(pickL(g, 'name')) + '</b><small>' + esc(g.desc_en || '') + '</small></div><span class="cat-free">' + rows.length + ' · ' + s + ' ' + esc(t('sample')) + '</span>';
+    el.innerHTML = '<span class="cat-ico tint-' + esc(g.tint || 'pink') + '">' + esc(g.icon) + '</span><div class="cat-txt"><b>' + esc(pickL(g, 'name')) + '</b><small>' + esc(catDesc(g)) + '</small></div><span class="cat-free">' + rows.length + ' · ' + s + ' ' + esc(t('sample')) + '</span>';
   }
   function rizzCard(it) {
     var locked = it.tier === 'pro' && !isPro();
