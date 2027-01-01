@@ -21347,15 +21347,15 @@
      WHY headline → tap ✈️ / 💕 / 💼 → one real line plays from an existing native MP3
      (repo-local audio/sample + Backblaze B2 · no new audio is generated). */
   var WHY_SCENES = {
-    travel: { text: "Where is the check-in counter?", meaning: {
+    travel: { text: "Where is the check-in counter?", roman: "wair iz thuh CHEK-in KOWN-ter?", phon: { ko: "웨어 이즈 더 체크인 카운터?", ja: "ウェア イズ ザ チェックイン カウンター？" }, meaning: {
       ko: "체크인 카운터가 어디예요?", ja: "チェックインカウンターはどこですか？", zh: "值机柜台在哪里？",
       es: "¿Dónde está el mostrador de facturación?", vi: "Quầy làm thủ tục ở đâu?", th: "เคาน์เตอร์เช็กอินอยู่ที่ไหน",
       fr: "Où se trouve le comptoir d'enregistrement ?", de: "Wo ist der Check-in-Schalter?", id: "Di mana konter check-in?", pt: "Onde fica o balcão de check-in?" } },
-    love: { text: "Your smile totally made my day.", meaning: {
+    love: { text: "Your smile totally made my day.", roman: "yor smail TOH-tul-ee mayd my day.", phon: { ko: "유어 스마일 토털리 메이드 마이 데이.", ja: "ユア スマイル トータリー メイド マイ デイ。" }, meaning: {
       ko: "네 미소 덕분에 오늘 하루가 다 좋아졌어.", ja: "あなたの笑顔で今日一日が最高になった。", zh: "你的笑容让今天变得特别美好。",
       es: "Tu sonrisa me alegró el día entero.", vi: "Nụ cười của bạn làm cả ngày của tôi tươi sáng hẳn.", th: "รอยยิ้มของคุณทำให้วันนี้ดีขึ้นทั้งวัน",
       fr: "Ton sourire a illuminé toute ma journée.", de: "Dein Lächeln hat meinen Tag gerettet.", id: "Senyummu benar-benar membuat hariku indah.", pt: "Seu sorriso alegrou o meu dia inteiro." } },
-    work: { text: "Can everyone see my screen?", meaning: {
+    work: { text: "Can everyone see my screen?", roman: "kan EV-ree-wun see my skreen?", phon: { ko: "캔 에브리원 시 마이 스크린?", ja: "キャン エブリワン シー マイ スクリーン？" }, meaning: {
       ko: "다들 제 화면 보이시나요?", ja: "みなさん、私の画面は見えていますか？", zh: "大家能看到我的屏幕吗？",
       es: "¿Todos pueden ver mi pantalla?", vi: "Mọi người có thấy màn hình của tôi không?", th: "ทุกคนเห็นหน้าจอของฉันไหม",
       fr: "Est-ce que tout le monde voit mon écran ?", de: "Können alle meinen Bildschirm sehen?", id: "Semua orang bisa melihat layar saya?", pt: "Todos conseguem ver a minha tela?" } }
@@ -21372,6 +21372,28 @@
     if (!src) { try { src = b2AudioFor(text); } catch (e) {} }
     return src;
   }
+  /* 🈯 WHY pronunciation line — follows the UI language's own script:
+     ko UI → natural Hangul pronunciation · ja UI → natural Katakana pronunciation
+     · every other UI → the existing Easy Phonetic line. */
+  function whyPhonFor(sc) {
+    if (!sc) return '';
+    if (state.lang === 'ko') return (sc.phon && sc.phon.ko) || sc.roman || '';
+    if (state.lang === 'ja') return (sc.phon && sc.phon.ja) || sc.roman || '';
+    return sc.roman || '';
+  }
+  function whyPhonLang(sc) {
+    if (state.lang === 'ko' && sc && sc.phon && sc.phon.ko) return 'ko';
+    if (state.lang === 'ja' && sc && sc.phon && sc.phon.ja) return 'ja';
+    return 'en-Latn';
+  }
+  function whyPaintPhon(sc) {
+    var rom = $('#whyRoman');
+    if (!rom) return;
+    var txt = whyPhonFor(sc);
+    rom.textContent = txt;
+    rom.lang = whyPhonLang(sc);
+    rom.hidden = !txt;
+  }
   function whySyncLang() {
     var p1 = $('#whyPlay1x'), p08 = $('#whyPlaySlow');
     if (p1) p1.setAttribute('aria-label', t('whyPlayAria'));
@@ -21380,6 +21402,7 @@
     var sc = WHY_SCENES[whySceneId];
     var mean = $('#whyMeaning');
     if (sc && mean) mean.textContent = sc.meaning[state.lang] || sc.meaning.ko || '';
+    whyPaintPhon(sc);
   }
   function whyPaint() {
     var a = whyAudioEl();
@@ -21408,6 +21431,7 @@
     whyErred = false;
     var card = $('#whyCard'), say = $('#whySay'), mean = $('#whyMeaning');
     if (say) say.textContent = sc.text;
+    whyPaintPhon(sc);
     if (mean) mean.textContent = sc.meaning[state.lang] || sc.meaning.ko || '';
     if (card) card.hidden = false;
     $$('.why-chip').forEach(function (b) {
@@ -21544,6 +21568,7 @@
     b2AudioBase: B2_AUDIO_BASE,
     b2AudioDir: B2_AUDIO_DIR,
     whySelect: whySelect,
+    whyPhonFor: whyPhonFor,
     whyPlay: whyPlay,
     whyStop: whyStop,
     whyState: function () { var a = whyAudioEl(); return { scene: whySceneId, playing: !!(a && !a.paused && whyPlayingBtn), rate: a ? a.playbackRate : null, src: a ? a.currentSrc || a.src : '' }; },
