@@ -59,6 +59,24 @@
     Object.keys(I18N_V27[l]).forEach(function (k) { I18N[l][k] = I18N_V27[l][k]; });
   });
 
+  /* ✨ WHY hero i18n — 3-second scene chips + trust line (10 learner UI languages) */
+  var I18N_WHY = {
+    ko: { heroTitle: '일할 때는 또렷하게, 친구와는 다정하게,<br>진짜 영어로.', heroTrust: '16,870개 항목 · 원어민 AI MP3 · by ONVIA', whyChipTravel: '여행', whyChipLove: '연애·일상', whyChipWork: '직장·기회', whySceneAria: '장면 고르기', whyPlayAria: '1.0배속으로 듣기', whySlowAria: '0.8배속으로 천천히 듣기', whyError: '소리를 불러오지 못했어요 — 연결을 확인해 주세요.' },
+    ja: { heroTitle: '仕事ではシャープに、友達にはあたたかく、<br>本物の英語で。', heroTrust: '16,870 フレーズ · ネイティブ AI MP3 · by ONVIA', whyChipTravel: '旅行', whyChipLove: '恋愛・日常', whyChipWork: '仕事・チャンス', whySceneAria: '場面を選ぶ', whyPlayAria: '1.0倍で再生', whySlowAria: '0.8倍でゆっくり再生', whyError: '音声を読み込めませんでした — 接続を確認してください。' },
+    zh: { heroTitle: '工作时利落，与朋友温暖，<br>说出真正的英语。', heroTrust: '16,870 句 · 母语级 AI MP3 · by ONVIA', whyChipTravel: '旅行', whyChipLove: '恋爱·日常', whyChipWork: '职场·机会', whySceneAria: '选择一个场景', whyPlayAria: '以 1.0 倍播放', whySlowAria: '以 0.8 倍慢速播放', whyError: '无法加载音频 — 请检查网络连接。' },
+    es: { heroTitle: 'Preciso en el trabajo, cálido con amigos<br>y auténtico en inglés.', heroTrust: '16.870 elementos · MP3 de IA nativa · by ONVIA', whyChipTravel: 'Viaje', whyChipLove: 'Amor y día a día', whyChipWork: 'Trabajo y oportunidad', whySceneAria: 'Elige una escena', whyPlayAria: 'Reproducir a 1.0x', whySlowAria: 'Reproducir despacio a 0.8x', whyError: 'No se pudo cargar el sonido — revisa tu conexión.' },
+    vi: { heroTitle: 'Sắc sảo khi đi làm, ấm áp bên bạn bè,<br>và thật sự bằng tiếng Anh.', heroTrust: '16.870 câu · MP3 AI giọng bản xứ · by ONVIA', whyChipTravel: 'Du lịch', whyChipLove: 'Tình yêu & đời thường', whyChipWork: 'Công việc & cơ hội', whySceneAria: 'Chọn một cảnh', whyPlayAria: 'Phát 1.0x', whySlowAria: 'Phát chậm 0.8x', whyError: 'Không tải được âm thanh — hãy kiểm tra kết nối.' },
+    th: { heroTitle: 'เป๊ะเรื่องงาน อบอุ่นกับเพื่อน<br>และเป็นภาษาอังกฤษจริง ๆ', heroTrust: '16,870 รายการ · MP3 AI เสียงเจ้าของภาษา · by ONVIA', whyChipTravel: 'ท่องเที่ยว', whyChipLove: 'ความรัก & ชีวิตประจำวัน', whyChipWork: 'งาน & โอกาส', whySceneAria: 'เลือกฉาก', whyPlayAria: 'เล่นที่ 1.0x', whySlowAria: 'เล่นช้า ๆ ที่ 0.8x', whyError: 'โหลดเสียงไม่สำเร็จ — โปรดตรวจสอบการเชื่อมต่อ' },
+    fr: { heroTitle: 'Précis au travail, chaleureux entre amis,<br>et vrai en anglais.', heroTrust: '16 870 éléments · MP3 IA voix natives · by ONVIA', whyChipTravel: 'Voyage', whyChipLove: 'Amour & quotidien', whyChipWork: 'Travail & opportunité', whySceneAria: 'Choisissez une scène', whyPlayAria: 'Lire à 1.0x', whySlowAria: 'Lire lentement à 0.8x', whyError: 'Impossible de charger le son — vérifiez votre connexion.' },
+    de: { heroTitle: 'Präzise im Job, herzlich unter Freunden<br>und echt auf Englisch.', heroTrust: '16.870 Einträge · KI-MP3 in Muttersprachler-Qualität · by ONVIA', whyChipTravel: 'Reise', whyChipLove: 'Liebe & Alltag', whyChipWork: 'Beruf & Chance', whySceneAria: 'Szene wählen', whyPlayAria: 'Mit 1.0x abspielen', whySlowAria: 'Langsam mit 0.8x abspielen', whyError: 'Sound konnte nicht geladen werden — prüfe deine Verbindung.' },
+    id: { heroTitle: 'Tajam saat kerja, hangat bersama teman,<br>dan asli dalam bahasa Inggris.', heroTrust: '16.870 frasa · MP3 AI penutur asli · by ONVIA', whyChipTravel: 'Jalan-jalan', whyChipLove: 'Cinta & sehari-hari', whyChipWork: 'Kerja & peluang', whySceneAria: 'Pilih adegan', whyPlayAria: 'Putar 1.0x', whySlowAria: 'Putar pelan 0.8x', whyError: 'Tidak dapat memuat suara — periksa koneksi Anda.' },
+    pt: { heroTitle: 'Preciso no trabalho, caloroso com amigos<br>e autêntico em inglês.', heroTrust: '16.870 itens · MP3 de IA nativa · by ONVIA', whyChipTravel: 'Viagem', whyChipLove: 'Amor e dia a dia', whyChipWork: 'Trabalho e oportunidade', whySceneAria: 'Escolha uma cena', whyPlayAria: 'Reproduzir em 1.0x', whySlowAria: 'Reproduzir devagar em 0.8x', whyError: 'Não foi possível carregar o som — verifique sua conexão.' }
+  };
+  Object.keys(I18N_WHY).forEach(function (l) {
+    if (!I18N[l]) return;
+    Object.keys(I18N_WHY[l]).forEach(function (k) { I18N[l][k] = I18N_WHY[l][k]; });
+  });
+
   /* ═══════════════ Storage & state ═══════════════ */
   var LS = {
     lang: 'malpop_en_lang_v1', phon: 'malpop_en_phon_v1', pro: 'malpop_en_pro_v1',
@@ -17680,6 +17698,7 @@
     return b2AudioFor(s) || b2AudioFor(k);
   }
   function stopSampleAudio() {
+    whyStop();
     sampleAudio.token++;
     sampleAudio.playing = null;
     if (sampleAudio.el) {
@@ -17688,6 +17707,7 @@
     }
   }
   function sampleAudioPlay(text, rate, onEnd, onFail, keepLoop) {
+    whyStop();
     var file = sampleAudioFile(text);
     if (!file) return false;
     rate = rate || 1;
@@ -17792,6 +17812,7 @@
     try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
   }
   function speakRaw(text, rate, lang, onEnd) {
+    whyStop();
     var u = new window.SpeechSynthesisUtterance(String(text));
     u.lang = lang || 'en-US'; u.rate = rate; u.pitch = 1;
     var v = voiceFor(u.lang);
@@ -17904,6 +17925,7 @@
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
     applyStaticI18n();
+    whySyncLang();
     updateStreakBadge();
     updateMicUI();
     if (hf.active) hfUpdateBar();
@@ -21321,6 +21343,134 @@
   }
 
   /* ═══════════════ Init ═══════════════ */
+  /* ───────── ✨ WHY hero — 3-second scene chips + slim sample card ─────────
+     WHY headline → tap ✈️ / 💕 / 💼 → one real line plays from an existing native MP3
+     (repo-local audio/sample + Backblaze B2 · no new audio is generated). */
+  var WHY_SCENES = {
+    travel: { text: "Where is the check-in counter?", meaning: {
+      ko: "체크인 카운터가 어디예요?", ja: "チェックインカウンターはどこですか？", zh: "值机柜台在哪里？",
+      es: "¿Dónde está el mostrador de facturación?", vi: "Quầy làm thủ tục ở đâu?", th: "เคาน์เตอร์เช็กอินอยู่ที่ไหน",
+      fr: "Où se trouve le comptoir d'enregistrement ?", de: "Wo ist der Check-in-Schalter?", id: "Di mana konter check-in?", pt: "Onde fica o balcão de check-in?" } },
+    love: { text: "Your smile totally made my day.", meaning: {
+      ko: "네 미소 덕분에 오늘 하루가 다 좋아졌어.", ja: "あなたの笑顔で今日一日が最高になった。", zh: "你的笑容让今天变得特别美好。",
+      es: "Tu sonrisa me alegró el día entero.", vi: "Nụ cười của bạn làm cả ngày của tôi tươi sáng hẳn.", th: "รอยยิ้มของคุณทำให้วันนี้ดีขึ้นทั้งวัน",
+      fr: "Ton sourire a illuminé toute ma journée.", de: "Dein Lächeln hat meinen Tag gerettet.", id: "Senyummu benar-benar membuat hariku indah.", pt: "Seu sorriso alegrou o meu dia inteiro." } },
+    work: { text: "Can everyone see my screen?", meaning: {
+      ko: "다들 제 화면 보이시나요?", ja: "みなさん、私の画面は見えていますか？", zh: "大家能看到我的屏幕吗？",
+      es: "¿Todos pueden ver mi pantalla?", vi: "Mọi người có thấy màn hình của tôi không?", th: "ทุกคนเห็นหน้าจอของฉันไหม",
+      fr: "Est-ce que tout le monde voit mon écran ?", de: "Können alle meinen Bildschirm sehen?", id: "Semua orang bisa melihat layar saya?", pt: "Todos conseguem ver a minha tela?" } }
+  };
+  var whySceneId = null;
+  var whyPlayingBtn = null;
+  var whyBound = false;
+  var whyErred = false;
+
+  function whyAudioEl() { return $('#whyAudio'); }
+  function whyClipFor(text) {
+    var src = null;
+    try { src = sampleAudioFile(text); } catch (e) { src = null; }
+    if (!src) { try { src = b2AudioFor(text); } catch (e) {} }
+    return src;
+  }
+  function whySyncLang() {
+    var p1 = $('#whyPlay1x'), p08 = $('#whyPlaySlow');
+    if (p1) p1.setAttribute('aria-label', t('whyPlayAria'));
+    if (p08) p08.setAttribute('aria-label', t('whySlowAria'));
+    if (!whySceneId) return;
+    var sc = WHY_SCENES[whySceneId];
+    var mean = $('#whyMeaning');
+    if (sc && mean) mean.textContent = sc.meaning[state.lang] || sc.meaning.ko || '';
+  }
+  function whyPaint() {
+    var a = whyAudioEl();
+    var playing = !!(a && !a.paused && !a.ended && whyPlayingBtn);
+    $$('.why-play').forEach(function (b) {
+      var on = playing && b === whyPlayingBtn;
+      b.classList.toggle('is-playing', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  function whyStop() {
+    var a = whyAudioEl();
+    if (a) { if (!a.paused) { try { a.pause(); } catch (e) { /* ignore */ } } }
+    whyPlayingBtn = null;
+    whyPaint();
+  }
+  function whyStopOthers() {
+    try { if (loop.active) stopLoop(true); } catch (e) {}
+    try { stopSampleAudio(); } catch (e) {}
+    try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+  }
+  function whySelect(sceneId, autoplay) {
+    var sc = WHY_SCENES[sceneId];
+    if (!sc) return;
+    whySceneId = sceneId;
+    whyErred = false;
+    var card = $('#whyCard'), say = $('#whySay'), mean = $('#whyMeaning');
+    if (say) say.textContent = sc.text;
+    if (mean) mean.textContent = sc.meaning[state.lang] || sc.meaning.ko || '';
+    if (card) card.hidden = false;
+    $$('.why-chip').forEach(function (b) {
+      var on = b.getAttribute('data-scene') === sceneId;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    if (autoplay) whyPlay(1.0);
+  }
+  function whyPlay(rate) {
+    var sc = whySceneId ? WHY_SCENES[whySceneId] : null;
+    var a = whyAudioEl();
+    if (!sc || !a) return;
+    var src = whyClipFor(sc.text);
+    if (!src) return;
+    whyErred = false;
+    try { whyStopOthers(); } catch (e) {}
+    try { a.pause(); } catch (e) {}
+    if (a.getAttribute('data-src') !== src) {
+      a.setAttribute('data-src', src);
+      a.src = src;
+    }
+    try { a.currentTime = 0; } catch (e) {}
+    a.defaultPlaybackRate = rate;
+    a.playbackRate = rate;
+    try { a.preservesPitch = true; a.mozPreservesPitch = true; a.webkitPreservesPitch = true; } catch (e) {}
+    whyPlayingBtn = rate < 1 ? $('#whyPlaySlow') : $('#whyPlay1x');
+    whyPaint();
+    var p = null;
+    try { p = a.play(); } catch (e) { whyPlayFailed(); return; }
+    if (p && typeof p.then === 'function') {
+      p.then(function () { whyErred = false; whyPaint(); }).catch(function (err) {
+        if (err && err.name === 'AbortError') return;
+        if (err && err.name === 'NotAllowedError') { whyPlayingBtn = null; whyPaint(); return; }
+        whyPlayFailed();
+      });
+    }
+  }
+  function whyPlayFailed() {
+    whyPlayingBtn = null;
+    whyPaint();
+    if (!whyErred) { whyErred = true; showToast(t('whyError')); }
+  }
+  function initWhy() {
+    if (whyBound) return;
+    var wrap = $('#whyTry');
+    if (!wrap) return;
+    whyBound = true;
+    $$('.why-chip').forEach(function (b) {
+      b.addEventListener('click', function () { whySelect(b.getAttribute('data-scene'), true); });
+    });
+    var p1 = $('#whyPlay1x'), p08 = $('#whyPlaySlow');
+    if (p1) p1.addEventListener('click', function () { whyPlay(1.0); });
+    if (p08) p08.addEventListener('click', function () { whyPlay(0.8); });
+    var a = whyAudioEl();
+    if (a) {
+      a.addEventListener('playing', whyPaint);
+      a.addEventListener('pause', function () { if (a.paused) { whyPlayingBtn = null; whyPaint(); } });
+      a.addEventListener('ended', function () { whyPlayingBtn = null; whyPaint(); });
+      a.addEventListener('error', function () { if (a.getAttribute('data-src')) whyPlayFailed(); });
+    }
+  }
+
   function detectLang() {
     var saved = store.get(LS.lang);
     if (saved && LANGS.indexOf(saved) !== -1) return saved;
@@ -21351,6 +21501,8 @@
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
     applyStaticI18n();
+    initWhy();
+    whySyncLang();
     questLoad();
     renderQuest();
     updateStreakBadge();
@@ -21391,6 +21543,10 @@
     b2AudioMap: B2_AUDIO_MAP,
     b2AudioBase: B2_AUDIO_BASE,
     b2AudioDir: B2_AUDIO_DIR,
+    whySelect: whySelect,
+    whyPlay: whyPlay,
+    whyStop: whyStop,
+    whyState: function () { var a = whyAudioEl(); return { scene: whySceneId, playing: !!(a && !a.paused && whyPlayingBtn), rate: a ? a.playbackRate : null, src: a ? a.currentSrc || a.src : '' }; },
     stopLoop: stopLoop,
     openPro: openPro,
     startQuiz: startQuiz,
