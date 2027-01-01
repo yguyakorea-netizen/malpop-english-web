@@ -11,7 +11,7 @@ A. repo  : audio/sample still exactly 355 MP3 (0 new repo MP3 · no audio/b2/) �
            business 178 · humor 260 · literal 166 · drama 570 · vocab 4,694) · 1호기…16호기 anchors kept + 17호기 anchors mapped ·
            PRO coverage measured from the data files (Business 180/180 · Humor 270/270 · Literal 180/180 ·
            Glue words 300/300 + examples 300/300 · Drama 570/570 = 100% · Vocab PRO words 4,767/7,225 · examples 85/7,225) ·
-           index.html app.js?v=20270101b2pro16515 + styles.css?v=20261231ux2 + hermes.css/js v=20261231hermes1 + id="vipPass" + privacy.html
+           index.html app.js?v=20270101onvia1 + styles.css?v=20261231ux2 + hermes.css/js v=20261231hermes1 + id="vipPass" + privacy.html
 B. http  : all 355 repo-local sample MP3 → 200 (localhost)
 C. js    : sampleAudioFile() = repo-local first → B2 URL second → null (smart TTS) third
 D. ui    : guest Pro lock kept on 5호기 / 10호기 / 11호기 / 12호기 / 13호기 / 14호기 / 15호기 / 16호기 / 17호기 cards (business bz-005 · humor hm-006 ·
@@ -55,7 +55,7 @@ import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-VER = 'app.js?v=20270101b2pro16515'
+VER = 'app.js?v=20270101onvia1'
 B2_BASE = 'https://f004.backblazeb2.com/file/malpop-audio/english/audio/b2/'
 PRO_KEY = 'malpop_en_pro_v1'
 PRO_VAL = json.dumps({"pro": True, "plan": "vip", "checkedAt": int(time.time() * 1000)})
