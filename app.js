@@ -21731,6 +21731,8 @@
 
   function init() {
     state.lang = detectLang();
+    /* 🌐 Wave 1 (2027-01-02) — URL ?lang= → localStorage → navigator.languages auto-detect */
+    if (window.MalPopLangPick) { var lpPick = window.MalPopLangPick.initial(LANGS, store.get(LS.lang)); if (lpPick && LANGS.indexOf(lpPick) !== -1) state.lang = lpPick; }
     var ph = store.get(LS.phon);
     state.phon = ph !== '0';
     var cb = $('#phonToggle');
